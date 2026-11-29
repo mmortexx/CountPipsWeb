@@ -68,8 +68,8 @@ export function HerramientasBody() {
     <>
       <PageHeader
         tono="instrumento"
-        eyebrowEs="Gratis"
-        eyebrowEn="Free"
+        claveEs="Calculadoras de trading gratis"
+        claveEn="Free trading calculators"
         titleEs="Herramientas que hacen la cuenta por ti."
         titleEn="Tools that do the maths for you."
         subtitleEs={`${herramientasEnLetra("es")} calculadoras y un test de disciplina, que funcionan enteros en tu navegador. Sin registro, sin correo y sin que ninguno de los números que escribas salga de tu equipo.`}

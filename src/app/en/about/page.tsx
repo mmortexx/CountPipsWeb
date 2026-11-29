@@ -12,7 +12,7 @@ const breadcrumbSchema = {
 };
 
 export const metadata: Metadata = {
-  title: "About",
+  title: { absolute: "Who makes CountPips, the trading journal for Windows" },
   description:
     "The story of CountPips: why it exists, who it’s for, and how it evolves. Made for the serious manual trader.",
   alternates: {
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     languages: hreflangDe("/about"),
   },
   openGraph: {
-    title: "About — CountPips",
+    title: "Who makes CountPips, the trading journal for Windows",
     description: "The story of CountPips: why it exists, who it’s for, and how it evolves.",
     url: `${SITE_URL}/en/about/`,
     type: "website",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "About — CountPips",
+    title: "Who makes CountPips, the trading journal for Windows",
     description: "The story of CountPips: why it exists, who it’s for, and how it evolves. Made for the serious manual trader.",
   },
 };

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL, hreflangDe } from "@/lib/site";
 import { TERMINOS } from "@/lib/glosario";
 import { HERRAMIENTAS } from "@/lib/herramientas";
+import { fechaDeRuta } from "@/lib/fechas";
 
 export const dynamic = "force-static";
 
@@ -11,6 +12,8 @@ type PageMeta = {
   path: string;
   priority: number;
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
+  /** Lo que la página dibuja y su carpeta no dice (el componente de una calculadora). */
+  fuentes?: string[];
 };
 
 const PAGES: PageMeta[] = [
@@ -49,18 +52,26 @@ const PAGES: PageMeta[] = [
     // Más alta que el glosario: una calculadora se enlaza y se comparte.
     priority: 0.7,
     changeFrequency: "monthly" as const,
+    fuentes: [`src/components/marketing/${h.componente}.tsx`],
   })),
 ];
 
-// La fecha sale del último commit (`src/lib/fechas.ts`): estable entre compilaciones sin cambios.
+// Cada página, con el día del último commit que tocó lo que dibuja (`fechaDeRuta`):
+// estable entre compilaciones y distinta por página. Sin historia de git, sin fecha.
+const lastModifiedDe = (p: PageMeta) => {
+  const dia = fechaDeRuta(p.path, p.fuentes);
+  return dia ? { lastModified: dia } : {};
+};
 
 import { TABLA_IDIOMAS, tieneVersion } from "@/lib/locale";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paginasEs = PAGES.map(({ path, priority, changeFrequency }) => {
+  const paginasEs = PAGES.map((p) => {
+    const { path, priority, changeFrequency } = p;
     const tieneAlt = TABLA_IDIOMAS.some((i) => i.codigo !== "es" && tieneVersion(path, i.codigo));
     return {
       url: `${SITE_URL}${path === "/" ? "/" : `${path}/`}`,
+      ...lastModifiedDe(p),
       changeFrequency,
       priority,
       ...(tieneAlt ? { alternates: { languages: hreflangDe(path) } } : {}),
@@ -70,17 +81,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Rutas de otros idiomas (`/en/...`, `/pt/...`, etc.): se generan a partir
   // de la tabla canónica de idiomas declarando cada idioma solo en las rutas que lo tienen.
   const paginasOtras = TABLA_IDIOMAS.filter((i) => i.codigo !== "es").flatMap((idioma) =>
-    PAGES.filter((p) => tieneVersion(p.path, idioma.codigo)).map(
-      ({ path, priority, changeFrequency }) => ({
-        url:
-          path === "/"
-            ? `${SITE_URL}${idioma.prefijo}/`
-            : `${SITE_URL}${idioma.prefijo}${path}/`,
-        changeFrequency,
-        priority,
-        alternates: { languages: hreflangDe(path) },
-      }),
-    ),
+    PAGES.filter((p) => tieneVersion(p.path, idioma.codigo)).map((p) => ({
+      url: p.path === "/" ? `${SITE_URL}${idioma.prefijo}/` : `${SITE_URL}${idioma.prefijo}${p.path}/`,
+      ...lastModifiedDe(p),
+      changeFrequency: p.changeFrequency,
+      priority: p.priority,
+      alternates: { languages: hreflangDe(p.path) },
+    })),
   );
 
   return [...paginasEs, ...paginasOtras];

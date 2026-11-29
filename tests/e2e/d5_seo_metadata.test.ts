@@ -17,6 +17,7 @@ import { TABLA_IDIOMAS, localesAlternos, ogLocaleDe, sinPrefijoEn, tieneVersionE
 import { metadataHome, metadataPricing } from "@/lib/rutas-internacionales";
 import { LOCALIZED_PATHS } from "@/lib/rutas-en";
 import sitemap from "@/app/sitemap";
+import { fechaDeFuentes } from "@/lib/fechas";
 import robots from "@/app/robots";
 
 /**
@@ -203,9 +204,14 @@ describe("Dimension D5: SEO Technical & Metadata", () => {
         expect(["always", "hourly", "daily", "weekly", "monthly", "yearly", "never"]).toContain(
           entry.changeFrequency,
         );
-        // La fecha sería la del último commit para todas: sin fecha real por página, ninguna.
-        expect(entry.lastModified).toBeUndefined();
+        // El día del último commit que tocó la página (los flujos clonan la historia entera).
+        expect(entry.lastModified, entry.url).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       }
+      // Cada idioma de una página lleva su fecha: el contenido es el mismo.
+      const porUrl = new Map(sm.map((e) => [e.url, e.lastModified]));
+      expect(porUrl.get(`${SITE_URL}/en/features/metricas/`)).toBe(porUrl.get(`${SITE_URL}/features/metricas/`));
+      // La fecha es la de los ficheros pedidos, no la del último commit: este se borró el 23/07/2026.
+      expect(fechaDeFuentes(["src/app/api/route.ts"])).toBe("2026-07-23");
 
       const rb = robots();
       expect(rb.rules).toBeDefined();

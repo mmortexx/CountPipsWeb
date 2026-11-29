@@ -12,8 +12,10 @@
  * El 404 queda fuera de casi todas las reglas solo porque se declara
  * `noindex`; si alguien se lo quita, se le empieza a exigir la ficha.
  *
- * También vigila lo que se busca: que cada página principal lleve en el título
- * su búsqueda (`BUSQUEDA_DEL_TITULO`) y que las voces del glosario con nombre
+ * También vigila lo que se busca: que cada página principal lleve su búsqueda
+ * en el título y en el H1 (`BUSQUEDA_DEL_TITULO`; el lema del H1 no la nombra,
+ * así que va en el antetítulo que el H1 lleva dentro), que cada calculadora
+ * lleve su nombre en el H1 y que las voces del glosario con nombre
  * español se titulen con él en `/glosario/` y con el inglés en `/en/glosario/`,
  * y que cada voz publique su ejemplo y por qué importa (`glosario-ampliado.ts`).
  *
@@ -203,6 +205,12 @@ const BUSQUEDA_DEL_TITULO = {
   "/en/herramientas/reloj-de-sesiones/": /sessions clock/i,
   "/traders/manual/": /diario de trading/i,
   "/en/traders/manual/": /trading journal/i,
+  "/traders/prop-firms/": /prop firms/i,
+  "/en/traders/prop-firms/": /prop firms/i,
+  "/pt/pricing/": /diário de trading/i,
+  "/fr/pricing/": /journal de trading/i,
+  "/de/pricing/": /trading-journal/i,
+  "/it/pricing/": /diario di trading/i,
 };
 // Las voces con nombre español se titulan con él en `/glosario/` y con el inglés en `/en/glosario/`.
 const conNombreEs = GLOSSARY.filter((t) => t.nombreEs);
@@ -236,7 +244,18 @@ for (const t of GLOSSARY) {
 for (const [ruta, busqueda] of Object.entries(BUSQUEDA_DEL_TITULO)) {
   const p = indexables.find((x) => x.ruta === ruta);
   if (!p) anota("título sin página que mirar", ruta, "la ruta ya no existe o es noindex: actualiza BUSQUEDA_DEL_TITULO");
-  else if (!busqueda.test(p.titulo ?? "")) anota("título sin la búsqueda que persigue", ruta, `«${p.titulo}» no contiene ${busqueda}`);
+  else {
+    if (!busqueda.test(p.titulo ?? "")) anota("título sin la búsqueda que persigue", ruta, `«${p.titulo}» no contiene ${busqueda}`);
+    if (!busqueda.test(p.h1[0] ?? "")) anota("H1 sin la búsqueda que persigue", ruta, `«${p.h1[0]}» no contiene ${busqueda}`);
+  }
+}
+
+// Una calculadora se busca por su nombre, el de su `WebApplication` (y su título): su H1 lo lleva.
+const calculadoras = indexables.filter((p) => p.bloquesLd.some((b) => b["@type"] === "WebApplication"));
+if (calculadoras.length === 0) anota("calculadoras que mirar", "/herramientas/", "ninguna página declara `WebApplication`");
+for (const p of calculadoras) {
+  const nombre = p.bloquesLd.find((b) => b["@type"] === "WebApplication").name;
+  if (!(p.h1[0] ?? "").includes(nombre)) anota("calculadora sin su nombre en el H1", p.ruta, `H1 «${p.h1[0]}» sin «${nombre}»`);
 }
 
 // Dos páginas indexables con el mismo título o descripción compiten por la misma consulta; las no indexables pueden repetirse.

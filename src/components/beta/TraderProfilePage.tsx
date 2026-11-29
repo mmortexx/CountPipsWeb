@@ -14,6 +14,8 @@ export type TraderProfile = "manual" | "prop";
 
 const DATA = {
   manual: {
+    claveEs: "Diario de trading para operativa manual",
+    claveEn: "Trading journal for manual traders",
     titleEs: "Tu criterio merece una pista de datos.",
     titleEn: "Your judgement deserves a data trail.",
     subtitleEs: "Registra la operación, revisa la ejecución y descubre qué setups, horarios y decisiones sostienen de verdad tu ventaja.",
@@ -29,6 +31,8 @@ const DATA = {
     ],
   },
   prop: {
+    claveEs: "Prop firms: evaluaciones y cuentas fondeadas",
+    claveEn: "Prop firms: evaluations and funded accounts",
     titleEs: "Opera con tus reglas delante.",
     titleEn: "Trade with your rules in view.",
     subtitleEs: "La demo enseña un flujo para traders que operan con límites de pérdida, evaluaciones y una disciplina que no admite improvisación.",
@@ -87,6 +91,8 @@ export function TraderProfileBody({ profile, terminos }: { profile: TraderProfil
   return (
     <>
       <PageHeader
+        claveEs={data.claveEs}
+        claveEn={data.claveEn}
         titleEs={data.titleEs}
         titleEn={data.titleEn}
         subtitleEs={data.subtitleEs}

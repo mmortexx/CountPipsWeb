@@ -6,7 +6,7 @@ import { BetaStatus } from "@/components/beta/BetaStatus";
 import { BetaApplicationNote, BetaDetails } from "@/components/beta/BetaDetails";
 import { SITE_URL, hreflangDe, siteUrl, migasSchema } from "@/lib/site";
 
-const TITULO = "Acceso anticipado — CountPips";
+const TITULO = "Acceso anticipado al diario de trading CountPips";
 const DESCRIPCION = "Solicita acceso anticipado privado a CountPips para probar la aplicación con tus propios datos.";
 
 export const metadata: Metadata = {

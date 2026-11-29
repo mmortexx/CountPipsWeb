@@ -8,9 +8,17 @@ import { Palabras } from "@/components/tj/Palabras";
 export type TonoPagina = "capitulo" | "instrumento" | "registro" | "tarifa" | "documento";
 
 interface PageHeaderProps {
-  /** Solo si dice algo que las migas no dicen (la familia de un término, «Gratis»). */
+  /** Solo si dice algo que las migas no dicen (la familia de un término). */
   eyebrowEs?: string;
   eyebrowEn?: string;
+  /** La búsqueda que la página persigue, dicha como rótulo dentro del H1: el
+      lema no la nombra y así el H1 la lleva sin cambiar de tono. */
+  claveEs?: string;
+  claveEn?: string;
+  clavePt?: string;
+  claveFr?: string;
+  claveDe?: string;
+  claveIt?: string;
   titleEs: string;
   titleEn: string;
   titlePt?: string;
@@ -38,6 +46,12 @@ interface PageHeaderProps {
 export function PageHeader({
   eyebrowEs,
   eyebrowEn,
+  claveEs,
+  claveEn,
+  clavePt,
+  claveFr,
+  claveDe,
+  claveIt,
   titleEs,
   titleEn,
   titlePt,
@@ -69,6 +83,10 @@ export function PageHeader({
     de: titleDe,
     it: titleIt,
   });
+
+  const claveTexto = claveEs
+    ? tx(lang, { es: claveEs, en: claveEn ?? claveEs, pt: clavePt, fr: claveFr, de: claveDe, it: claveIt })
+    : null;
 
   const migaTexto = tx(lang, {
     es: breadcrumbEs,
@@ -144,6 +162,11 @@ export function PageHeader({
         ) : null}
 
         <h1 data-entra="2" className={`t-h1 max-w-[22ch] text-primary ${eyebrowEs ? "mt-5" : ""}`}>
+          {claveTexto ? (
+            <>
+              <span className="eyebrow mb-5 block">{claveTexto}</span>{" "}
+            </>
+          ) : null}
           <Palabras lang={lang} texto={tituloTexto} />
         </h1>
 

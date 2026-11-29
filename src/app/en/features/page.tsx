@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { FeaturesBody } from "../../features/page";
 import { SITE_URL, hreflangDe } from "@/lib/site";
-import { PUBLICACION_ISO, ULTIMA_ACTUALIZACION_ISO } from "@/lib/fechas";
+import { PUBLICACION_ISO, ULTIMA_ACTUALIZACION_ISO, fechaDeRuta } from "@/lib/fechas";
 import { METRICAS } from "@/lib/producto";
 
 const READING_TIME_MIN = 3;
@@ -28,7 +28,7 @@ const articleSchema = {
   inLanguage: "en",
   timeRequired: `PT${READING_TIME_MIN}M`,
   datePublished: PUBLICACION_ISO,
-  dateModified: ULTIMA_ACTUALIZACION_ISO,
+  dateModified: fechaDeRuta("/features") ?? ULTIMA_ACTUALIZACION_ISO,
   image: `${SITE_URL}/en/features/opengraph-image`,
   about: [
     { "@type": "Thing", name: "trading journal" },

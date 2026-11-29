@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BetaPage } from "../../beta/page";
 import { SITE_URL, hreflangDe } from "@/lib/site";
 
-const TITULO = "Early access — CountPips";
+const TITULO = "Early access to the CountPips trading journal";
 const DESCRIPCION = "Request private early access to CountPips and bring your own trading data to the pilot.";
 
 export const metadata: Metadata = {
