@@ -2078,7 +2078,14 @@ const RUTA_DEMO = /^\/(en\/)?demo\/$/;
               const s = getComputedStyle(c);
               lienzo.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
               const pide = lienzo.measureText(c.placeholder).width;
-              const deja = c.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+              // Desde el ancho de maquetación y no desde `clientWidth`: en un campo,
+              // Chromium 159 lo da ya sin el relleno y restarlo otra vez lo encogía.
+              const deja =
+                c.offsetWidth -
+                parseFloat(s.borderLeftWidth) -
+                parseFloat(s.borderRightWidth) -
+                parseFloat(s.paddingLeft) -
+                parseFloat(s.paddingRight);
               ejemplosMedidos++;
               if (pide > deja + 1) ejemplos.push(`«${c.placeholder}» pide ${Math.round(pide)} px y la caja deja ${Math.round(deja)}`);
             }
