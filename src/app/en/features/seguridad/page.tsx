@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SeguridadBody } from "../../../features/seguridad/page";
 import { RESUMEN_SEGURIDAD } from "@/lib/conexiones";
 import { SITE_URL, hreflangDe } from "@/lib/site";
-import { PUBLICACION_ISO, ULTIMA_ACTUALIZACION_ISO } from "@/lib/fechas";
+import { PUBLICACION_ISO, ULTIMA_ACTUALIZACION_ISO, fechaDeRuta } from "@/lib/fechas";
 
 const READING_TIME_MIN = 3;
 
@@ -29,7 +29,7 @@ const articleSchema = {
   inLanguage: "en",
   timeRequired: `PT${READING_TIME_MIN}M`,
   datePublished: PUBLICACION_ISO,
-  dateModified: ULTIMA_ACTUALIZACION_ISO,
+  dateModified: fechaDeRuta("/features/seguridad") ?? ULTIMA_ACTUALIZACION_ISO,
   image: `${SITE_URL}/en/features/seguridad/opengraph-image`,
   about: [
     { "@type": "Thing", name: "local-first" },

@@ -88,6 +88,8 @@ export function TestBody() {
   return (
     <>
       <PageHeader
+        claveEs="Test de disciplina para traders"
+        claveEn="Trading discipline test"
         tono="instrumento"
         titleEs="¿Qué tipo de trader eres?"
         titleEn="What kind of trader are you?"

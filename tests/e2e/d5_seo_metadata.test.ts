@@ -203,9 +203,14 @@ describe("Dimension D5: SEO Technical & Metadata", () => {
         expect(["always", "hourly", "daily", "weekly", "monthly", "yearly", "never"]).toContain(
           entry.changeFrequency,
         );
-        // La fecha sería la del último commit para todas: sin fecha real por página, ninguna.
-        expect(entry.lastModified).toBeUndefined();
+        // El día del último commit que tocó la página (los flujos clonan la historia entera).
+        expect(entry.lastModified, entry.url).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       }
+      // La misma fecha en todas sería la del último commit, no la de cada página.
+      expect(new Set(sm.map((e) => e.lastModified)).size).toBeGreaterThan(3);
+      // Cada idioma de una página lleva su fecha: el contenido es el mismo.
+      const porUrl = new Map(sm.map((e) => [e.url, e.lastModified]));
+      expect(porUrl.get(`${SITE_URL}/en/features/metricas/`)).toBe(porUrl.get(`${SITE_URL}/features/metricas/`));
 
       const rb = robots();
       expect(rb.rules).toBeDefined();

@@ -6,7 +6,7 @@ import { TableOfContents } from "@/components/tj/TableOfContents";
 import { FinalCTANew } from "@/components/marketing/FinalCTANew";
 import { RESUMEN_SEGURIDAD } from "@/lib/conexiones";
 import { SITE_URL, hreflangDe } from "@/lib/site";
-import { PUBLICACION_ISO, ULTIMA_ACTUALIZACION_ISO } from "@/lib/fechas";
+import { PUBLICACION_ISO, ULTIMA_ACTUALIZACION_ISO, fechaDeRuta } from "@/lib/fechas";
 
 // Tiempo de lectura estimado: ~520 palabras a 220 ppm.
 const READING_TIME_MIN = 3;
@@ -34,9 +34,9 @@ const articleSchema = {
   publisher: { "@type": "Organization", name: "CountPips" },
   inLanguage: "es",
   timeRequired: `PT${READING_TIME_MIN}M`,
-  // Google exige `datePublished` (ISO 8601); la modificación sale del último commit.
+  // Google exige `datePublished` (ISO 8601); la modificación, del último commit que tocó la página.
   datePublished: PUBLICACION_ISO,
-  dateModified: ULTIMA_ACTUALIZACION_ISO,
+  dateModified: fechaDeRuta("/features/seguridad") ?? ULTIMA_ACTUALIZACION_ISO,
   image: `${SITE_URL}/features/seguridad/opengraph-image`,
   about: [
     { "@type": "Thing", name: "local-first" },
@@ -93,6 +93,8 @@ export function SeguridadBody() {
   return (
     <>
       <PageHeader
+        claveEs="Diario de trading local, sin cuenta"
+        claveEn="Local trading journal, no account"
         tono="capitulo"
         titleEs="Tus datos, en tu equipo."
         titleEn="Your data, on your machine."

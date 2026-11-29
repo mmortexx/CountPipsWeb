@@ -95,7 +95,10 @@ for (const ancho of [390, 768, 1440]) {
         if (!h.offsetParent || caja.width < 40) continue;
         // Un bloque es lo que va entre espacios normales; el espacio duro lo mantiene unido.
         const bloques = [];
-        const tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+        // El rótulo que un H1 lleva dentro (`.eyebrow`) es su propio renglón: se mide el lema.
+        const tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT, {
+          acceptNode: (t) => (t.parentElement?.closest(".eyebrow") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+        });
         let n;
         while ((n = tw.nextNode())) {
           const re = /[^ \n\t\r]+/g;

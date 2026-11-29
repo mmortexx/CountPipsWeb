@@ -84,6 +84,12 @@ export function PricingBody() {
           CTA llevan al piloto privado y no hay esquema Product: sin precio
           de venta, Google lo daría por inválido. */}
       <PageHeader
+        claveEs="Precios del diario de trading"
+        claveEn="Trading journal pricing"
+        clavePt="Preços do diário de trading"
+        claveFr="Tarifs du journal de trading"
+        claveDe="Trading-Journal Preise"
+        claveIt="Prezzi del diario di trading"
         tono="tarifa"
         titleEs="El precio, por escrito."
         titleEn="The price, up front."

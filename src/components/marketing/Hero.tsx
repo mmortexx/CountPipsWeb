@@ -28,18 +28,19 @@ export function Hero({ producto }: { producto?: ReactNode }) {
   return (
     <section id="top" className="tj-hero relative">
       <div className="tj-container pt-[clamp(6.5rem,13vh,8.75rem)] text-center">
-        <p className="eyebrow">
-          {tx(lang, {
-            es: "Diario de trading para Windows",
-            en: "Trading journal for Windows",
-            pt: "Diário de trading para Windows",
-            fr: "Journal de trading pour Windows",
-            de: "Trading-Journal für Windows",
-            it: "Diario di trading per Windows",
-          })}
-        </p>
-
-        <h1 className="t-display mx-auto mt-6 max-w-[15ch] text-balance text-primary">
+        {/* El rótulo va dentro del H1: es la búsqueda que la portada persigue y
+            el lema no la nombra. */}
+        <h1 className="t-display mx-auto max-w-[15ch] text-balance text-primary">
+          <span className="eyebrow mb-6 block">
+            {tx(lang, {
+              es: "Diario de trading para Windows",
+              en: "Trading journal for Windows",
+              pt: "Diário de trading para Windows",
+              fr: "Journal de trading pour Windows",
+              de: "Trading-Journal für Windows",
+              it: "Diario di trading per Windows",
+            })}
+          </span>{" "}
           <Palabras
             lang={lang}
             texto={tx(lang, {

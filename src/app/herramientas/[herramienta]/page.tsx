@@ -88,8 +88,8 @@ export default async function HerramientaPage({ params }: Props) {
   return (
     <>
       <PageHeader
-        eyebrowEs="Herramienta gratuita"
-        eyebrowEn="Free tool"
+        claveEs={h.tituloEs}
+        claveEn={h.tituloEn}
         titleEs={h.h1Es}
         titleEn={h.h1En}
         subtitleEs={h.subtituloEs}

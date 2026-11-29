@@ -6,7 +6,7 @@ import { FeaturePageNav } from "@/components/marketing/FeaturePageNav";
 import { TableOfContents } from "@/components/tj/TableOfContents";
 import { FinalCTANew } from "@/components/marketing/FinalCTANew";
 import { SITE_URL, hreflangDe } from "@/lib/site";
-import { PUBLICACION_ISO, ULTIMA_ACTUALIZACION_ISO } from "@/lib/fechas";
+import { PUBLICACION_ISO, ULTIMA_ACTUALIZACION_ISO, fechaDeRuta } from "@/lib/fechas";
 import { METRICAS } from "@/lib/producto";
 
 // Tiempo de lectura estimado: ~480 palabras a 220 ppm, redondeado hacia arriba.
@@ -35,9 +35,9 @@ const articleSchema = {
   publisher: { "@type": "Organization", name: "CountPips" },
   inLanguage: "es",
   timeRequired: `PT${READING_TIME_MIN}M`,
-  // Google exige `datePublished` (ISO 8601); la modificación sale del último commit.
+  // Google exige `datePublished` (ISO 8601); la modificación, del último commit que tocó la página.
   datePublished: PUBLICACION_ISO,
-  dateModified: ULTIMA_ACTUALIZACION_ISO,
+  dateModified: fechaDeRuta("/features/metricas") ?? ULTIMA_ACTUALIZACION_ISO,
   image: `${SITE_URL}/features/metricas/opengraph-image`,
   about: [
     { "@type": "Thing", name: "trading metrics" },
@@ -95,6 +95,8 @@ export function MetricasBody() {
   return (
     <>
       <PageHeader
+        claveEs="Métricas de trading: Sharpe, Sortino y profit factor"
+        claveEn="Trading metrics: Sharpe, Sortino and profit factor"
         tono="capitulo"
         titleEs="Métricas que separan un edge real de una racha."
         titleEn="Metrics that separate a real edge from a streak."

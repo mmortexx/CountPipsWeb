@@ -66,6 +66,8 @@ export function DemoBody() {
   return (
     <>
       <PageHeader
+        claveEs="Demo del diario de trading, sin registro"
+        claveEn="Trading journal demo, no sign-up"
         tono="instrumento"
         titleEs="La app, en tu navegador."
         titleEn="The app, in your browser."

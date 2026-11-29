@@ -5,7 +5,7 @@ import { FeaturePageNav } from "@/components/marketing/FeaturePageNav";
 import { TableOfContents } from "@/components/tj/TableOfContents";
 import { FinalCTANew } from "@/components/marketing/FinalCTANew";
 import { SITE_URL, hreflangDe } from "@/lib/site";
-import { PUBLICACION_ISO, ULTIMA_ACTUALIZACION_ISO } from "@/lib/fechas";
+import { PUBLICACION_ISO, ULTIMA_ACTUALIZACION_ISO, fechaDeRuta } from "@/lib/fechas";
 
 // Tiempo de lectura estimado: ~600 palabras a 220 ppm.
 const READING_TIME_MIN = 3;
@@ -33,9 +33,9 @@ const articleSchema = {
   publisher: { "@type": "Organization", name: "CountPips" },
   inLanguage: "es",
   timeRequired: `PT${READING_TIME_MIN}M`,
-  // Google exige `datePublished` (ISO 8601); la modificación sale del último commit.
+  // Google exige `datePublished` (ISO 8601); la modificación, del último commit que tocó la página.
   datePublished: PUBLICACION_ISO,
-  dateModified: ULTIMA_ACTUALIZACION_ISO,
+  dateModified: fechaDeRuta("/features/disciplina") ?? ULTIMA_ACTUALIZACION_ISO,
   image: `${SITE_URL}/features/disciplina/opengraph-image`,
   about: [
     { "@type": "Thing", name: "trading discipline" },
@@ -92,6 +92,8 @@ export function DisciplinaBody() {
   return (
     <>
       <PageHeader
+        claveEs="Disciplina de trading con límite de riesgo"
+        claveEn="Trading discipline with a risk limit"
         tono="capitulo"
         titleEs="Disciplina que actúa, no que sermonea."
         titleEn="Discipline that acts, not lectures."

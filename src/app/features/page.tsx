@@ -6,7 +6,7 @@ import { FinalCTANew } from "@/components/marketing/FinalCTANew";
 import { FeaturePageNav } from "@/components/marketing/FeaturePageNav";
 import { getCal, getSetups } from "@/lib/trading/fixtures";
 import { SITE_URL, hreflangDe } from "@/lib/site";
-import { PUBLICACION_ISO, ULTIMA_ACTUALIZACION_ISO } from "@/lib/fechas";
+import { PUBLICACION_ISO, ULTIMA_ACTUALIZACION_ISO, fechaDeRuta } from "@/lib/fechas";
 import { METRICAS } from "@/lib/producto";
 
 // Tiempo de lectura estimado: ~620 palabras a 220 ppm.
@@ -36,9 +36,9 @@ const articleSchema = {
   publisher: { "@type": "Organization", name: "CountPips" },
   inLanguage: "es",
   timeRequired: `PT${READING_TIME_MIN}M`,
-  // Google exige `datePublished` (ISO 8601); la modificación sale del último commit.
+  // Google exige `datePublished` (ISO 8601); la modificación, del último commit que tocó la página.
   datePublished: PUBLICACION_ISO,
-  dateModified: ULTIMA_ACTUALIZACION_ISO,
+  dateModified: fechaDeRuta("/features") ?? ULTIMA_ACTUALIZACION_ISO,
   image: `${SITE_URL}/features/opengraph-image`,
   about: [
     { "@type": "Thing", name: "trading journal" },
@@ -97,6 +97,8 @@ export function FeaturesBody() {
   return (
     <>
       <PageHeader
+        claveEs="Funciones del diario de trading"
+        claveEn="Trading journal features"
         tono="capitulo"
         titleEs="Todo lo que necesitas para operar con disciplina."
         titleEn="Everything you need to trade with discipline."
