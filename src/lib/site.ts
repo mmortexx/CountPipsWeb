@@ -197,7 +197,7 @@ export function esquemasGlobales(
       "@type": "Organization",
       "@id": ID_ORGANIZACION,
       name: SITE_NAME,
-      url: SITE_URL,
+      url: `${SITE_URL}/`,
       logo: { "@type": "ImageObject", url: LOGO_URL, width: 512, height: 512 },
       description: descripcionesOrg[lang] ?? descripcionesOrg.en,
       sameAs: ["https://github.com/mmortexx/CountPipsWeb"],
@@ -218,16 +218,6 @@ export function esquemasGlobales(
       url: inicio,
       inLanguage: lang,
       publisher: { "@id": ID_ORGANIZACION },
-      potentialAction: {
-        "@type": "SearchAction",
-        target: {
-          "@type": "EntryPoint",
-          urlTemplate: siteUrl(
-            lang === "es" ? "/faq/?q={search_term_string}" : `/en/faq/?q={search_term_string}`,
-          ),
-        },
-        "query-input": "required name=search_term_string",
-      },
     },
   ];
 }

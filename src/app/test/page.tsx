@@ -24,36 +24,26 @@ const breadcrumbSchema = {
   ],
 };
 
-// Datos estructurados `Quiz` (resultado enriquecido). No lleva
-// `educationalLevel`: el vocabulario no reconoce texto libre.
-const quizSchema = {
+// `WebApplication` gratuita, como las calculadoras, y no `Quiz`: Google retiró
+// el resultado enriquecido de `Quiz` en 2026, y su `acceptedAnswer` declaraba
+// «correcta» una respuesta de autodiagnóstico que la página nunca marca así.
+export const TEST_APP = {
   "@context": "https://schema.org",
-  "@type": "Quiz",
-  name: "Test de disciplina operativa",
-  about: {
-    "@type": "Thing",
-    name: "Disciplina en trading",
-  },
+  "@type": "WebApplication",
+  applicationCategory: "FinanceApplication",
+  browserRequirements: "Requiere JavaScript",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: { "@type": "Organization", name: "CountPips" },
+} as const;
+
+const appSchema = {
+  ...TEST_APP,
+  name: "Test de disciplina para traders",
+  description: `${QUESTIONS.length} preguntas sobre riesgo, plan, registro, temple y constancia: tu perfil por ejes y qué arreglar primero.`,
+  about: { "@type": "Thing", name: "Disciplina en trading" },
   inLanguage: "es",
   url: `${SITE_URL}/test/`,
-  publisher: { "@type": "Organization", name: "CountPips" },
-  // `hasPart` con las preguntas (de `DisciplineScore`) es lo que da el
-  // resultado enriquecido.
-  hasPart: QUESTIONS.map((q) => ({
-    "@type": "Question",
-    text: q.qEs,
-    // `acceptedAnswer` es «la respuesta correcta» en schema.org y las opciones
-    // van de peor a mejor conducta (tipo `Q` en disciplineQuestions.ts): se
-    // marca la última, y las demás van en `suggestedAnswer`.
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: q.options[q.options.length - 1].es,
-    },
-    suggestedAnswer: q.options.slice(0, -1).map((o) => ({
-      "@type": "Answer",
-      text: o.es,
-    })),
-  })),
 };
 
 export const metadata: Metadata = {
@@ -115,7 +105,7 @@ export default function TestPage() {
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(quizSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }}
       />
       <TestBody />
     </>

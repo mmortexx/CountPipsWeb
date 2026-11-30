@@ -40,11 +40,11 @@ const articleSchema = {
   dateModified: fechaDeRuta("/features/metricas") ?? ULTIMA_ACTUALIZACION_ISO,
   image: `${SITE_URL}/features/metricas/opengraph-image`,
   about: [
-    { "@type": "Thing", name: "trading metrics" },
-    { "@type": "Thing", name: "Sharpe ratio" },
+    { "@type": "Thing", name: "métricas de trading" },
+    { "@type": "Thing", name: "ratio de Sharpe" },
     { "@type": "Thing", name: "profit factor" },
     { "@type": "Thing", name: "expectancy" },
-    { "@type": "Thing", name: "risk calculator" },
+    { "@type": "Thing", name: "calculadora de riesgo" },
   ],
 };
 

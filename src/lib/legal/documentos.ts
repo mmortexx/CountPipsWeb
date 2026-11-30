@@ -61,9 +61,9 @@ const privacidad: DocumentoLegal = {
   tituloEs: "Política de privacidad",
   tituloEn: "Privacy policy",
   entradaEs:
-    "Esta web recoge lo que envías en un formulario: lo que escribes y, en la solicitud de acceso, el idioma, la página o campaña desde la que llegas y una huella de tu dirección IP para frenar abusos. No usa cookies ni analítica, y no pedimos credenciales, capital, extractos ni datos financieros.",
+    "Esta web recoge lo que envías en un formulario: lo que escribes y, en la solicitud de acceso, el idioma, la página o campaña desde la que llegas y, cuando el endpoint de admisión está activo, una huella de tu dirección IP para frenar abusos. No usa cookies ni analítica, y no pedimos credenciales, capital, extractos ni datos financieros.",
   entradaEn:
-    "This site collects what you send through a form: what you type and, with the early-access request, the language, the page or campaign you came from and a fingerprint of your IP address to curb abuse. It uses no cookies or analytics, and we do not ask for credentials, capital, statements or financial data.",
+    "This site collects what you send through a form: what you type and, with the early-access request, the language, the page or campaign you came from and, when the admission endpoint is active, a fingerprint of your IP address to curb abuse. It uses no cookies or analytics, and we do not ask for credentials, capital, statements or financial data.",
   descripcionEs:
     "Qué datos recoge la web de CountPips, quién los trata y cómo pedir que se borren. Sin cookies ni analítica.",
   descripcionEn:
@@ -125,8 +125,8 @@ const privacidad: DocumentoLegal = {
         },
         {
           tipo: "parrafo",
-          es: "Al recibir una solicitud, el endpoint de admisión guarda una huella de tu dirección IP: un código que se calcula a partir de ella con una clave secreta y del que no se puede recuperar la IP. Sirve para limitar los envíos repetidos y frenar abusos del formulario. La IP en sí no se guarda.",
-          en: "When it receives an application, the admission endpoint stores a fingerprint of your IP address: a code computed from it with a secret key, from which the IP cannot be recovered. It is used to limit repeated submissions and curb abuse of the form. The IP itself is not stored.",
+          es: "Cuando está activo, al recibir una solicitud el endpoint de admisión guarda una huella de tu dirección IP: un código que se calcula a partir de ella con una clave secreta y del que no se puede recuperar la IP. Sirve para limitar los envíos repetidos y frenar abusos del formulario. La IP en sí no se guarda.",
+          en: "When it is active and receives an application, the admission endpoint stores a fingerprint of your IP address: a code computed from it with a secret key, from which the IP cannot be recovered. It is used to limit repeated submissions and curb abuse of the form. The IP itself is not stored.",
         },
         {
           tipo: "parrafo",

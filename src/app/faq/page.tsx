@@ -75,6 +75,8 @@ export function FaqBody() {
     <>
       <PageHeader
         tono="registro"
+        claveEs="CountPips, el diario de trading para Windows"
+        claveEn="CountPips, the trading journal for Windows"
         titleEs="Preguntas frecuentes."
         titleEn="Frequently asked questions."
         subtitleEs="Todo lo que necesitas saber antes de probar CountPips o solicitar acceso anticipado."

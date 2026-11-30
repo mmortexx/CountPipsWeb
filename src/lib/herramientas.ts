@@ -65,8 +65,8 @@ export const HERRAMIENTAS: Herramienta[] = [
   {
     slug: "significancia-estadistica",
     componente: "EdgeSignificanceChecker",
-    tituloEs: "¿Tu ventaja es real o es suerte?",
-    tituloEn: "Is your edge real, or luck?",
+    tituloEs: "Calculadora de significancia estadística",
+    tituloEn: "Trading edge significance calculator",
     h1Es: "¿Ventaja real o buena racha?",
     h1En: "Real edge, or a good run?",
     subtituloEs:
@@ -145,8 +145,8 @@ export const HERRAMIENTAS: Herramienta[] = [
   {
     slug: "proyector-de-capital",
     componente: "EquityProjector",
-    tituloEs: "Proyector de capital",
-    tituloEn: "Equity projector",
+    tituloEs: "Proyector de capital con interés compuesto",
+    tituloEn: "Equity projector with compounding",
     h1Es: "A dónde lleva tu ventaja.",
     h1En: "Where your edge leads.",
     subtituloEs:
@@ -205,8 +205,8 @@ export const HERRAMIENTAS: Herramienta[] = [
   {
     slug: "ahorro-vs-suscripcion",
     componente: "SavingsCalculator",
-    tituloEs: "Escenario de coste de lanzamiento",
-    tituloEn: "Launch cost scenario",
+    tituloEs: "Pago único o suscripción: escenario de coste",
+    tituloEn: "One-time payment vs subscription: cost scenario",
     h1Es: "Una referencia, no una oferta.",
     h1En: "A reference, not an offer.",
     subtituloEs:
@@ -253,11 +253,15 @@ import type { Lang } from "@/lib/locale";
 import { PRECIO_CORE, PRECIO_PRO } from "@/lib/precios";
 import { fmtInt, fmtMoney } from "@/lib/trading/format";
 
+/** Un número pequeño en letra (en femenino en español); a partir de trece, en cifra. */
+export function enLetra(n: number, lang: Lang): string {
+  const lista = (EN_LETRA as Record<string, string[]>)[lang] ?? EN_LETRA.en;
+  return lista[n] ?? String(n);
+}
+
 /** Cuántas herramientas hay, en letra y con mayúscula inicial; los textos que lo dicen salen de aquí. */
 export function herramientasEnLetra(lang: Lang): string {
-  const n = HERRAMIENTAS.length;
-  const lista = (EN_LETRA as Record<string, string[]>)[lang] ?? EN_LETRA.en;
-  const p = lista[n] ?? String(n);
+  const p = enLetra(HERRAMIENTAS.length, lang);
   return p.charAt(0).toUpperCase() + p.slice(1);
 }
 

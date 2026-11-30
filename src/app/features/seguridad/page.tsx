@@ -39,11 +39,11 @@ const articleSchema = {
   dateModified: fechaDeRuta("/features/seguridad") ?? ULTIMA_ACTUALIZACION_ISO,
   image: `${SITE_URL}/features/seguridad/opengraph-image`,
   about: [
-    { "@type": "Thing", name: "local-first" },
-    { "@type": "Thing", name: "data privacy" },
-    { "@type": "Thing", name: "encryption" },
-    { "@type": "Thing", name: "offline-first" },
-    { "@type": "Thing", name: "trading journal security" },
+    { "@type": "Thing", name: "datos en local" },
+    { "@type": "Thing", name: "privacidad de datos" },
+    { "@type": "Thing", name: "cifrado" },
+    { "@type": "Thing", name: "funcionamiento sin conexión" },
+    { "@type": "Thing", name: "seguridad del diario de trading" },
   ],
 };
 

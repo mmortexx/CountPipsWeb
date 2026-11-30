@@ -40,6 +40,7 @@ export function Hero({ producto }: { producto?: ReactNode }) {
               de: "Trading-Journal für Windows",
               it: "Diario di trading per Windows",
             })}
+            <span className="sr-only">.</span>
           </span>{" "}
           <Palabras
             lang={lang}

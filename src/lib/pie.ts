@@ -29,6 +29,9 @@ const COLUMNAS: {
     title: { es: "Producto", en: "Product", pt: "Produto", fr: "Produit", de: "Produkt", it: "Prodotto" },
     links: [
       { label: { es: "Características", en: "Features", pt: "Funcionalidades", fr: "Fonctionnalités", de: "Funktionen", it: "Funzionalità" }, href: "/features" },
+      { label: { es: "Métricas", en: "Metrics", pt: "Métricas", fr: "Métriques", de: "Kennzahlen", it: "Metriche" }, href: "/features/metricas" },
+      { label: { es: "Disciplina", en: "Discipline", pt: "Disciplina", fr: "Discipline", de: "Disziplin", it: "Disciplina" }, href: "/features/disciplina" },
+      { label: { es: "Seguridad", en: "Security", pt: "Segurança", fr: "Sécurité", de: "Sicherheit", it: "Sicurezza" }, href: "/features/seguridad" },
       { label: { es: "Demo", en: "Demo", pt: "Demo", fr: "Démo", de: "Demo", it: "Demo" }, href: "/demo" },
       { label: { es: "Precios", en: "Pricing", pt: "Preços", fr: "Tarifs", de: "Preise", it: "Prezzi" }, href: "/pricing" },
       { label: { es: "Operativa manual", en: "Manual trading", pt: "Trading manual", fr: "Trading manuel", de: "Manuelles Trading", it: "Trading manuale" }, href: "/traders/manual" },
