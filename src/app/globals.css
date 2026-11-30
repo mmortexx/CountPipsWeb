@@ -565,19 +565,21 @@
     accent-color: rgb(var(--accent-base));
     cursor: pointer;
   }
+}
 
-  /* En táctil ningún campo baja de 16 px: Safari en iOS amplía la página al
-     enfocar un campo con texto menor. La condición es `pointer: coarse` y no
-     un ancho, porque lo que provoca el zoom es el teclado virtual. Quedan
-     fuera casillas, radios y deslizadores, que no abren teclado. */
-  @media (pointer: coarse) {
-    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
-        [type="color"]
-      ):not([type="submit"]):not([type="button"]),
-    textarea,
-    select {
-      font-size: 16px;
-    }
+/* En táctil ningún campo baja de 16 px: Safari en iOS amplía la página al
+   enfocar un campo con texto menor. La condición es `pointer: coarse` y no
+   un ancho, porque lo que provoca el zoom es el teclado virtual. Quedan
+   fuera casillas, radios y deslizadores, que no abren teclado. Va fuera de
+   toda capa a propósito: dentro de `base`, cualquier `text-sm` de utilidades
+   ganaba y la demo se quedaba en 14 px (lo vigila `scripts/toque.mjs`). */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="color"]
+    ):not([type="submit"]):not([type="button"]),
+  textarea,
+  select {
+    font-size: 16px;
   }
 }
 

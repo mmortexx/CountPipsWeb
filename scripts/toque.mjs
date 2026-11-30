@@ -8,6 +8,7 @@
  * que tapa otra capa. Listón: 44 px de alto, el del sistema de diseño en
  * puntero grueso (`.toque-comodo`), y 24 de ancho, el mínimo de WCAG 2.5.8
  * (un enlace de texto corto como «Inicio» es estrecho y no por eso falla).
+ * Y ningún campo de texto con letra menor de 16 px, que Safari en iOS amplía.
  *   - Fuera de la regla: los enlaces dentro de una frase (la excepción
  *     «en línea» de WCAG 2.5.8), lo oculto, lo desactivado y lo que está
  *     bajo `aria-hidden` o `inert`.
@@ -163,6 +164,11 @@ function medir({ alto: altoMin, ancho: anchoMin }) {
     if (vistos.has(el)) continue;
     vistos.add(el);
     if (!visible(el) || enFrase(el)) continue;
+    // Safari en iOS amplía la página al enfocar un campo de texto con letra menor de 16 px.
+    if (el.matches("textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=submit]):not([type=button])")) {
+      const letra = parseFloat(getComputedStyle(el).fontSize);
+      if (letra < 16) fallos.push({ nombre: nombre(el), sel: sel(el), letra });
+    }
     el.scrollIntoView({ block: "center", inline: "center" });
     const r = el.getBoundingClientRect();
     // Centro exacto, sin redondear: redondeado, el muestreo por píxeles perdía
@@ -221,9 +227,12 @@ for (const ruta of RUTAS) {
   const r = await pagina.evaluate(medir, { alto: ALTO, ancho: ANCHO });
   total += r.medidos;
   for (const f of r.fallos) {
-    fallos.push(
-      `${ruta} · «${f.nombre}» ${f.tapado ? "tapado por otra capa en su centro" : `${f.ancho}×${f.alto} px`} — ${f.sel}`
-    );
+    const que = f.letra
+      ? `letra de ${f.letra} px: iOS amplía la página al enfocarlo`
+      : f.tapado
+        ? "tapado por otra capa en su centro"
+        : `${f.ancho}×${f.alto} px`;
+    fallos.push(`${ruta} · «${f.nombre}» ${que} — ${f.sel}`);
   }
 }
 await navegador.close();
@@ -235,8 +244,8 @@ if (total < RUTAS.length * 5) {
   process.exit(2);
 }
 if (fallos.length) {
-  console.error(`[toque] ${fallos.length} control(es) por debajo de ${ALTO} px de alto o ${ANCHO} de ancho:`);
+  console.error(`[toque] ${fallos.length} control(es) por debajo de ${ALTO} px de alto o ${ANCHO} de ancho, o con letra menor de 16 px:`);
   for (const f of fallos) console.error(`  ${f}`);
   process.exit(1);
 }
-console.log(`[toque] correcto — todo control se puede tocar en ${ALTO} px de alto y ${ANCHO} de ancho`);
+console.log(`[toque] correcto — todo control se puede tocar en ${ALTO} px de alto y ${ANCHO} de ancho, y ningún campo hace ampliar la página`);
