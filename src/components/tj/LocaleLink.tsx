@@ -3,7 +3,7 @@
 import NextLink from "next/link";
 import type { ComponentProps } from "react";
 import { useLang } from "@/lib/i18n";
-import { withLocale } from "@/lib/locale";
+import { hreflangDeEnlace, withLocale } from "@/lib/locale";
 
 /**
  * Sustituto de `next/link` con la misma API que respeta el idioma activo: el
@@ -14,5 +14,6 @@ import { withLocale } from "@/lib/locale";
 export function Link({ href, ...resto }: ComponentProps<typeof NextLink>) {
   const { lang } = useLang();
   const destino = typeof href === "string" ? withLocale(href, lang) : href;
-  return <NextLink href={destino} {...resto} />;
+  const hrefLang = typeof destino === "string" ? hreflangDeEnlace(destino, lang) : undefined;
+  return <NextLink href={destino} hrefLang={hrefLang} {...resto} />;
 }

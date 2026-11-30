@@ -88,7 +88,7 @@ export function LegalDoc({ doc }: { doc: DocumentoLegal }) {
                         style={{ color: "rgb(var(--accent-base))" }}
                       >
                         {String(i + 1).padStart(2, "0")}
-                      </span>
+                      </span>{" "}
                       <span className="link-underline link-underline--al-pasar">
                         {es ? s.tituloEs : s.tituloEn}
                       </span>
@@ -109,7 +109,8 @@ export function LegalDoc({ doc }: { doc: DocumentoLegal }) {
                     style={{ color: "rgb(var(--accent-base))" }}
                   >
                     {String(i + 1).padStart(2, "0")}
-                  </span>
+                  </span>{" "}
+                  {/* El espacio no se ve (separa elementos flex) pero evita «01Quién» en el texto plano. */}
                   {es ? s.tituloEs : s.tituloEn}
                 </h2>
                 <div className="mt-4 flex flex-col gap-4"

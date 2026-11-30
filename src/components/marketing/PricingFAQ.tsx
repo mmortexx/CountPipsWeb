@@ -5,7 +5,7 @@ import { useLang, tx } from "@/lib/i18n";
 import { SectionHeader } from "@/components/layout/SectionHeader";
 import { Reveal } from "@/components/tj/Reveal";
 import { asset } from "@/lib/asset";
-import { withLocale } from "@/lib/locale";
+import { hreflangDeEnlace, withLocale } from "@/lib/locale";
 import {
   Accordion,
   AccordionItem,
@@ -100,6 +100,7 @@ export function PricingFAQ() {
             <a
               /* Con barra final: sin ella GitHub Pages responde 301 hacia `/faq/`. */
               href={asset(withLocale("/faq/", lang))}
+              hrefLang={hreflangDeEnlace(withLocale("/faq/", lang), lang)}
               /* `-my-3 py-3` amplía la zona táctil sin desplazar la línea. */
               className="link-underline-host inline-flex -my-3 py-3 text-primary font-medium"
             >

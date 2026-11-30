@@ -140,6 +140,19 @@ export function localesAlternos(pathname: string, actual: Lang): string[] {
 }
 
 /**
+ * `hreflang` de un enlace interno ya resuelto cuando lleva a otro idioma que el
+ * de la página (la regla 7 manda a la inglesa lo que no está traducido), o
+ * `undefined` si se queda en el mismo o es externo.
+ */
+export function hreflangDeEnlace(destino: string, lang: Lang): string | undefined {
+  if (!destino.startsWith("/") || destino.startsWith("//")) return undefined;
+  const path = destino.split(/[?#]/)[0];
+  const idioma =
+    TABLA_IDIOMAS.find((i) => i.prefijo && (path === i.prefijo || path.startsWith(`${i.prefijo}/`))) ?? TABLA_IDIOMAS[0];
+  return idioma.codigo === lang ? undefined : idioma.htmlLang;
+}
+
+/**
  * Antepone el prefijo de idioma correspondiente a una dirección interna.
  * Si el idioma es nuevo y la página no tiene versión en ese idioma, enlaza
  * a la versión inglesa si existe (regla 7).

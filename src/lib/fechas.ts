@@ -88,8 +88,13 @@ const FUENTES_EXTRA: Record<string, readonly string[]> = {
   "/glosario": ["src/lib/glosario-ampliado.ts"],
 };
 
-/** Módulos de fontanería que importa casi todo: no cambian lo que dice una página. */
-const FONTANERIA = /^@\/lib\/(?:i18n|locale|site|fechas|utils)$/;
+/**
+ * Fontanería y marco que importa casi todo: no cambian lo que dice una página,
+ * y si contaran, retocar su maqueta fecharía de nuevo todo el sitio. La prueba
+ * `sitemap-fuentes` avisa si aparece otro.
+ */
+const FONTANERIA =
+  /^@\/(?:lib\/(?:i18n|locale|site|fechas|utils|tarjeta-social)|components\/(?:layout\/PageHeader|marketing\/FinalCTANew))$/;
 
 /**
  * Los `@/components/…` y `@/lib/…` que importan los ficheros de estas carpetas
