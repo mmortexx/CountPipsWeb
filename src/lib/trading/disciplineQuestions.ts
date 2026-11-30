@@ -1,7 +1,7 @@
 /**
  * Las quince preguntas del test de disciplina. Viven sin `"use client"` a
  * propósito: `DisciplineScore` las pinta y `app/test/page.tsx` (servidor) las
- * usa para el dato estructurado `Quiz`, y un componente de servidor no puede
+ * las cuenta en su dato estructurado, y un componente de servidor no puede
  * importar valores planos de un módulo de cliente.
  */
 

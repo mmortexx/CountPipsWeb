@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TestBody } from "../../test/page";
+import { TEST_APP, TestBody } from "../../test/page";
 import { QUESTIONS } from "@/lib/trading/disciplineQuestions";
 import { SITE_URL, hreflangDe } from "@/lib/site";
 
@@ -12,30 +12,14 @@ const breadcrumbSchema = {
   ],
 };
 
-const quizSchema = {
-  "@context": "https://schema.org",
-  "@type": "Quiz",
+const appSchema = {
+  ...TEST_APP,
+  browserRequirements: "Requires JavaScript",
   name: "Trading discipline test",
-  about: {
-    "@type": "Thing",
-    name: "Trading discipline",
-  },
+  description: `${QUESTIONS.length} questions on risk, plan, record, composure and consistency: your profile by axis and what to fix first.`,
+  about: { "@type": "Thing", name: "Trading discipline" },
   inLanguage: "en",
   url: `${SITE_URL}/en/test/`,
-  publisher: { "@type": "Organization", name: "CountPips" },
-  // `acceptedAnswer` es la última opción (la más disciplinada), como en `src/app/test/page.tsx`.
-  hasPart: QUESTIONS.map((q) => ({
-    "@type": "Question",
-    text: q.qEn,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: q.options[q.options.length - 1].en,
-    },
-    suggestedAnswer: q.options.slice(0, -1).map((o) => ({
-      "@type": "Answer",
-      text: o.en,
-    })),
-  })),
 };
 
 export const metadata: Metadata = {
@@ -72,7 +56,7 @@ export default function TestEnPage() {
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(quizSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }}
       />
       <TestBody />
     </>

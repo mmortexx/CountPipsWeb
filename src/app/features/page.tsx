@@ -41,11 +41,11 @@ const articleSchema = {
   dateModified: fechaDeRuta("/features") ?? ULTIMA_ACTUALIZACION_ISO,
   image: `${SITE_URL}/features/opengraph-image`,
   about: [
-    { "@type": "Thing", name: "trading journal" },
-    { "@type": "Thing", name: "trading metrics" },
-    { "@type": "Thing", name: "trading discipline" },
-    { "@type": "Thing", name: "local-first" },
-    { "@type": "Thing", name: "Windows app" },
+    { "@type": "Thing", name: "diario de trading" },
+    { "@type": "Thing", name: "métricas de trading" },
+    { "@type": "Thing", name: "disciplina en el trading" },
+    { "@type": "Thing", name: "datos en local" },
+    { "@type": "Thing", name: "programa para Windows" },
   ],
 };
 

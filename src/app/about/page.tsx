@@ -67,6 +67,8 @@ export function AboutBody() {
     <>
       <PageHeader
         tono="capitulo"
+        claveEs="Quién hace CountPips, el diario de trading para Windows"
+        claveEn="Who makes CountPips, the trading journal for Windows"
         titleEs="Hecho para el trader manual serio."
         titleEn="Made for the serious manual trader."
         subtitleEs="Una app nativa de Windows que vive en tu equipo, sin suscripción ni servidores de CountPips, con métricas institucionales y una disciplina que se mide en dinero."

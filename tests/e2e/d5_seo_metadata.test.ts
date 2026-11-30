@@ -168,7 +168,7 @@ describe("Dimension D5: SEO Technical & Metadata", () => {
       expect((appSchema.featureList as string[]).length).toBeGreaterThanOrEqual(5);
 
       const orgSchema = schemasEs.find((s) => s["@type"] === "Organization") as Record<string, unknown>;
-      expect(orgSchema.url).toBe(SITE_URL);
+      expect(orgSchema.url).toBe(`${SITE_URL}/`);
       expect(orgSchema.logo).toBeDefined();
       expect((orgSchema.logo as { url: string }).url).toBe(LOGO_URL);
       expect(orgSchema.contactPoint).toBeDefined();

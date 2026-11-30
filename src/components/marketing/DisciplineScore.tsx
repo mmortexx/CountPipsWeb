@@ -86,7 +86,7 @@ export const DIMS: Dim[] = [
 
 /* Las quince preguntas viven en `@/lib/trading/disciplineQuestions.ts`: un
    módulo `"use client"` no puede exportar datos a un componente de servidor,
-   y `/test` necesita el mismo array para el `Quiz` de Google. */
+   y `/test` cuenta las preguntas en su dato estructurado. */
 
 /** Puntos máximos de una pregunta: cuatro opciones, de 0 a 3. */
 const MAX_OPT = 3;

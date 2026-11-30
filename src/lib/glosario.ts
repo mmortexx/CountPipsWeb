@@ -231,7 +231,11 @@ export function terminosPorCategoria(cat: GlossaryCategory): TerminoGlosario[] {
 export function relacionados(slug: string, cuantos = 4): TerminoGlosario[] {
   const t = terminoPorSlug(slug);
   if (!t) return [];
-  const mismos = terminosPorCategoria(t.category).filter((x) => x.slug !== slug);
+  // TERMINOS va en orden de lectura, no alfabético: sin ordenar aquí, el giro
+  // amontona los enlaces en unas fichas y deja otras sin ninguno.
+  const mismos = terminosPorCategoria(t.category)
+    .filter((x) => x.slug !== slug)
+    .sort((a, b) => (a.slug < b.slug ? -1 : 1));
   const i = mismos.findIndex((x) => x.slug > slug);
   const desde = i < 0 ? 0 : i;
   // Se empieza por el siguiente alfabético y se da la vuelta, para que cada

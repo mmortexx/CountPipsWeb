@@ -38,11 +38,11 @@ const articleSchema = {
   dateModified: fechaDeRuta("/features/disciplina") ?? ULTIMA_ACTUALIZACION_ISO,
   image: `${SITE_URL}/features/disciplina/opengraph-image`,
   about: [
-    { "@type": "Thing", name: "trading discipline" },
-    { "@type": "Thing", name: "risk management" },
-    { "@type": "Thing", name: "drawdown limits" },
-    { "@type": "Thing", name: "guardian" },
-    { "@type": "Thing", name: "trade journal" },
+    { "@type": "Thing", name: "disciplina en el trading" },
+    { "@type": "Thing", name: "gestión del riesgo" },
+    { "@type": "Thing", name: "límites de drawdown" },
+    { "@type": "Thing", name: "límite de pérdida diaria" },
+    { "@type": "Thing", name: "diario de trading" },
   ],
 };
 

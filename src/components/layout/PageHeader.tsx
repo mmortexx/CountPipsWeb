@@ -164,7 +164,11 @@ export function PageHeader({
         <h1 data-entra="2" className={`t-h1 max-w-[22ch] text-primary ${eyebrowEs ? "mt-5" : ""}`}>
           {claveTexto ? (
             <>
-              <span className="eyebrow mb-5 block">{claveTexto}</span>{" "}
+              {/* El punto oculto separa la búsqueda del lema para lectores y buscadores. */}
+              <span className="eyebrow mb-5 block">
+                {claveTexto}
+                <span className="sr-only">.</span>
+              </span>{" "}
             </>
           ) : null}
           <Palabras lang={lang} texto={tituloTexto} />
