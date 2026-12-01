@@ -4,7 +4,8 @@ import { join } from "node:path";
 
 // Una ficha del glosario o una calculadora se comparte con la tarjeta de su
 // sección, no con la general: `postbuild.mjs` sube de carpeta en carpeta hasta
-// encontrar una. pt, fr, de e it no tienen la suya y llevan la inglesa.
+// encontrar una. pt, fr, de e it traen la suya en portada y precios: compartir
+// en portugués con la tarjeta inglesa enseñaba otro idioma.
 
 const OUT = join(process.cwd(), "out");
 const CASOS: [string, string][] = [
@@ -12,7 +13,10 @@ const CASOS: [string, string][] = [
   ["herramientas/monte-carlo", "/herramientas/opengraph-image.png"],
   ["en/glosario/drawdown", "/en/glosario/opengraph-image.png"],
   ["en/herramientas/monte-carlo", "/en/herramientas/opengraph-image.png"],
-  ["pt", "/en/opengraph-image.png"],
+  ["pt", "/pt/opengraph-image.png"],
+  ["fr", "/fr/opengraph-image.png"],
+  ["de/pricing", "/de/pricing/opengraph-image.png"],
+  ["it/pricing", "/it/pricing/opengraph-image.png"],
   ["traders/manual", "/opengraph-image.png"],
 ];
 
