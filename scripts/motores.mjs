@@ -45,7 +45,7 @@ if (!existsSync(join(RAIZ, "index.html"))) {
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 const RUTAS = [
-  "/", "/demo/", "/pricing/", "/features/", "/faq/", "/beta/", "/about/", "/test/",
+  "/", "/demo/", "/pricing/", "/features/", "/faq/", "/about/", "/test/",
   "/glosario/", "/glosario/drawdown/", "/herramientas/", "/herramientas/monte-carlo/",
   "/en/", "/en/demo/", "/en/pricing/", "/de/",
 ];

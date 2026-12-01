@@ -26,10 +26,8 @@ import { ThemeProvider } from "@/lib/theme";
 import { ProfileSelector } from "@/components/marketing/ProfileSelector";
 import { FinalCTANew } from "@/components/marketing/FinalCTANew";
 import { Comparison } from "@/components/marketing/Comparison";
-import { BetaStatus } from "@/components/beta/BetaStatus";
 import { pricingFaq } from "@/lib/faq";
 import { LAMINAS_PRODUCTO } from "@/lib/laminas";
-import { SALTOS_TECLADO } from "@/lib/saltos-teclado";
 
 /** Texto visible de un componente pintado en el servidor en un idioma. */
 function texto(lang: Lang, el: ReactElement): string {
@@ -90,18 +88,17 @@ describe("cada idioma nombra las cosas de una sola forma", () => {
     }
   });
 
-  it("alemán: la venta abre al «Verkaufsstart», no al «Launch»", () => {
+  it("alemán: la venta no se anuncia como «Launch»", () => {
     expect(texto("de", createElement(Pricing))).not.toMatch(/\bLaunch\b/);
     // El cierre de /de/pricing es la variante de precios (la general no habla de la venta).
     const cierre = texto("de", createElement(() => FinalCTANew({ enPrecios: true })));
-    expect(cierre).toMatch(/Verkaufsstart/);
+    expect(cierre).toMatch(/Bevor Sie zahlen/);
     expect(cierre).not.toMatch(/\bLaunch\b/);
   });
 
-  it("italiano: «diario di trading», no «trading journal», en la portada, la comparativa, el estado y las preguntas de precios", () => {
+  it("italiano: «diario di trading», no «trading journal», en la portada, la comparativa y las preguntas de precios", () => {
     expect(texto("it", createElement(Hero))).not.toMatch(/\bjournal\b/i);
     expect(texto("it", createElement(Comparison))).not.toMatch(/\bjournal\b/i);
-    expect(texto("it", createElement(BetaStatus))).not.toMatch(/\bjournal\b/i);
     for (const { q, a } of pricingFaq("it")) expect(`${q} ${a}`).not.toMatch(/\bjournal\b/i);
   });
 
@@ -118,7 +115,7 @@ describe("cada idioma nombra las cosas de una sola forma", () => {
   });
 
   it("italiano: la respuesta del precio lleva sus artículos", () => {
-    const precio = pricingFaq("it").find((q) => /Core è previsto/.test(q.a))!;
+    const precio = pricingFaq("it", null).find((q) => /Core è previsto/.test(q.a))!;
     expect(precio.a).toMatch(/finché la distribuzione commerciale, la licenza e il supporto/);
   });
 
@@ -136,9 +133,6 @@ describe("cada idioma nombra las cosas de una sola forma", () => {
     expect(rectos).toEqual([]);
   });
 
-  it("alemán: «Vorabzugang» también en la ayuda de atajos", () => {
-    expect(SALTOS_TECLADO.find((s) => s.ruta === "/beta")?.de).toMatch(/^Vorabzugang/);
-  });
 });
 
 describe("el recuento de operaciones habla como el resto del texto", () => {

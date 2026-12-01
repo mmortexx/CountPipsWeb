@@ -41,7 +41,7 @@ export function MagneticButton({
   };
 
   // Una ruta interna no puede salir por un `<a>` crudo: con el sitio en un
-  // subdirectorio (`/CountPipsWeb/`) `href="/beta"` apuntaría a la raíz del
+  // subdirectorio (`/CountPipsWeb/`) `href="/pricing"` apuntaría a la raíz del
   // dominio (404) y perdería el idioma. El `Link` de la casa pone ambos. Los
   // externos sí van por ancla. Lo vigila `tests/prefijo-despliegue.test.ts`.
   if (href) {

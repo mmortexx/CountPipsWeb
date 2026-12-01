@@ -79,8 +79,8 @@ export function FaqBody() {
         claveEn="CountPips, the trading journal for Windows"
         titleEs="Preguntas frecuentes."
         titleEn="Frequently asked questions."
-        subtitleEs="Todo lo que necesitas saber antes de probar CountPips o solicitar acceso anticipado."
-        subtitleEn="Everything you need to know before trying CountPips or requesting early access."
+        subtitleEs="Todo lo que necesitas saber antes de probar CountPips o comprarlo."
+        subtitleEn="Everything you need to know before trying CountPips or buying it."
         breadcrumbEs="FAQ"
         breadcrumbEn="FAQ"
       />

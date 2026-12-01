@@ -4,6 +4,7 @@ import { useLang, tx, type Lang, type TextosIdioma } from "@/lib/i18n";
 import { Reveal } from "@/components/tj/Reveal";
 import { SectionHeader } from "@/components/layout/SectionHeader";
 import { METRICAS, PROGRAMA } from "@/lib/producto";
+import { VENTA } from "@/lib/venta";
 
 const N = PROGRAMA.metricasMinimo;
 
@@ -59,14 +60,23 @@ const ROWS: Row[] = [
       it: "Modello di pagamento",
     },
     cells: [
-      {
-        es: "Pago único previsto",
-        en: "Planned one-time payment",
-        pt: "Pagamento único previsto",
-        fr: "Paiement unique prévu",
-        de: "Einmalzahlung geplant",
-        it: "Pagamento unico previsto",
-      },
+      VENTA
+        ? {
+            es: "Pago único",
+            en: "One-time payment",
+            pt: "Pagamento único",
+            fr: "Paiement unique",
+            de: "Einmalzahlung",
+            it: "Pagamento unico",
+          }
+        : {
+            es: "Pago único previsto",
+            en: "Planned one-time payment",
+            pt: "Pagamento único previsto",
+            fr: "Paiement unique prévu",
+            de: "Einmalzahlung geplant",
+            it: "Pagamento unico previsto",
+          },
       {
         es: "Suscripción mensual o anual",
         en: "Monthly or annual subscription",

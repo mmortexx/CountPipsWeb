@@ -5,6 +5,8 @@ import { SITE_URL, hreflangDe } from "@/lib/site";
 import { localesAlternos } from "@/lib/locale";
 import { PRECIO_CORE, PRECIO_PRO } from "@/lib/precios";
 import { fmtMoney } from "@/lib/trading/format";
+import { VENTA } from "@/lib/venta";
+import { preciosConVenta } from "@/lib/rutas-internacionales";
 
 const breadcrumbSchema = {
   "@context": "https://schema.org",
@@ -24,14 +26,14 @@ const DESCRIPCION = `Trading journal for Windows, no subscription. Planned launc
 
 export const metadata: Metadata = {
   title: "Trading journal pricing",
-  description: DESCRIPCION,
+  description: VENTA ? preciosConVenta("en").descripcion : DESCRIPCION,
   alternates: {
     canonical: `${SITE_URL}/en/pricing/`,
     languages: hreflangDe("/pricing"),
   },
   openGraph: {
     title: "Trading journal pricing — CountPips",
-    description: DESCRIPCION,
+    description: VENTA ? preciosConVenta("en").descripcion : DESCRIPCION,
     url: `${SITE_URL}/en/pricing/`,
     type: "website",
     siteName: "CountPips",
@@ -41,7 +43,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Trading journal pricing — CountPips",
-    description: DESCRIPCION,
+    description: VENTA ? preciosConVenta("en").descripcion : DESCRIPCION,
   },
 };
 

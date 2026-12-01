@@ -13,7 +13,7 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 
-/** Las cuatro dudas de compra, en /pricing, entre la comparativa y el estado del producto. */
+/** Las dudas de compra, en /pricing, tras la comparativa. */
 
 export function PricingFAQ() {
   const { lang } = useLang();
@@ -49,12 +49,12 @@ export function PricingFAQ() {
             it: <>Cosa quasi tutti vogliono sapere.</>,
           })}
           entradilla={tx(lang, {
-            es: "Cuatro respuestas rápidas sobre la demo, el alcance y el acceso anticipado.",
-            en: "Four quick answers about the demo, scope and early access.",
-            pt: "Quatro respostas rápidas sobre a demo, o escopo e o acesso antecipado.",
-            fr: "Quatre réponses rapides sur la démo, le périmètre et l’accès anticipé.",
-            de: "Vier schnelle Antworten zur Demo, zum Umfang und zum Vorabzugang.",
-            it: "Quattro risposte rapide su demo, funzionalità e accesso anticipato.",
+            es: "Respuestas rápidas sobre la demo, el alcance y la compra.",
+            en: "Quick answers about the demo, scope and buying.",
+            pt: "Respostas rápidas sobre a demo, o escopo e a compra.",
+            fr: "Réponses rapides sur la démo, le périmètre et l’achat.",
+            de: "Schnelle Antworten zur Demo, zum Umfang und zum Kauf.",
+            it: "Risposte rapide su demo, funzionalità e acquisto.",
           })}
         />
 

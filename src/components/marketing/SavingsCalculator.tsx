@@ -5,11 +5,12 @@ import { useLang } from "@/lib/i18n";
 import { fmtMoney, fmtNum as fmtNumBase, fmtPct, pctSep } from "@/lib/trading/format";
 import { amortizacion, PRECIO_CORE, PRECIO_PRO } from "@/lib/precios";
 import { TASA_REINVERSION_ANUAL } from "@/lib/supuestos";
+import { VENTA } from "@/lib/venta";
 import { ResultadoAnunciado } from "@/components/tj/ResultadoAnunciado";
 import { useEnHerramienta } from "@/components/herramientas/EnHerramienta";
 
 /**
- * Escenario de coste ilustrativo posterior a la beta: compara los precios de
+ * Escenario de coste ilustrativo: compara los precios de
  * referencia previstos de Core y Pro con una alternativa por suscripción a lo
  * largo de N años. No representa una oferta ni un flujo de compra.
  */
@@ -28,6 +29,7 @@ export function SavingsCalculator() {
   const { lang } = useLang();
   const enHerramienta = useEnHerramienta();
   const es = lang === "es";
+  const etiquetaPlan = VENTA ? "Plan" : es ? "Referencia prevista" : "Planned reference";
 
   // Alternativas por suscripción típicas (15-30 $/mes).
   const altPresets = [
@@ -101,16 +103,22 @@ export function SavingsCalculator() {
           <h2 data-titular-herramienta aria-hidden={enHerramienta || undefined} className="t-h2 m-0 text-primary max-w-[24ch]">
             {es ? (
               <>
-                Un escenario de coste. No es una oferta.
+                {VENTA ? "Un escenario de coste." : "Un escenario de coste. No es una oferta."}
               </>
             ) : (
               <>
-                A cost scenario. Not an offer.
+                {VENTA ? "A cost scenario." : "A cost scenario. Not an offer."}
               </>
             )}
           </h2>
           <p className="t-entradilla mt-5 mb-7 text-secondary max-w-[34em]">
-            {es ? (
+            {VENTA ? (
+              es ? (
+                <>Core {fmtUsd(COUNTPIPS_PLANS[0].price)} y Pro {fmtUsd(COUNTPIPS_PLANS[1].price)} son un pago único, en dólares. Compáralo con el coste mensual de una suscripción.</>
+              ) : (
+                <>Core at {fmtUsd(COUNTPIPS_PLANS[0].price)} and Pro at {fmtUsd(COUNTPIPS_PLANS[1].price)} are one-time payments, in US dollars. Compare them with the monthly cost of a subscription.</>
+              )
+            ) : es ? (
               <>Core {fmtUsd(COUNTPIPS_PLANS[0].price)} y Pro {fmtUsd(COUNTPIPS_PLANS[1].price)} son referencias previstas de lanzamiento. Compara un escenario de coste mensual sin interpretar el resultado como una promesa comercial.</>
             ) : (
               <>Core at {fmtUsd(COUNTPIPS_PLANS[0].price)} and Pro at {fmtUsd(COUNTPIPS_PLANS[1].price)} are indicative launch prices. Compare a monthly cost scenario without treating the result as a commercial promise.</>
@@ -119,9 +127,9 @@ export function SavingsCalculator() {
 
           <div className="mb-5">
             <div className="tj-deslizador-etiqueta mb-2">
-              {es ? "Referencia prevista" : "Planned reference"}
+              {etiquetaPlan}
             </div>
-            <div className="tj-segmentado" role="group" aria-label={es ? "Referencia prevista" : "Planned reference"}>
+            <div className="tj-segmentado" role="group" aria-label={etiquetaPlan}>
               {COUNTPIPS_PLANS.map((p) => (
                 <button
                   key={p.id}

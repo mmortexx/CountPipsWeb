@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import type { NextConfig } from "next";
 import { diaDelCommit } from "./src/lib/dia-del-commit";
+import { configuracionVenta, VARIABLE_DESCUENTO, VARIABLES_VENTA } from "./src/lib/venta";
 
 /* ── EL AÑO DEL AVISO DE COPYRIGHT ─────────────────────────────────────
    Lo escribían el pie y el cajón de navegación con `new Date()
@@ -60,6 +61,14 @@ function anioDePublicacion(): string {
    se encarga `asset()` leyendo esta misma variable. Por eso se expone en
    `env` y no se queda como constante privada del build. */
 const IS_DEV = process.env.NODE_ENV === "development";
+
+/* La venta con Paddle (src/lib/venta.ts): o todas sus variables o ninguna.
+   Se comprueba aquí para que una configuración a medias rompa la compilación
+   y no llegue a publicarse un botón que cobra sin entregar. */
+configuracionVenta(process.env);
+const VARIABLES_DE_VENTA = Object.fromEntries(
+  [...VARIABLES_VENTA, VARIABLE_DESCUENTO].map((n) => [n, process.env[n] ?? ""]),
+);
 const BASE_PATH = IS_DEV ? "" : (process.env.NEXT_PUBLIC_BASE_PATH ?? "");
 
 const nextConfig: NextConfig = {
@@ -101,11 +110,7 @@ const nextConfig: NextConfig = {
     // bundle y lanza "process is not defined" en el navegador, tumbando el
     // módulo entero. Sin valor queda "" y los formularios avisan del fallo.
     NEXT_PUBLIC_WEB3FORMS_KEY: process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "",
-    // URL del script de Google que guarda las altas. Mismo motivo para
-    // declararlo aquí que la clave de arriba.
-    NEXT_PUBLIC_WAITLIST_URL: process.env.NEXT_PUBLIC_WAITLIST_URL ?? "",
-    NEXT_PUBLIC_BETA_API_URL: process.env.NEXT_PUBLIC_BETA_API_URL ?? "",
-    NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "",
+    ...VARIABLES_DE_VENTA,
   },
   images: {
     // No loader needed for static export; we use SVG/unoptimized images only.

@@ -1,14 +1,16 @@
 "use client";
 
-import { Link } from "@/components/tj/LocaleLink";
+import { useEffect, useState } from "react";
 import { useLang, tx, type Lang } from "@/lib/i18n";
 import { Eyebrow } from "@/components/tj/Eyebrow";
 import { Reveal } from "@/components/tj/Reveal";
-import { MagneticButton } from "@/components/tj/MagneticButton";
 import { SelloPrevisto } from "@/components/tj/SelloPrevisto";
 import { PRECIO_CORE, PRECIO_PRO, equivalenciaEur } from "@/lib/precios";
 import { fmtInt } from "@/lib/trading/format";
 import { METRICAS, PROGRAMA } from "@/lib/producto";
+import { asset } from "@/lib/asset";
+import { VENTA, type Venta } from "@/lib/venta";
+import { abreCheckout, abrePagoDelEnlace } from "@/lib/paddle-checkout";
 
 type Plan = {
   id: "core" | "pro";
@@ -27,6 +29,10 @@ type Plan = {
  */
 export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
   const { t, lang } = useLang();
+
+  useEffect(() => {
+    if (VENTA) abrePagoDelEnlace(VENTA, lang).catch(() => {});
+  }, [lang]);
 
   /* Los mismos niveles que `LicenseGate` y `PLAN.md` §10 del programa. */
   const coreFeatures = [
@@ -52,6 +58,10 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
     tx(lang, { es: "Alertas de mercado, curva de tipos y fortaleza de divisas", en: "Market alerts, yield curve and currency strength", pt: "Alertas de mercado, curva de juros e força de moedas", fr: "Alertes de marché, courbe des taux et force relative des devises", de: "Marktalarme, Zinskurve und Währungsstärke", it: "Avvisi di mercato, curva dei tassi e forza delle valute" }),
   ];
 
+  const ctaPronto = tx(lang, { es: "Disponible muy pronto", en: "Available soon", pt: "Disponível em breve", fr: "Bientôt disponible", de: "Bald verfügbar", it: "Disponibile a breve" });
+  const ctaCompra = (nombre: string) =>
+    tx(lang, { es: `Comprar ${nombre}`, en: `Buy ${nombre}`, pt: `Comprar ${nombre}`, fr: `Acheter ${nombre}`, de: `${nombre} kaufen`, it: `Acquista ${nombre}` });
+
   const plans: Plan[] = [
     {
       id: "core",
@@ -66,7 +76,7 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
         it: "Il cuore del diario per costruire un’operatività misurabile.",
       }),
       features: coreFeatures,
-      cta: tx(lang, { es: "Solicitar acceso anticipado", en: "Request early access", pt: "Solicitar acesso antecipado", fr: "Demander l’accès anticipé", de: "Vorabzugang anfordern", it: "Richiedi l’accesso anticipato" }),
+      cta: VENTA ? ctaCompra(t("core")) : ctaPronto,
     },
     {
       id: "pro",
@@ -82,7 +92,7 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
         it: "Per prop firm, conti multipli, fiscalità e analisi avanzata.",
       }),
       features: proFeatures,
-      cta: tx(lang, { es: "Solicitar acceso anticipado", en: "Request early access", pt: "Solicitar acesso antecipado", fr: "Demander l’accès anticipé", de: "Vorabzugang anfordern", it: "Richiedi l’accesso anticipato" }),
+      cta: VENTA ? ctaCompra(t("pro")) : ctaPronto,
     },
   ];
 
@@ -157,18 +167,18 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
           {!standalone && (
             <p className="mt-4 t-entradilla text-secondary">
               {tx(lang, {
-                es: "Dos niveles claros para dos formas de operar. Prueba la demo, compara el alcance y solicita acceso anticipado si quieres entrar antes de la apertura comercial.",
-                en: "Two clear tiers for two ways of trading. Try the demo, compare the scope and request early access if you want in before commercial launch.",
-                pt: "Dois planos claros para duas formas de operar. Experimente a demo, compare o escopo e solicite acesso antecipado se quiser entrar antes do lançamento comercial.",
-                fr: "Deux offres claires pour deux approches de marché. Testez la démo, comparez le périmètre et demandez votre accès anticipé avant l’ouverture commerciale.",
-                de: "Zwei klare Stufen für zwei Trading-Ansätze. Testen Sie die Demo, vergleichen Sie den Umfang und fordern Sie Vorabzugang an, wenn Sie vor dem kommerziellen Start einsteigen möchten.",
-                it: "Due livelli chiari per due modi di operare. Prova la demo, confronta le funzionalità e richiedi l’accesso anticipato se vuoi entrare prima del lancio commerciale.",
+                es: "Dos niveles claros para dos formas de operar. Prueba la demo, compara el alcance y quédate con el que encaja con tu operativa.",
+                en: "Two clear tiers for two ways of trading. Try the demo, compare the scope and pick the one that fits how you trade.",
+                pt: "Dois planos claros para duas formas de operar. Experimente a demo, compare o escopo e fique com o que combina com a sua operação.",
+                fr: "Deux offres claires pour deux approches de marché. Testez la démo, comparez le périmètre et choisissez celle qui correspond à votre façon de trader.",
+                de: "Zwei klare Stufen für zwei Trading-Ansätze. Testen Sie die Demo, vergleichen Sie den Umfang und wählen Sie die Stufe, die zu Ihrem Trading passt.",
+                it: "Due livelli chiari per due modi di operare. Prova la demo, confronta le funzionalità e scegli quello adatto al tuo modo di operare.",
               })}
             </p>
           )}
         </Reveal>
 
-        <div className={`relative ${standalone ? "" : "mt-10"}`}>
+        <div id="planes" className={`relative scroll-mt-24 ${standalone ? "" : "mt-10"}`}>
           <div className="relative grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-x-6 md:gap-y-0">
           {plans.map((plan) => (
             <div key={plan.id} className="h-full md:row-span-7 md:grid md:grid-rows-subgrid">
@@ -179,28 +189,42 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
         </div>
 
 
-        {/* Sin política de devoluciones inventada: se enlaza a donde se explica
-            que las condiciones se publican al abrir la venta. */}
+        {VENTA ? (
+          <Reveal delay={0.2}>
+            <p className="mt-10 text-sm leading-[1.6] text-tertiary">
+              {tx(lang, {
+                es: "Pago seguro con tarjeta o PayPal a través de Paddle, nuestro revendedor. El precio está en dólares: antes de pagar verás el importe final en tu moneda, con los impuestos de tu país. Tienes 14 días para pedir la devolución completa, sin preguntas. ",
+                en: "Secure payment by card or PayPal through Paddle, our reseller. Prices are in US dollars: before you pay you will see the final amount in your currency, with your country’s taxes. You have 14 days to ask for a full refund, no questions asked. ",
+                pt: "Pagamento seguro com cartão ou PayPal pela Paddle, nossa revendedora. O preço está em dólares: antes de pagar, você verá o valor final na sua moeda, com os impostos do seu país. Você tem 14 dias para pedir o reembolso total, sem perguntas. ",
+                fr: "Paiement sécurisé par carte ou PayPal via Paddle, notre revendeur. Le prix est en dollars : avant de payer, vous verrez le montant final dans votre devise, taxes de votre pays comprises. Vous avez 14 jours pour demander un remboursement intégral, sans justification. ",
+                de: "Sichere Zahlung per Karte oder PayPal über Paddle, unseren Wiederverkäufer. Der Preis ist in US-Dollar: Vor dem Bezahlen sehen Sie den Endbetrag in Ihrer Währung, mit den Steuern Ihres Landes. Sie haben 14 Tage Zeit, eine volle Erstattung ohne Angabe von Gründen zu verlangen. ",
+                it: "Pagamento sicuro con carta o PayPal tramite Paddle, il nostro rivenditore. Il prezzo è in dollari: prima di pagare vedrai l’importo finale nella tua valuta, con le imposte del tuo paese. Hai 14 giorni per chiedere il rimborso completo, senza domande. ",
+              })}
+              <a
+                href={asset(lang === "es" ? "/gracias/" : "/en/gracias/")}
+                hrefLang={lang === "es" || lang === "en" ? undefined : "en"}
+                className="link-underline-host -my-3 inline-flex py-3 text-secondary transition-colors hover:text-primary"
+              >
+                <span className="link-underline">
+                  {tx(lang, { es: "¿Ya compraste? Vuelve a ver tu clave", en: "Already bought? See your key again", pt: "Já comprou? Veja sua chave de novo", fr: "Déjà acheté ? Revoir votre clé", de: "Schon gekauft? Schlüssel erneut ansehen", it: "Hai già acquistato? Rivedi la tua chiave" })}
+                </span>
+              </a>
+            </p>
+          </Reveal>
+        ) : (
         <Reveal delay={0.2}>
           <p className="mt-10 text-sm leading-[1.6] text-tertiary">
             {tx(lang, {
-              es: "La demo es pública; la compra se abrirá con el lanzamiento. ",
-              en: "The demo is public; purchase opens at launch. ",
-              pt: "A demo é pública; as compras serão abertas no lançamento. ",
-              fr: "La démo est publique\u00a0; l’achat sera ouvert au lancement. ",
-              de: "Die Demo ist öffentlich; der Kauf öffnet zum Verkaufsstart. ",
-              it: "La demo è pubblica; l’acquisto sarà disponibile al lancio. ",
+              es: "La demo es pública; la compra se abrirá muy pronto en esta página.",
+              en: "The demo is public; purchase opens soon on this page.",
+              pt: "A demo é pública; as compras serão abertas em breve nesta página.",
+              fr: "La démo est publique\u00a0; l’achat ouvrira bientôt sur cette page.",
+              de: "Die Demo ist öffentlich; der Kauf öffnet bald auf dieser Seite.",
+              it: "La demo è pubblica; l’acquisto sarà disponibile a breve in questa pagina.",
             })}
-            <Link
-              href="/beta"
-              className="link-underline-host -my-3 inline-flex py-3 text-secondary transition-colors hover:text-primary"
-            >
-              <span className="link-underline">
-                {tx(lang, { es: "Cómo funciona el acceso anticipado", en: "How early access works", pt: "Como funciona o acesso antecipado", fr: "Comment fonctionne l’accès anticipé", de: "So funktioniert der Vorabzugang", it: "Come funziona l’accesso anticipato" })}
-              </span>
-            </Link>
           </p>
         </Reveal>
+        )}
       </div>
     </section>
   );
@@ -254,6 +278,11 @@ function PlanCard({ plan, lang }: { plan: Plan; lang: Lang }) {
         <p className="mt-3 mb-0 text-[14px] leading-[1.6] text-tertiary tnum">{equivalencia}</p>
       )}
 
+      {VENTA ? (
+        <p className="mt-4 mb-0 text-[14px] leading-[1.6] text-tertiary">
+          {tx(lang, { es: "Pago único", en: "One-time payment", pt: "Pagamento único", fr: "Paiement unique", de: "Einmalzahlung", it: "Pagamento unico" })}
+        </p>
+      ) : (
       <SelloPrevisto
         className="mt-4 self-start justify-self-start"
         es="Precio previsto"
@@ -269,22 +298,19 @@ function PlanCard({ plan, lang }: { plan: Plan; lang: Lang }) {
         detalleDe="Einmalzahlung, beim Verkaufsstart festgelegt"
         detalleIt="pagamento unico, fissato al lancio commerciale"
       />
+      )}
 
       <div
         data-entra
         className="mt-8"
       >
-        <MagneticButton
-          href="/beta"
-          strength={0.18}
-          className={
-            isPro
-              ? "group flex w-full items-center justify-center gap-2 h-12 px-6 rounded-[4px] text-[15px] font-semibold transition-colors bg-[rgb(var(--accent-base))] text-[rgb(var(--accent-ink))] hover:bg-[rgb(var(--accent-hover))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent-base)/0.6)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-              : "group flex w-full items-center justify-center gap-2 h-12 px-6 rounded-[4px] text-[15px] font-semibold transition-colors bg-transparent text-primary shadow-[inset_0_0_0_1px_var(--line-2)] hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent-base)/0.6)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-          }
-        >
+        {VENTA ? (
+          <BotonCompra venta={VENTA} plan={plan} lang={lang} />
+        ) : (
+        <button type="button" disabled className={`${isPro ? CLASE_BOTON.pro : CLASE_BOTON.core} disabled:cursor-not-allowed`}>
           {plan.cta}
-        </MagneticButton>
+        </button>
+        )}
       </div>
 
       </div>
@@ -306,3 +332,49 @@ function PlanCard({ plan, lang }: { plan: Plan; lang: Lang }) {
   );
 }
 
+
+const CLASE_BOTON = {
+  pro: "group flex w-full items-center justify-center gap-2 h-12 px-6 rounded-[4px] text-[15px] font-semibold transition-colors bg-[rgb(var(--accent-base))] text-[rgb(var(--accent-ink))] hover:bg-[rgb(var(--accent-hover))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent-base)/0.6)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent disabled:cursor-progress disabled:opacity-80",
+  core: "group flex w-full items-center justify-center gap-2 h-12 px-6 rounded-[4px] text-[15px] font-semibold transition-colors bg-transparent text-primary shadow-[inset_0_0_0_1px_var(--line-2)] hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent-base)/0.6)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent disabled:cursor-progress disabled:opacity-80",
+};
+
+/* Paddle.js se pide al pulsar. Si no llega (bloqueador, sin red), se dice aquí y se puede reintentar. */
+function BotonCompra({ venta, plan, lang }: { venta: Venta; plan: Plan; lang: Lang }) {
+  const [estado, setEstado] = useState<"listo" | "abriendo" | "error">("listo");
+  const comprar = async () => {
+    setEstado("abriendo");
+    try {
+      await abreCheckout(venta, plan.id, lang);
+      setEstado("listo");
+    } catch {
+      setEstado("error");
+    }
+  };
+  return (
+    <>
+      <button
+        type="button"
+        onClick={comprar}
+        disabled={estado === "abriendo"}
+        aria-busy={estado === "abriendo"}
+        className={plan.popular ? CLASE_BOTON.pro : CLASE_BOTON.core}
+      >
+        {estado === "abriendo"
+          ? tx(lang, { es: "Abriendo el pago…", en: "Opening checkout…", pt: "Abrindo o pagamento…", fr: "Ouverture du paiement…", de: "Bezahlung wird geöffnet…", it: "Apertura del pagamento…" })
+          : plan.cta}
+      </button>
+      <p role="status" className="mt-3 mb-0 min-h-0 text-[14px] leading-[1.6] text-secondary empty:hidden">
+        {estado === "error"
+          ? tx(lang, {
+              es: "No se pudo abrir el pago. Revisa la conexión o el bloqueador de anuncios y vuelve a pulsar.",
+              en: "Checkout could not open. Check your connection or ad blocker and press again.",
+              pt: "Não foi possível abrir o pagamento. Verifique a conexão ou o bloqueador de anúncios e clique de novo.",
+              fr: "Le paiement n’a pas pu s’ouvrir. Vérifiez la connexion ou le bloqueur de publicités et cliquez à nouveau.",
+              de: "Die Bezahlung konnte nicht geöffnet werden. Prüfen Sie die Verbindung oder den Werbeblocker und klicken Sie erneut.",
+              it: "Non è stato possibile aprire il pagamento. Controlla la connessione o il blocco annunci e premi di nuovo.",
+            })
+          : ""}
+      </p>
+    </>
+  );
+}

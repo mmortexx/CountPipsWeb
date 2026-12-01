@@ -3,7 +3,8 @@ import { SITE_URL, hreflangDe } from "@/lib/site";
 import { fmtMoney } from "@/lib/trading/format";
 import { PRECIO_CORE, PRECIO_PRO } from "@/lib/precios";
 import { METRICAS } from "@/lib/producto";
-import { localesAlternos, ogLocaleDe } from "@/lib/locale";
+import { VENTA, type Venta } from "@/lib/venta";
+import { localesAlternos, ogLocaleDe, type Lang } from "@/lib/locale";
 
 interface MetaIdioma {
   /** Título de la pestaña y del buscador: la búsqueda que persigue, como en es y en. */
@@ -103,6 +104,64 @@ export const META_POR_IDIOMA: Record<IdiomaNuevo, MetaIdioma> = {
   },
 };
 
+/** Lo que cambia de los precios cuando la venta está abierta: ya no son «previstos». */
+const TEXTOS_CON_VENTA: Record<IdiomaNuevo, Pick<MetaIdioma, "previstos" | "pricingDescription" | "pricingTwitterDesc">> = {
+  pt: {
+    previstos: "Pagamento único, em dólares",
+    pricingDescription: `Compre com cartão ou PayPal. Pagamento único, em dólares: ${cifras("pt")}. Demo sem cadastro.`,
+    pricingTwitterDesc: `Compre com cartão ou PayPal. ${cifras("pt")} em pagamento único, em dólares.`,
+  },
+  fr: {
+    previstos: "Paiement unique, en dollars",
+    pricingDescription: `Achetez par carte ou PayPal. Paiement unique, en dollars\u00a0: ${cifras("fr")}. Démo sans inscription.`,
+    pricingTwitterDesc: `Achetez par carte ou PayPal. ${cifras("fr")} en paiement unique, en dollars.`,
+  },
+  de: {
+    previstos: "Einmalzahlung in Dollar",
+    pricingDescription: `Kauf per Karte oder PayPal. Einmalzahlung in Dollar: ${cifras("de")}. Demo ohne Registrierung.`,
+    pricingTwitterDesc: `Kauf per Karte oder PayPal. ${cifras("de")} als Einmalzahlung in Dollar.`,
+  },
+  it: {
+    previstos: "Pagamento unico, in dollari",
+    pricingDescription: `Acquista con carta o PayPal. Pagamento unico, in dollari: ${cifras("it")}. Demo senza registrazione.`,
+    pricingTwitterDesc: `Acquista con carta o PayPal. ${cifras("it")} in pagamento unico, in dollari.`,
+  },
+};
+
+/** Los textos de precios del idioma: los de siempre con la venta cerrada, los de compra con ella abierta. */
+const textosPrecios = (lang: IdiomaNuevo, venta: Venta | null) =>
+  venta ? TEXTOS_CON_VENTA[lang] : META_POR_IDIOMA[lang];
+
+/**
+ * Textos de la página de precios (y de su tarjeta social) con la venta abierta,
+ * en los seis idiomas; con la venta cerrada siguen los de cada página.
+ */
+export function preciosConVenta(lang: Lang) {
+  const core = fmtMoney(PRECIO_CORE, lang, { decimals: 0 });
+  const pro = fmtMoney(PRECIO_PRO, lang, { decimals: 0 });
+  const subtitulos: Record<Lang, string> = {
+    es: `Core ${core} y Pro ${pro} son un pago único, en dólares. Compra con tarjeta o PayPal a través de Paddle: al pagar ves el importe final en tu moneda, con tus impuestos. Prueba primero la demo.`,
+    en: `Core ${core} and Pro ${pro} are one-time payments, in US dollars. Buy by card or PayPal through Paddle: at checkout you see the final amount in your currency, with your taxes. Try the demo first.`,
+    pt: `Core ${core} e Pro ${pro} são pagamentos únicos, em dólares. Compre com cartão ou PayPal pela Paddle: ao pagar você vê o valor final na sua moeda, com seus impostos. Experimente primeiro a demo.`,
+    fr: `Core ${core} et Pro ${pro} sont des paiements uniques, en dollars. Achetez par carte ou PayPal via Paddle\u00a0: au paiement, vous voyez le montant final dans votre devise, avec vos taxes. Essayez d’abord la démo.`,
+    de: `Core ${core} und Pro ${pro} sind Einmalzahlungen in Dollar. Kauf per Karte oder PayPal über Paddle: An der Kasse sehen Sie den Endbetrag in Ihrer Währung, mit Ihren Steuern. Testen Sie zuerst die Demo.`,
+    it: `Core ${core} e Pro ${pro} sono pagamenti unici, in dollari. Acquista con carta o PayPal tramite Paddle: al pagamento vedi l’importo finale nella tua valuta, con le tue imposte. Prova prima la demo.`,
+  };
+  return {
+    subtitulo: subtitulos[lang],
+    /** Descripción del buscador y de las redes, solo en español e inglés (los demás idiomas, en `metadataPricing`). */
+    descripcion:
+      lang === "es"
+        ? `Diario de trading para Windows sin suscripción. Pago único en dólares: Core ${core} y Pro ${pro}, con tarjeta o PayPal. Antes, prueba la demo.`
+        : `Trading journal for Windows, no subscription. One-time payment in US dollars: Core ${core} and Pro ${pro}, by card or PayPal. Try the demo first.`,
+    /** Subtítulo de la tarjeta social, solo en español e inglés. */
+    tarjeta:
+      lang === "es"
+        ? `Pago único, en dólares: Core ${core} · Pro ${pro}.`
+        : `One-time payment, in US dollars: Core ${core} · Pro ${pro}.`,
+  };
+}
+
 /** «CountPips — lema», para compartir. */
 const eslogan = (meta: MetaIdioma) => `CountPips — ${meta.lema}`;
 
@@ -119,9 +178,9 @@ export function tarjetaPortada(lang: IdiomaNuevo) {
 }
 
 /** Textos de la tarjeta social de precios. */
-export function tarjetaPrecios(lang: IdiomaNuevo) {
+export function tarjetaPrecios(lang: IdiomaNuevo, venta: Venta | null = VENTA) {
   const m = META_POR_IDIOMA[lang];
-  return { lang, antetitulo: m.breadcrumbPricing, titulo: m.planes, subtitulo: `${m.previstos}${dosPuntos(lang)} ${cifras(lang)}.` };
+  return { lang, antetitulo: m.breadcrumbPricing, titulo: m.planes, subtitulo: `${textosPrecios(lang, venta).previstos}${dosPuntos(lang)} ${cifras(lang)}.` };
 }
 
 export function metadataHome(lang: IdiomaNuevo): Metadata {
@@ -150,18 +209,19 @@ export function metadataHome(lang: IdiomaNuevo): Metadata {
   };
 }
 
-export function metadataPricing(lang: IdiomaNuevo): Metadata {
+export function metadataPricing(lang: IdiomaNuevo, venta: Venta | null = VENTA): Metadata {
   const meta = META_POR_IDIOMA[lang];
+  const textos = textosPrecios(lang, venta);
   return {
     title: meta.pricingTitle,
-    description: meta.pricingDescription,
+    description: textos.pricingDescription,
     alternates: {
       canonical: `${SITE_URL}/${lang}/pricing/`,
       languages: hreflangDe("/pricing"),
     },
     openGraph: {
       title: `${meta.pricingTitle} — CountPips`,
-      description: meta.pricingDescription,
+      description: textos.pricingDescription,
       url: `${SITE_URL}/${lang}/pricing/`,
       type: "website",
       siteName: "CountPips",
@@ -171,7 +231,7 @@ export function metadataPricing(lang: IdiomaNuevo): Metadata {
     twitter: {
       card: "summary_large_image",
       title: `${meta.pricingTitle} — CountPips`,
-      description: meta.pricingTwitterDesc,
+      description: textos.pricingTwitterDesc,
     },
   };
 }

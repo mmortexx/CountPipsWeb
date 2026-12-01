@@ -6,7 +6,7 @@ import { SelloPrevisto } from "@/components/tj/SelloPrevisto";
 import { PROGRAMA, enumerar } from "@/lib/producto";
 
 /**
- * Estado del producto: lista de hitos entregados, en piloto y previstos.
+ * Estado del producto: lista de hitos entregados y previstos.
  * Lo previsto no lleva fecha (no se inventan): solo el sello «Previsto».
  */
 
@@ -15,7 +15,7 @@ type Entry = {
   title: string;
   description: string;
   date?: string;
-  stage: "delivered" | "pilot" | "future";
+  stage: "delivered" | "future";
 };
 
 export function Changelog() {
@@ -42,20 +42,12 @@ export function Changelog() {
         },
         {
           version: "03",
-          title: "Acceso anticipado privado",
-          description:
-            "Pilotos invitados para validar operativa manual y prop firms con usuarios que quieran llevar sus propios datos.",
-          date: "En preparación",
-          stage: "pilot",
-        },
-        {
-          version: "04",
           title: "Importación ampliada",
           description: "Importadores de TradeZella, Tradervue y Edgewonk, y más formatos de bróker.",
           stage: "future",
         },
         {
-          version: "05",
+          version: "04",
           title: "Más prop firms",
           description:
             `Más plantillas además de las de hoy (${enumerar(PROGRAMA.plantillasProp, "es")}), cada una con su fecha de revisión.`,
@@ -81,20 +73,12 @@ export function Changelog() {
         },
         {
           version: "03",
-          title: "Private early access",
-          description:
-            "Invited pilots validating manual trading and prop-firm workflows with users ready to bring their own data.",
-          date: "Preparing",
-          stage: "pilot",
-        },
-        {
-          version: "04",
           title: "Expanded imports",
           description: "TradeZella, Tradervue and Edgewonk importers, and more broker formats.",
           stage: "future",
         },
         {
-          version: "05",
+          version: "04",
           title: "More prop firms",
           description:
             `More templates beyond today’s (${enumerar(PROGRAMA.plantillasProp, "en")}), each with its review date.`,
@@ -109,9 +93,9 @@ export function Changelog() {
         <SectionHeader
           composicion="partida"
           titulo={es ? (
-            <>Qué está listo, qué validamos y qué sigue.</>
+            <>Qué está listo y qué sigue.</>
           ) : (
-            <>What’s ready, what we’re testing and what comes next.</>
+            <>What’s ready and what comes next.</>
           )}
           entradilla={es
             ? "Cada fila dice en qué punto está. Sin testimonios ni fechas inventadas: actualizamos esta página cuando haya evidencia."
@@ -123,7 +107,6 @@ export function Changelog() {
         <ol className="relative mt-14 m-0 border-t border-[var(--line)] p-0">
           {entries.map((entry) => {
             const isPast = entry.stage === "delivered";
-            const isPilot = entry.stage === "pilot";
             return (
               <li
                 key={entry.version}
@@ -141,14 +124,14 @@ export function Changelog() {
                 </h3>
                 <p
                   className={`medida m-0 text-[14px] leading-[1.6] ${
-                    isPast || isPilot ? "text-secondary" : "text-tertiary"
+                    isPast ? "text-secondary" : "text-tertiary"
                   }`}
                 >
                   {entry.description}
                 </p>
                 {/* El estado va en la misma columna en todas las filas. */}
                 <span className="sm:justify-self-end">
-                  {!isPast && !isPilot ? (
+                  {!isPast ? (
                     <SelloPrevisto es="Previsto" en="Planned" />
                   ) : (
                     <span className="rotulo-estado">{entry.date}</span>

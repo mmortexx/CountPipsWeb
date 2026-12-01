@@ -193,8 +193,8 @@ describe("las láminas del producto", () => {
 describe("una sola forma de decir «todavía no»", () => {
   // «Todavía no» se dice con un solo componente, `SelloPrevisto`.
 
-  it("el sello se usa en los tres sitios donde el estado importa", async () => {
-    const usan = ["marketing/Pricing.tsx", "marketing/Changelog.tsx", "beta/BetaStatus.tsx"];
+  it("el sello se usa en los dos sitios donde el estado importa", async () => {
+    const usan = ["marketing/Pricing.tsx", "marketing/Changelog.tsx"];
     for (const rel of usan) {
       const src = readFileSync(join(RAIZ, "components", rel), "utf8");
       expect(src, `${rel} ya no usa SelloPrevisto`).toContain("<SelloPrevisto");

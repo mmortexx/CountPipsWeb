@@ -56,7 +56,7 @@ describe("Cromo de mesa", () => {
   // Filas, no tarjetas de icono, y sin 01/02/03: son capacidades, no pasos.
   it("traders no pinta tres tarjetas de icono; usa filas sin numerar", () => {
     const traders = sinComentarios(
-      leer("src/components/beta/TraderProfilePage.tsx"),
+      leer("src/components/traders/TraderProfilePage.tsx"),
     );
     expect(traders).toMatch(/data\.cards\.map/);
     expect(traders).not.toMatch(/<article key=\{titleEs\}/);
@@ -65,14 +65,12 @@ describe("Cromo de mesa", () => {
     expect(traders).not.toMatch(/<ul className="[^"]*rounded-\[4px\] border /);
   });
 
-  it("el test de disciplina y el éxito de beta no usan píldoras redondas", () => {
+  it("el test de disciplina no usa píldoras redondas", () => {
     const test = sinComentarios(
       leer("src/components/marketing/DisciplineScore.tsx"),
     );
-    const beta = sinComentarios(leer("src/components/beta/BetaApplication.tsx"));
     expect(test).not.toMatch(/className="h-1 rounded-full overflow-hidden"/);
     expect(test).not.toMatch(/ml-auto px-2\.5 py-1 rounded-full/);
-    expect(beta).not.toMatch(/size-14 place-items-center rounded-full/);
   });
 
   it("el pie y el atajo global no usan radio de consumo", () => {

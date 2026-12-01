@@ -7,6 +7,7 @@ import { FAQ_ES, FAQ_EN, PRICING_FAQ_ES, PRICING_FAQ_EN, pricingFaq, type QA } f
 import { DOCUMENTOS_LEGALES, documentoPorSlug, type DocumentoLegal, type Seccion, type Bloque } from "@/lib/legal/documentos";
 import { IDIOMAS_NUEVOS, sinPrefijoEn, tieneVersionEn, withLocale } from "@/lib/locale";
 import { LOCALIZED_PATHS } from "@/lib/rutas-en";
+import { VENTA } from "@/lib/venta";
 
 /**
  * Dimensión D4: paridad bilingüe (ES / EN). Tier 1 exige las dos versiones en
@@ -121,8 +122,8 @@ describe("Dimension D4: Bilingual Parity (ES / EN)", () => {
     });
 
     it("D4-T1-4: FAQ parity across main FAQs and pricing FAQs", () => {
-      expect(FAQ_ES.length).toBe(14);
-      expect(FAQ_EN.length).toBe(14);
+      expect(FAQ_ES.length).toBe(12);
+      expect(FAQ_EN.length).toBe(12);
 
       for (let i = 0; i < FAQ_ES.length; i++) {
         const es = FAQ_ES[i];
@@ -138,8 +139,8 @@ describe("Dimension D4: Bilingual Parity (ES / EN)", () => {
         expect(es.a).not.toEqual(en.a);
       }
 
-      expect(PRICING_FAQ_ES.length).toBe(4);
-      expect(PRICING_FAQ_EN.length).toBe(4);
+      expect(PRICING_FAQ_ES.length).toBe(3);
+      expect(PRICING_FAQ_EN.length).toBe(3);
 
       for (let i = 0; i < PRICING_FAQ_ES.length; i++) {
         const es = PRICING_FAQ_ES[i];
@@ -167,7 +168,8 @@ describe("Dimension D4: Bilingual Parity (ES / EN)", () => {
     });
 
     it("D4-T1-5: Legal documents parity across all 4 mandatory legal routes", () => {
-      expect(DOCUMENTOS_LEGALES.length).toBe(4);
+      // Con la venta abierta se suma la política de devoluciones (tests/legales-venta.test.ts).
+      expect(DOCUMENTOS_LEGALES.length).toBe(VENTA ? 5 : 4);
 
       const requiredSlugs = ["privacidad", "cookies", "terminos", "aviso-legal"];
       const actualSlugs = DOCUMENTOS_LEGALES.map((d) => d.slug);
@@ -223,8 +225,6 @@ describe("Dimension D4: Bilingual Parity (ES / EN)", () => {
       expect(t("appName", "en")).toBe("CountPips");
       expect(t("tagline", "es")).toBe("Tu operativa, medida.");
       expect(t("tagline", "en")).toBe("Your trading, measured.");
-      expect(t("buyNow", "es")).toBe("Solicitar acceso anticipado");
-      expect(t("buyNow", "en")).toBe("Request early access");
 
       for (const key of Object.keys(STR) as StrKey[]) {
         const valEs = t(key, "es");

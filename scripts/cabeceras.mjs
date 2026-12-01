@@ -10,9 +10,7 @@
  * página del export (más la 404) en los dos temas, recorre las pestañas de la
  * demo y escucha el evento `securitypolicyviolation` y la consola. Así mide a
  * la vez la política de cabecera (dominio propio) y la de la `<meta>` de cada
- * página (la única que tiene GitHub Pages): el navegador aplica las dos. Si la
- * compilación lleva clave de Turnstile, empieza a rellenar /beta para que se
- * cargue el widget, y falla si no llega a cargar (necesita red). Falla si
+ * página (la única que tiene GitHub Pages): el navegador aplica las dos. Falla si
  * `_headers` no declara una CSP o si alguna página dispara un bloqueo o un
  * aviso de consola de la CSP o de `Permissions-Policy`: el Chromium de Linux
  * del CI es la referencia.
@@ -116,7 +114,6 @@ const paginas = [];
 })(RAIZ);
 paginas.push("/no-existe/");
 
-const TURNSTILE = /challenges\.cloudflare\.com/.test(CABECERAS["Content-Security-Policy"]);
 const TEMAS = ["light", "dark"];
 const cola = TEMAS.flatMap((tema) => paginas.map((ruta) => [ruta, tema]));
 
@@ -124,7 +121,6 @@ const navegador = await MOTORES[MOTOR].launch();
 const bloqueos = [];
 let siguiente = 0;
 let demoRecorrida = 0;
-let turnstileCargado = false;
 
 await Promise.all(
   Array.from({ length: 6 }, async () => {
@@ -151,21 +147,6 @@ await Promise.all(
       await pagina.goto(BASE + ruta, { waitUntil: "networkidle" });
       const temaPintado = await pagina.evaluate(() => document.documentElement.dataset.theme);
       if (temaPintado !== tema) errores.push(`se pidió el tema ${tema} y la página pinta ${temaPintado}`);
-      if (TURNSTILE && /^\/beta\/$/.test(ruta)) {
-        // El widget solo se carga al empezar a rellenar el formulario.
-        await pagina.focus("form input:not([type=hidden])").catch(() => errores.push("/beta sin campos que enfocar"));
-        // El iframe va dentro de una shadow root cerrada: ningún selector lo
-        // ve, la lista de marcos de la página sí.
-        const marcoDeTurnstile = () => pagina.frames().some((f) => /^https:\/\/challenges\.cloudflare\.com\//.test(f.url()));
-        const api = await pagina
-          .waitForFunction(() => typeof window.turnstile?.render === "function", null, { timeout: 20000 })
-          .then(() => true, () => false);
-        for (let t = 0; api && !marcoDeTurnstile() && t < 60; t++) await pagina.waitForTimeout(250);
-        if (api && marcoDeTurnstile()) {
-          await pagina.waitForTimeout(2000);
-          turnstileCargado = true;
-        }
-      }
       if (/\/demo\/$/.test(ruta)) {
         // La demo monta sus pestañas al hidratar; sin ellas no se ha recorrido nada.
         await pagina
@@ -202,12 +183,6 @@ servidor.close();
 console.log(
   `[cabeceras] ${MOTOR}: ${paginas.length} páginas × ${TEMAS.length} temas con ${Object.keys(CABECERAS).length} cabeceras de _headers y la política de cada página; ${demoRecorrida} pestañas de la demo abiertas`,
 );
-// Con clave, un widget que no carga es un fallo: si solo avisara, la parte de
-// la política que abre Cloudflare quedaría sin medir y en verde para siempre.
-if (TURNSTILE && turnstileCargado) console.log("[cabeceras] Turnstile cargado en /beta y medido");
-if (TURNSTILE && !turnstileCargado) {
-  bloqueos.push("(/beta)  la compilación lleva clave de Turnstile y el widget no llegó a cargar al enfocar el formulario (¿sin red?): esa parte de la política queda sin medir");
-}
 if (demoRecorrida === 0) bloqueos.push("(demo)  no se abrió ninguna pestaña de la demo");
 if (bloqueos.length) {
   console.log(`[cabeceras] FALLO — ${bloqueos.length} bloqueo(s) de la política de contenido:`);

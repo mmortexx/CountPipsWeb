@@ -62,7 +62,6 @@ export const STR = {
   },
   ctaPrimary: { es: "Probar la demo", en: "Try the demo" },
   ctaSecondary: { es: "Ver precios", en: "See pricing" },
-  buyNow: { es: "Solicitar acceso anticipado", en: "Request early access" },
 
   // ---- Nav ----
   navProduct: { es: "Producto", en: "Product" },

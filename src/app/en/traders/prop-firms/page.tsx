@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TraderProfileBody } from "@/components/beta/TraderProfilePage";
+import { TraderProfileBody } from "@/components/traders/TraderProfilePage";
 import { TERMINOS_DE_PERFIL, terminosPorNombre } from "@/lib/glosario";
 import { SITE_URL, hreflangDe, esquemasTrader } from "@/lib/site";
 import { PROGRAMA, enumerar } from "@/lib/producto";

@@ -48,7 +48,6 @@ const RUTAS = [
   "/herramientas/ahorro-vs-suscripcion",
   "/herramientas/impacto-de-comisiones",
   "/traders/prop-firms",
-  "/beta",
   "/test",
   "/glosario/expectancy",
   "/aviso-legal",

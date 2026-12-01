@@ -69,17 +69,17 @@ const VALUES: Value[] = [
     titleDe: "Ehrliche Demo, ohne Umwege",
     titleIt: "Una demo onesta, senza scorciatoie",
     descEs:
-      "Datos de muestra, sin tarjeta ni instalación. El piloto privado valida el producto con usuarios reales antes de abrir la venta.",
+      "Datos de muestra, sin tarjeta ni instalación. Pruébala entera antes de decidir.",
     descEn:
-      "Sample data, no card and no installation. The private pilot validates the product with real users before sales open.",
+      "Sample data, no card and no installation. Try all of it before you decide.",
     descPt:
-      "Dados de exemplo, sem cartão e sem instalação. O piloto privado valida o produto com usuários reais antes de abrir as vendas.",
+      "Dados de exemplo, sem cartão e sem instalação. Experimente tudo antes de decidir.",
     descFr:
-      "Des données d’exemple, sans carte bancaire ni installation. Le pilote privé valide le produit auprès d’utilisateurs réels avant l’ouverture des ventes.",
+      "Des données d’exemple, sans carte bancaire ni installation. Essayez-la en entier avant de décider.",
     descDe:
-      "Beispieldaten, ohne Kreditkarte und ohne Installation. Das private Pilotprojekt prüft das Produkt mit echten Nutzern vor dem Verkaufsstart.",
+      "Beispieldaten, ohne Kreditkarte und ohne Installation. Probieren Sie alles aus, bevor Sie sich entscheiden.",
     descIt:
-      "Dati di esempio, nessuna carta richiesta e nessuna installazione. Il progetto pilota convalida il prodotto con utenti reali prima dell’apertura delle vendite.",
+      "Dati di esempio, nessuna carta richiesta e nessuna installazione. Provala tutta prima di decidere.",
     href: "/demo",
     pruebaEs: "Recorrer la demo entera",
     pruebaEn: "Walk the whole demo",

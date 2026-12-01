@@ -1,4 +1,5 @@
 import type { Lang } from "@/lib/locale";
+import { VENTA, type Venta } from "@/lib/venta";
 
 export type EnlacePie = {
   label: string;
@@ -23,7 +24,7 @@ const igual = (texto: string): Textos => ({
 /** Columnas del pie: título y rótulos por idioma, y el destino fijo de cada enlace. */
 const COLUMNAS: {
   title: Textos;
-  links: { label: Textos; href: string; glossary?: boolean }[];
+  links: { label: Textos; href: string; glossary?: boolean; soloVenta?: boolean }[];
 }[] = [
   {
     title: { es: "Producto", en: "Product", pt: "Produto", fr: "Produit", de: "Produkt", it: "Prodotto" },
@@ -36,7 +37,6 @@ const COLUMNAS: {
       { label: { es: "Precios", en: "Pricing", pt: "Preços", fr: "Tarifs", de: "Preise", it: "Prezzi" }, href: "/pricing" },
       { label: { es: "Operativa manual", en: "Manual trading", pt: "Trading manual", fr: "Trading manuel", de: "Manuelles Trading", it: "Trading manuale" }, href: "/traders/manual" },
       { label: { es: "Prop firms", en: "Prop firms", pt: "Prop firms", fr: "Prop firms", de: "Prop-Firms", it: "Prop firms" }, href: "/traders/prop-firms" },
-      { label: { es: "Acceso anticipado", en: "Early access", pt: "Acesso antecipado", fr: "Accès anticipé", de: "Vorabzugang", it: "Accesso anticipato" }, href: "/beta" },
       { label: { es: "Novedades", en: "Changelog", pt: "Novidades", fr: "Nouveautés", de: "Changelog", it: "Novità" }, href: "/about#changelog" },
     ],
   },
@@ -63,15 +63,18 @@ const COLUMNAS: {
     links: [
       { label: { es: "Privacidad", en: "Privacy", pt: "Privacidade", fr: "Confidentialité", de: "Datenschutz", it: "Privacy" }, href: "/privacidad" },
       { label: { es: "Términos", en: "Terms", pt: "Termos", fr: "Conditions", de: "AGB", it: "Termini" }, href: "/terminos" },
+      { label: { es: "Devoluciones", en: "Refunds", pt: "Reembolsos", fr: "Remboursements", de: "Rückerstattung", it: "Rimborsi" }, href: "/devoluciones", soloVenta: true },
       { label: igual("Cookies"), href: "/cookies" },
       { label: { es: "Aviso legal", en: "Legal notice", pt: "Aviso legal", fr: "Mentions légales", de: "Impressum", it: "Note legali" }, href: "/aviso-legal" },
     ],
   },
 ];
 
-export function columnasPie(lang: Lang): ColumnaPie[] {
+export function columnasPie(lang: Lang, venta: Venta | null = VENTA): ColumnaPie[] {
   return COLUMNAS.map((col) => ({
     title: col.title[lang],
-    links: col.links.map(({ label, ...enlace }) => ({ ...enlace, label: label[lang] })),
+    links: col.links
+      .filter((enlace) => venta || !enlace.soloVenta)
+      .map(({ label, soloVenta: _soloVenta, ...enlace }) => ({ ...enlace, label: label[lang] })),
   }));
 }

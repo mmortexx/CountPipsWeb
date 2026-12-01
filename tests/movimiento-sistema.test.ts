@@ -279,7 +279,7 @@ const ANCHOS_DE_VALOR: Record<string, number> = {
   "components/marketing/EdgeSignificanceChecker.tsx": 1,
   "components/marketing/DisciplineScore.tsx": 2,
   "components/marketing/DisciplineCost.tsx": 1,
-  "components/beta/TraderProfilePage.tsx": 1,
+  "components/traders/TraderProfilePage.tsx": 1,
 };
 const TRAZOS_SVG = new Set(["components/demo/pages/JournalPage.tsx"]);
 

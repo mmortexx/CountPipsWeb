@@ -3,6 +3,7 @@ import { SITE_URL, hreflangDe } from "@/lib/site";
 import { TERMINOS } from "@/lib/glosario";
 import { HERRAMIENTAS } from "@/lib/herramientas";
 import { fechaDeRuta } from "@/lib/fechas";
+import { VENTA } from "@/lib/venta";
 
 export const dynamic = "force-static";
 
@@ -31,12 +32,12 @@ const PAGES: PageMeta[] = [
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
   { path: "/faq", priority: 0.7, changeFrequency: "monthly" },
   { path: "/guia", priority: 0.8, changeFrequency: "monthly" },
-  { path: "/beta", priority: 0.5, changeFrequency: "monthly" },
   { path: "/traders/manual", priority: 0.85, changeFrequency: "monthly" },
   { path: "/traders/prop-firms", priority: 0.85, changeFrequency: "monthly" },
   // Legales: prioridad baja, pero van en el mapa (las pasarelas de pago las exigen accesibles).
   { path: "/privacidad", priority: 0.3, changeFrequency: "yearly" },
   { path: "/terminos", priority: 0.3, changeFrequency: "yearly" },
+  ...(VENTA ? [{ path: "/devoluciones", priority: 0.3, changeFrequency: "yearly" as const }] : []),
   { path: "/cookies", priority: 0.3, changeFrequency: "yearly" },
   { path: "/aviso-legal", priority: 0.3, changeFrequency: "yearly" },
 

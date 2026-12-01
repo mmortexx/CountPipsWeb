@@ -11,7 +11,7 @@ import { chromium } from "playwright";
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
 const BASE = flag("base", "http://localhost:3000");
-const RUTAS = ["/", "/features", "/features/metricas", "/features/disciplina", "/features/seguridad", "/pricing", "/demo", "/herramientas", "/glosario", "/faq", "/about", "/test", "/beta", "/traders/manual", "/traders/prop-firms"];
+const RUTAS = ["/", "/features", "/features/metricas", "/features/disciplina", "/features/seguridad", "/pricing", "/demo", "/herramientas", "/glosario", "/faq", "/about", "/test", "/traders/manual", "/traders/prop-firms"];
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });

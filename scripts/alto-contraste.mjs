@@ -29,7 +29,7 @@ if (!existsSync(dir)) {
 }
 const PREFIJO = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-const RUTAS = ["/", "/pricing/", "/features/", "/demo/", "/glosario/", "/herramientas/calculadora-de-riesgo/", "/beta/"];
+const RUTAS = ["/", "/pricing/", "/features/", "/demo/", "/glosario/", "/herramientas/calculadora-de-riesgo/"];
 /** Por debajo de esto no ha medido de verdad (páginas que no cargaron, selectores muertos). */
 const PARADAS_MINIMAS = 150;
 const ESTADOS_MINIMOS = 5;

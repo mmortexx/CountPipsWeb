@@ -64,7 +64,7 @@ export function ContactForm() {
 
   const sent = status === "sent";
   /* Al enviar se desmonta el `<form>` con el botón enfocado: el foco se lleva
-     a la confirmación (como en /beta) para que el lector sepa que salió. */
+     a la confirmación para que el lector sepa que salió. */
   const enviadoRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (sent) enviadoRef.current?.focus();
@@ -72,7 +72,7 @@ export function ContactForm() {
 
   /* Al fallar el envío, el botón se desactivó con el foco y este cae a `<body>`:
      va al aviso. `setError` solo programa el repintado y el aviso aún no existe,
-     así que la bandera aplaza el foco a después del render (como en /beta). */
+     así que la bandera aplaza el foco a después del render. */
   const errorRef = useRef<HTMLDivElement>(null);
   const pedirFocoAviso = useRef(false);
   useEffect(() => {
@@ -88,7 +88,7 @@ export function ContactForm() {
     if (sent || sending) return;
 
     /* Cada campo se marca por separado (`aria-invalid`, WCAG 3.3.1) y el foco
-       viaja al primero que falla, como en el formulario de /beta. */
+       viaja al primero que falla. */
     const fallan = {
       name: !name.trim(),
       email: !emailValido(email),
@@ -309,7 +309,7 @@ export function ContactForm() {
   );
 }
 
-/* Etiqueta, campo y aviso con las medidas del formulario de /beta. */
+/* Etiqueta, campo y aviso con las medidas de los formularios de la casa. */
 function Field({
   label,
   htmlFor,

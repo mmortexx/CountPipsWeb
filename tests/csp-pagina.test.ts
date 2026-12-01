@@ -98,7 +98,7 @@ describe.skipIf(!existsSync(OUT) && process.env.COMPROBAR_OUT !== "1")("polític
   });
 
   it("no lleva lo que una meta no puede aplicar (el navegador lo ignora y avisa en consola)", () => {
-    const mal = html.filter(([, h]) => /frame-ancestors|report-uri|sandbox/.test(metaCsp(h)[0] ?? "")).map(([r]) => r);
+    const mal = html.filter(([, h]) => /(^|;)\s*(frame-ancestors|report-uri|sandbox)(\s|;|$)/.test(metaCsp(h)[0] ?? "")).map(([r]) => r);
     expect(mal).toEqual([]);
   });
 

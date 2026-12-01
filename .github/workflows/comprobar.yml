@@ -29,9 +29,6 @@ jobs:
     timeout-minutes: 20
     env:
       NEXT_PUBLIC_SITE_URL: https://countpips.com
-      # Clave de prueba pública que Cloudflare publica para Turnstile, no un
-      # secreto: con ella el humo comprueba que /beta solo la carga al primer foco.
-      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -91,7 +88,7 @@ jobs:
       # Las pruebas que leen `out/`: en el paso «Pruebas» se saltan porque aún
       # no está compilado. Aquí, con `COMPROBAR_OUT=1`, sin `out/` fallan.
       - name: Pruebas sobre el sitio compilado (idiomas nuevos, formulario, acceso, tarjetas y política de contenido)
-        run: COMPROBAR_OUT=1 bunx vitest run tests/idiomas-nuevos.test.ts tests/formulario-declarado.test.ts tests/acceso-enlazado.test.ts tests/tarjeta-seccion.test.ts tests/csp-pagina.test.ts tests/enlaces-otro-idioma.test.ts
+        run: COMPROBAR_OUT=1 bunx vitest run tests/idiomas-nuevos.test.ts tests/formulario-declarado.test.ts tests/sin-acceso-anticipado.test.ts tests/tarjeta-seccion.test.ts tests/csp-pagina.test.ts tests/enlaces-otro-idioma.test.ts
 
       - name: Instalar navegador de pruebas
         run: bunx playwright install --with-deps chromium
