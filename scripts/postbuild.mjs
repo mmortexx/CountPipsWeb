@@ -303,4 +303,4 @@ for (const f of conPolitica) {
     process.exit(1);
   }
 }
-console.log(`[postbuild] CSP: ${conPolitica.length} página(s) con su política; connect-src ${politica(entorno, []).match(/connect-src ([^;]*)/)[1]}.`);
+console.log(`[postbuild] CSP: ${conPolitica.length} página(s) con su política; connect-src ${politica(entorno, []).match(/connect-src ([^;]*)/)[1]}; venta ${entorno.venta ? `con Paddle (${entorno.venta.entorno})` : "cerrada"}.`);
