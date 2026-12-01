@@ -6,6 +6,7 @@
  *     en el arranque de ninguna página.
  *  2. El diccionario completo del glosario: solo lo necesita el índice de
  *     /glosario, que filtra en el navegador.
+ *  3. Los textos de la compra (`compra.ts`): solo precios y la compra.
  * Cada módulo se reconoce por una cadena que la minificación no toca: la
  * etiqueta por defecto de Radix («({hotkey})») y un término del diccionario
  * («Wald-Wolfowitz»). Si una marca deja de existir en el sitio, la guarda
@@ -47,6 +48,13 @@ const MODULOS = [
     marca: "Wald-Wolfowitz",
     permitida: (ruta) => /^\/(en\/)?glosario\/$/.test(ruta),
     donde: "solo en el índice de /glosario",
+  },
+  {
+    // La barra, el pie y los atajos solo reconocen la ruta (`ruta-compra.ts`), sin estos textos.
+    nombre: "los textos de la compra (`compra.ts`)",
+    marca: "Le socle du journal",
+    permitida: (ruta) => /^\/((en|pt|fr|de|it)\/)?(pricing|comprar)\/$/.test(ruta),
+    donde: "solo en precios y en la compra",
   },
 ];
 

@@ -105,7 +105,9 @@ Si el cambio se ve, además las auditorías sobre el sitio compilado (`out/`). C
 script explica en su cabecera qué mide. El CI corre en cada PR y antes de publicar las
 cinco que no abren navegador (`metadatos`, `enlaces`, `cifras`, `rotulos`, `equipaje`),
 las pruebas que leen `out/` (con `COMPROBAR_OUT=1`, que convierte su ausencia en fallo) y
-`humo`, `toque`, `alto-contraste`, `teclado` y `cabeceras`; las demás se pasan en local:
+`humo`, `toque`, `alto-contraste`, `teclado` y `cabeceras`; las demás se pasan en local.
+`/comprar` solo existe con la venta abierta: compilando con el sandbox ficticio, `legible`,
+`toque` y `teclado` la suman a sus rutas, y `humo` (a 320 px) y `cabeceras` ya recorren todo `out/`:
 
 ```bash
 node scripts/humo.mjs --serve out          # contraste, entradas, menú, sin JavaScript; a 320 px, desborde, miga, pestañas que se deslizan con aviso y texto espaciado (WCAG 1.4.12), sin partir cifras entre dígitos, con las cifras de cada fila de casillas a la misma altura y, de 320 a 390 px, sin partir un rótulo de casilla a mitad de palabra, y sin cortar el texto de ejemplo de un campo; letra de la demo ≥ 11 px
@@ -133,7 +135,7 @@ node scripts/deslizadores.mjs --serve out  # relleno, marcas y alturas de los de
 node scripts/viudas.mjs --serve out        # titulares sin palabra sola al final
 node scripts/teclado.mjs --serve out       # todo el sitio sin ratón; los atajos de una tecla se apagan
 node scripts/toque.mjs --serve out         # zona que recoge el dedo, medida en móvil táctil: 44 px de alto; campos de texto a 16 px (si no, iOS amplía)
-node scripts/cabeceras.mjs --serve out     # nada bloqueado por la CSP de `_headers` ni la de cada página, en los dos temas y con la demo; con clave de Turnstile, falla si el widget no carga en /beta (necesita red); `--navegador firefox|webkit` repite con ese motor
+node scripts/cabeceras.mjs --serve out     # nada bloqueado por la CSP de `_headers` ni la de cada página, en los dos temas y con la demo; con la venta abierta, el camino portada → precios (navegación de cliente) → «Comprar» (documento nuevo); con clave de Turnstile, falla si el widget no carga en /beta (necesita red); `--navegador firefox|webkit` repite con ese motor
 node scripts/motores.mjs --serve out       # Chromium, Firefox y WebKit a 375 y 1440 px, en los dos temas, rutas principales y las cuatro pestañas de la demo: sin errores, tema y fuentes cargadas, titular visible y ningún texto cortado a lo ancho (necesita `bunx playwright install firefox webkit`)
 node scripts/corrobora-menus.mjs --base <url>  # menús; contra `npx serve out` (sin -s)
 node scripts/barrido-rueda.mjs --base <url>    # ningún recuadro atrapa la rueda del ratón; mismo servidor
@@ -163,6 +165,9 @@ Chromium sin ventana va a ~60 Hz y no ve tirones a más frecuencia.
 - `src/components/tj/`: maqueta, navegación, capas, capturas reales.
 - `src/components/marketing/` y `herramientas/`: secciones de producto y calculadoras.
 - `src/components/demo/`: la demo interactiva.
+- `src/components/venta/`: la página de compra (checkout *inline* de Paddle, con su
+  cabecera y pie mínimos; lógica en `src/lib/compra.ts` y `paddle-checkout.ts`) y
+  las compras de `/gracias`.
 - `src/components/glosario/`, `legal/`, `beta/`, `guia/`: sus páginas (la guía «Cómo llevar
   un diario de trading» sale de `src/lib/guia.ts`).
 - `src/hooks/`: hooks compartidos (`use-viaje` anima la demo sin librería).

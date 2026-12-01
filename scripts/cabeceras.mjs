@@ -142,6 +142,9 @@ await Promise.all(
       const errores = [];
       pagina.on("pageerror", (e) => errores.push(`error de JavaScript: ${e.message.slice(0, 120)}`));
       pagina.on("console", (m) => {
+        // El marco de Paddle trae su propia política «report-only» con los dominios que su
+        // panel aprueba: fuera de ellos (este servidor local) avisa y no bloquea nada.
+        if (/^Framing 'https:\/\/[a-z-]+\.paddle\.com\/' violates the following report-only/.test(m.text())) return;
         if (/Content.Security.Policy|Refused to|Permissions.Policy/i.test(m.text())) errores.push(`consola: ${m.text().slice(0, 160)}`);
       });
       await pagina.goto(BASE + ruta, { waitUntil: "networkidle" });
@@ -177,11 +180,45 @@ await Promise.all(
     for (const ctx of Object.values(contextos)) await ctx.close();
   }),
 );
+
+/* Con la venta abierta, el camino del comprador: de la portada a precios por
+   navegación de cliente (la <meta> de la portada, sin Paddle, sigue puesta) y
+   de ahí a «Comprar», que debe cargar el documento entero con su propia <meta>. */
+let recorridoCompra = "sin venta, no hay compra que recorrer";
+if (existsSync(join(RAIZ, "comprar", "index.html"))) {
+  const ctx = await navegador.newContext();
+  await ctx.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (e) => {
+      (window.__bloqueos ??= []).push(`${e.violatedDirective} ${e.blockedURI}`);
+    });
+  });
+  const pagina = await ctx.newPage();
+  const fallo = (detalle) => bloqueos.push(`(portada → precios → comprar)  ${detalle}`);
+  try {
+    await pagina.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await pagina.evaluate(() => (window.__mismoDocumento = true));
+    await pagina.locator('header a[href*="pricing"]').first().click();
+    await pagina.waitForURL(/\/pricing\/?$/, { timeout: 15000 });
+    if (!(await pagina.evaluate(() => window.__mismoDocumento === true))) {
+      fallo("precios no se abrió por navegación de cliente: el recorrido no prueba nada");
+    }
+    await pagina.locator('a[href*="/comprar/?plan=core"]').first().click();
+    await pagina.waitForURL(/\/comprar\/\?plan=core$/, { timeout: 15000 });
+    await pagina.waitForSelector('[role="alert"]:not(:empty), iframe[src*="paddle.com"]', { timeout: 30000 });
+    if (await pagina.evaluate(() => window.__mismoDocumento === true)) fallo("«Comprar» no cargó el documento: sigue la <meta> de la portada");
+    for (const b of await pagina.evaluate(() => window.__bloqueos ?? [])) fallo(b);
+    recorridoCompra = "portada → precios (cliente) → comprar (documento nuevo)";
+  } catch (e) {
+    fallo(`no se completó: ${String(e).split("\n")[0].slice(0, 160)}`);
+  }
+  await ctx.close();
+}
+
 await navegador.close();
 servidor.close();
 
 console.log(
-  `[cabeceras] ${MOTOR}: ${paginas.length} páginas × ${TEMAS.length} temas con ${Object.keys(CABECERAS).length} cabeceras de _headers y la política de cada página; ${demoRecorrida} pestañas de la demo abiertas`,
+  `[cabeceras] ${MOTOR}: ${paginas.length} páginas × ${TEMAS.length} temas con ${Object.keys(CABECERAS).length} cabeceras de _headers y la política de cada página; ${demoRecorrida} pestañas de la demo abiertas; ${recorridoCompra}`,
 );
 if (demoRecorrida === 0) bloqueos.push("(demo)  no se abrió ninguna pestaña de la demo");
 if (bloqueos.length) {

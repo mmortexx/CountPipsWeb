@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { esRutaDeCompra } from "@/lib/ruta-compra";
 import { tx, useLang } from "@/lib/i18n";
 import { withLocale } from "@/lib/locale";
 import { useTheme } from "@/lib/theme";
@@ -20,6 +21,9 @@ import { G_NAV_MAP } from "@/lib/saltos-teclado";
  * (`body[data-shortcuts-help-open]`), con meta/ctrl/alt (son del navegador)
  * o con los atajos apagados en la ayuda (`@/lib/atajos`); Shift sí vale, para
  * `?`, `T` y `L` en mayúscula.
+ *
+ * En la página de compra no hay atajos: saldrían del pago o cambiarían el tema
+ * de la página sin cambiar el del marco de Paddle, que se fija al abrirlo.
  */
 
 const G_PREFIX_TIMEOUT = 1000; // ms que dura el prefijo `g`
@@ -28,6 +32,7 @@ export function GlobalShortcuts() {
   const { lang, toggle: toggleLang } = useLang();
   const { toggleTheme } = useTheme();
   const router = useRouter();
+  const enCompra = esRutaDeCompra(usePathname());
   const gPrefixActive = useRef(false);
   const gPrefixTimer = useRef<number | null>(null);
   const [showHint, setShowHint] = useState(false);
@@ -35,6 +40,7 @@ export function GlobalShortcuts() {
   const [pistaMontada, setPistaMontada] = useState(false);
 
   useEffect(() => {
+    if (enCompra) return;
     const armPrefix = () => {
       gPrefixActive.current = true;
       // Montar y mostrar en fotogramas distintos, o no habría transición.
@@ -128,7 +134,7 @@ export function GlobalShortcuts() {
       window.removeEventListener("keydown", onKey);
       disarmPrefix();
     };
-  }, [toggleTheme, toggleLang, router, lang]);
+  }, [toggleTheme, toggleLang, router, lang, enCompra]);
 
   return (
     // Visible por atributo: entrada y salida son una transición CSS (`.tj-emerge`).

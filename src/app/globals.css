@@ -3349,6 +3349,11 @@ select.tj-campo:invalid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* Página de compra: lo que depende del plan de la dirección no se ve hasta
+   leerla (sin saltar de Core a Pro). Sin JavaScript no se leerá nunca: se ve. */
+:root[data-js] [data-plan-pendiente] {
+  visibility: hidden;
+}
 /* Cuatro cifras en móvil; las otras cuatro, a un toque. El botón solo
    existe por debajo de 768 px: por encima caben las ocho en dos filas.
    Se condiciona a `data-js`, que lo pone el script del <head> antes de

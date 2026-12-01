@@ -303,7 +303,7 @@ await writeFile(rutaCabeceras, cabecerasConPolitica(await readFile(rutaCabeceras
 const conPolitica = await ficheros(OUT, (n) => n.endsWith(".html"));
 for (const f of conPolitica) {
   try {
-    await writeFile(f, conPoliticaEnMeta(await readFile(f, "utf8"), entorno), "utf8");
+    await writeFile(f, conPoliticaEnMeta(await readFile(f, "utf8"), entorno, f.slice(OUT.length + 1)), "utf8");
   } catch (e) {
     console.error(`[postbuild] ${f}: ${e.message}`);
     process.exit(1);

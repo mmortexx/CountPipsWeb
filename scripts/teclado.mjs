@@ -25,9 +25,19 @@ if (!existsSync(dir)) {
 }
 const PREFIJO = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-const RUTAS = ["/", "/pricing/", "/glosario/", "/en/"];
+const RUTAS = [
+  "/",
+  "/pricing/",
+  "/glosario/",
+  "/en/",
+  // Solo existe con la venta abierta.
+  ...(existsSync(join(dir, "comprar", "index.html")) ? ["/comprar/"] : []),
+];
 /** Por debajo de esto, el recorrido no está midiendo la página entera. */
 const PARADAS_MINIMAS = 20;
+/** La compra lleva cabecera y pie mínimos a propósito: logo, volver, plan, pago y legales. */
+const PARADAS_MINIMAS_DE = { "/comprar/": 8 };
+const minimoDe = (ruta) => PARADAS_MINIMAS_DE[ruta] ?? PARADAS_MINIMAS;
 
 const TIPOS = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
@@ -102,7 +112,7 @@ for (const ruta of RUTAS) {
   }
   paradasTotales += paradas;
 
-  if (paradas < PARADAS_MINIMAS) {
+  if (paradas < minimoDe(ruta)) {
     fallos.push({ ruta, detalle: `solo ${paradas} paradas de tabulador: se esperaban decenas. ¿Cargó la página?` });
   }
   for (const x of sinIndicador.slice(0, 6)) {
@@ -729,7 +739,7 @@ if (fallos.length) {
 console.log(`\n[teclado] ${RUTAS.length} rutas recorridas · ${paradasTotales} paradas de tabulador · ${DIALOGOS.length} diálogos`);
 
 // Esta guarda vigila ausencias y aprobaría siempre si dejara de recorrer: sin paradas, no ha mirado el sitio.
-if (paradasTotales < RUTAS.length * PARADAS_MINIMAS) {
+if (paradasTotales < RUTAS.reduce((suma, ruta) => suma + minimoDe(ruta), 0)) {
   console.log(`[teclado] solo ${paradasTotales} paradas en ${RUTAS.length} rutas: la guarda no está recorriendo el sitio, así que su respuesta no vale`);
   process.exit(1);
 }

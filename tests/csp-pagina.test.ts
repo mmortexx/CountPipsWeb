@@ -11,6 +11,9 @@ import { beforeAll, describe, expect, it } from "vitest";
  * aquí la huella por separado para no fiarse del mismo código que la escribe.
  */
 const OUT = join(process.cwd(), "out");
+/** Sin variables de venta, postbuild borra la compra: su presencia dice qué compilación es. */
+const CON_VENTA = existsSync(join(OUT, "comprar", "index.html"));
+const PAGINAS_CON_PADDLE = /^(?:(?:en|pt|fr|de|it)\/)?(?:pricing|comprar)\/index\.html$/;
 
 const paginas = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -122,6 +125,39 @@ describe.skipIf(!existsSync(OUT) && process.env.COMPROBAR_OUT !== "1")("polític
       }),
     );
     expect(mal).toEqual([]);
+  });
+
+  // Con la venta abierta, Paddle (script, hoja y marco) solo se admite donde se
+  // carga: la página de compra y la de precios de cada idioma. Sin venta, en ninguna.
+  const conPaddle = () => html.filter(([, h]) => /paddle\.com/.test(metaCsp(h)[0] ?? "")).map(([r]) => r);
+
+  it("Paddle no entra en la política de ninguna otra página", () => {
+    expect(conPaddle().filter((r) => !PAGINAS_CON_PADDLE.test(r))).toEqual([]);
+  });
+
+  it.skipIf(CON_VENTA)("sin venta, Paddle no entra en ninguna política", () => {
+    expect(conPaddle()).toEqual([]);
+  });
+
+  it.skipIf(!CON_VENTA)("con venta, compra y precios llevan el script, la hoja y el marco de Paddle en cada idioma", () => {
+    const paginas = html.filter(([r]) => PAGINAS_CON_PADDLE.test(r));
+    expect(paginas).toHaveLength(12);
+    const faltan = paginas.flatMap(([r, h]) =>
+      ["script-src", "style-src", "frame-src"]
+        .filter((d) => !(directiva(metaCsp(h)[0] ?? "", d) ?? []).some((v) => /^https:\/\/[a-z-]+\.paddle\.com$/.test(v)))
+        .map((d) => `${r} ${d}`),
+    );
+    expect(faltan).toEqual([]);
+  });
+
+  // Fuera de la compra y de precios la <meta> no admite Paddle, y una navegación
+  // de cliente conserva la <meta> de la página de la que se sale.
+  it.skipIf(!CON_VENTA)("a la compra se entra cargando el documento: todo enlace a /comprar va sin transición", () => {
+    const enlaces = html.flatMap(([r, h]) =>
+      [...h.matchAll(/<a\b[^>]*>/gi)].map((m) => [r, m[0]] as const).filter(([, a]) => /\shref="[^"]*\/comprar\/?[?#"]/.test(a)),
+    );
+    expect(enlaces.length).toBeGreaterThan(0);
+    expect(enlaces.filter(([, a]) => !/\sdata-sin-transicion[\s=>]/.test(a)).map(([r, a]) => `${r}: ${a}`)).toEqual([]);
   });
 
   it("al salir hacia otro sitio solo viaja el origen, nunca la ruta", () => {

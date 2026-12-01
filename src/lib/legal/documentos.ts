@@ -1,4 +1,5 @@
 import { TITULAR, LEGAL_ACTUALIZADO } from "@/lib/legal/titular";
+import { DIAS_DEVOLUCION } from "@/lib/legal/plazos";
 import { PRECIO_CORE, PRECIO_PRO } from "@/lib/precios";
 import { fmtMoney } from "@/lib/trading/format";
 import { VENTA, type Venta } from "@/lib/venta";
@@ -65,7 +66,7 @@ const CLAUSULA_PADDLE_EN =
 const CLAUSULA_PADDLE_ES =
   "Nuestro proceso de compra lo realiza nuestro revendedor en línea Paddle.com. Paddle.com es el comerciante de registro (Merchant of Record) de todos nuestros pedidos. Paddle atiende todas las consultas de atención al cliente y gestiona las devoluciones.";
 
-export const DIAS_DEVOLUCION = 14;
+export { DIAS_DEVOLUCION };
 
 /* ---- Privacidad ---- */
 

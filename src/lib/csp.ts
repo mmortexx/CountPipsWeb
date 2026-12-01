@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { TABLA_IDIOMAS } from "./locale.ts";
 import { configuracionVenta, origenesPaddle, type Venta } from "./venta.ts";
 
 /**
@@ -76,15 +77,26 @@ export function huellasDeScripts(html: string): string[] {
   return [...new Set(huellas)];
 }
 
+/* Las páginas que cargan Paddle.js: la de compra y la de precios, que abre los
+   enlaces de pago de Paddle (`?_ptxn=`), en cada idioma. */
+const PAGINAS_CON_PADDLE = new Set(
+  TABLA_IDIOMAS.flatMap((i) => ["pricing", "comprar"].map((r) => `${i.prefijo.slice(1)}${i.prefijo ? "/" : ""}${r}/index.html`)),
+);
+
+/** ¿Carga Paddle esta página de `out/` (ruta relativa, con barras normales)? */
+export const usaPaddle = (pagina: string) => PAGINAS_CON_PADDLE.has(pagina.replace(/\\/g, "/"));
+
 /**
  * Mete la política y la de referencia justo tras `<meta charset>`, antes de
  * cualquier script: una meta solo protege lo que viene detrás. Lanza si la
- * página no tiene `<meta charset>` o ya lleva política.
+ * página no tiene `<meta charset>` o ya lleva política. Paddle solo se abre en
+ * las páginas que lo cargan (`pagina` es su ruta relativa en `out/`): en las
+ * demás, la meta lo bloquea aunque la cabecera, común a todo el sitio, lo admita.
  */
-export function conPoliticaEnMeta(html: string, e: Entorno): string {
+export function conPoliticaEnMeta(html: string, e: Entorno, pagina: string): string {
   if (/http-equiv="Content-Security-Policy"/i.test(html)) throw new Error("[csp] la página ya lleva política");
   let cambios = 0;
-  const csp = politica(e, huellasDeScripts(html));
+  const csp = politica(usaPaddle(pagina) ? e : { ...e, venta: null }, huellasDeScripts(html));
   const resultado = html.replace(/<meta charSet="utf-8"\/>/i, (m) => {
     cambios++;
     return `${m}<meta http-equiv="Content-Security-Policy" content="${csp}"/><meta name="referrer" content="strict-origin-when-cross-origin"/>`;

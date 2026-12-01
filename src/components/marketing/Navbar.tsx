@@ -9,6 +9,8 @@ import { rutaEnIdioma, sinPrefijoEn, TABLA_IDIOMAS, idiomasDeRuta } from "@/lib/
 import { useTheme } from "@/lib/theme";
 import { TERMINOS_GLOSARIO } from "@/lib/producto";
 import { BrandGlyph } from "@/components/tj/BrandGlyph";
+import { CabeceraCompra } from "@/components/venta/CromoCompra";
+import { esRutaDeCompra } from "@/lib/ruta-compra";
 
 /**
  * Barra fija: opaca arriba y de papel translúcido (`.tj-barra`) al desplazar.
@@ -298,7 +300,12 @@ const DRAWER_LINKS: {
 const MANUAL = DRAWER_LINKS.find((l) => l.href === "/traders/manual")!;
 const PROP = DRAWER_LINKS.find((l) => l.href === "/traders/prop-firms")!;
 
+/** En la página de compra, su cabecera mínima; en el resto, la barra del sitio. */
 export function Navbar() {
+  return esRutaDeCompra(usePathname()) ? <CabeceraCompra /> : <BarraDelSitio />;
+}
+
+function BarraDelSitio() {
   const { t, lang } = useLang();
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();

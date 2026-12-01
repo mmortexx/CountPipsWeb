@@ -117,9 +117,12 @@ describe("con la venta abierta, nada dice «previsto»", () => {
       expect(cierre, `cierre de precios ${pathname}`).not.toMatch(PREVISTO);
       expect(cierre).not.toMatch(/muy pronto|opens soon/);
     }
-    const botones = precios.match(/<button [^>]*>Comprar (Core|Pro)<\/button>/g) ?? [];
-    expect(botones).toHaveLength(2);
-    for (const b of botones) expect(b).not.toContain(" disabled=");
+    /* «Comprar» lleva a la página de compra del idioma, con su plan. */
+    const botones = [...precios.matchAll(/<a [^>]*href="([^"]*)"[^>]*>Comprar (Core|Pro)<\/a>/g)].map((m) => [m[1], m[2]]);
+    expect(botones).toEqual([["/comprar/?plan=core", "Core"], ["/comprar/?plan=pro", "Pro"]]);
+    expect(precios).not.toMatch(/<button [^>]*>Comprar/);
+    const fr = await pinta("@/components/marketing/Pricing", "Pricing", "/fr/pricing/");
+    expect([...fr.matchAll(/href="([^"]*comprar[^"]*)"/g)].map((m) => m[1])).toEqual(["/fr/comprar/?plan=core", "/fr/comprar/?plan=pro"]);
   });
 
   it.each(["pt", "fr", "de", "it"] as const)("la página y la tarjeta de precios en %s", async (lang) => {

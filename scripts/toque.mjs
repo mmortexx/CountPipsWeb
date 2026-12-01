@@ -18,6 +18,7 @@
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { join, extname } from "node:path";
 
 const args = process.argv.slice(2);
@@ -61,6 +62,8 @@ const RUTAS = [
   "/privacidad",
   "/cookies",
   "/terminos",
+  // Solo existe con la venta abierta.
+  ...(existsSync(join(dir, "comprar", "index.html")) ? ["/comprar"] : []),
 ];
 
 const TIPOS = {
