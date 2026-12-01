@@ -29,8 +29,8 @@ Windows (WinUI 3, en otro repositorio).
   (`DESPLIEGUE.md`).
 - **Política de contenido**: una sola fuente, `src/lib/csp.ts`. `postbuild.mjs` la
   escribe en cada página como `<meta>` con la huella de sus scripts en línea (sin
-  `'unsafe-inline'`; GitHub Pages no deja cabeceras) y en `out/_headers` para el
-  dominio propio. Un script en línea nuevo no necesita nada: su huella sale sola.
+  `'unsafe-inline'`; protege aunque el sitio se sirva sin cabeceras) y en
+  `out/_headers` para Cloudflare. Un script en línea nuevo no necesita nada: su huella sale sola.
   Un tercero nuevo (script, conexión, frame) se añade en `csp.ts` o lo bloquea.
 
 ## Sistema de diseño
@@ -88,10 +88,11 @@ Windows (WinUI 3, en otro repositorio).
 
 ## Puertas
 
-Nada está terminado sin estas cuatro en verde. El CI las corre, con la prueba de humo, en
-cada PR (`comprobar.yml`) y otra vez antes de publicar (`deploy.yml`). En cada PR, además,
-compila el sitio como se servirá en `countpips.com` (raíz, sin prefijo) y lo recorre, también
-con las cabeceras de seguridad de `public/_headers` puestas (`cabeceras.mjs`):
+Nada está terminado sin estas cuatro en verde. Cloudflare Pages publica cada commit de `main`
+en `countpips.com` sin correr ninguna: las corre `comprobar.yml`, con la prueba de humo, en
+cada PR y en cada push a `main`, sobre el sitio compilado como lo compila Cloudflare (raíz,
+sin prefijo, `countpips.com`) y con las cabeceras de seguridad de `public/_headers` puestas
+(`cabeceras.mjs`):
 
 ```bash
 bun run typecheck

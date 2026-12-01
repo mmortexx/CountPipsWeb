@@ -9,17 +9,17 @@ import type { Lang } from "./locale";
 import { deFr, LOCALE_FECHA, fmtInt } from "./trading/format";
 
 /** Dólares, pago único del plan Core. */
-export const PRECIO_CORE = 149;
+export const PRECIO_CORE = 99;
 
 /** Dólares, pago único del plan Pro. */
-export const PRECIO_PRO = 249;
+export const PRECIO_PRO = 179;
 
 /**
  * Dólares por euro del tipo de referencia del BCE, para la equivalencia
  * aproximada de la tarjeta de precios. Es orientativa: se revisa a mano.
  */
-export const USD_POR_EUR = 1.1551;
-export const FECHA_TIPO_EUR = "2026-09-14";
+export const USD_POR_EUR = 1.0894;
+export const FECHA_TIPO_EUR = "2026-11-30";
 
 export const aproxEur = (usd: number) => Math.round(usd / USD_POR_EUR);
 
@@ -32,7 +32,7 @@ const AL_CAMBIO: Partial<Record<Lang, (mes: string) => string>> = {
   it: (mes) => `al cambio di ${mes}`,
 };
 
-/** «≈ 129 € al cambio de septiembre de 2026», o `null` donde no se enseña. */
+/** «≈ 91 € al cambio de noviembre de 2026», o `null` donde no se enseña. */
 export function equivalenciaEur(usd: number, lang: Lang): string | null {
   const frase = AL_CAMBIO[lang];
   if (!frase) return null;

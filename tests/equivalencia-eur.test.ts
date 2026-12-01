@@ -7,10 +7,10 @@ import { equivalenciaEur, PRECIO_CORE, PRECIO_PRO } from "@/lib/precios";
  */
 describe("equivalencia en euros", () => {
   const casos = [
-    ["es", "al cambio de septiembre de 2026"],
-    ["fr", "au taux de change de septembre 2026"],
-    ["de", "zum Wechselkurs vom September 2026"],
-    ["it", "al cambio di settembre 2026"],
+    ["es", "al cambio de noviembre de 2026"],
+    ["fr", "au taux de change de novembre 2026"],
+    ["de", "zum Wechselkurs vom November 2026"],
+    ["it", "al cambio di novembre 2026"],
   ] as const;
 
   it.each(casos)("%s la enseña con su frase", (lang, frase) => {
@@ -19,6 +19,12 @@ describe("equivalencia en euros", () => {
       expect(texto, lang).toMatch(/^≈\u00a0\d+\u00a0€ /);
       expect(texto, lang).toContain(frase);
     }
+  });
+
+  /* 99 / 1,0894 = 90,87 y 179 / 1,0894 = 164,31, a mano y no con la fórmula del código. */
+  it("redondea al euro entero del tipo del 30 de noviembre de 2026", () => {
+    expect(equivalenciaEur(PRECIO_CORE, "es")).toMatch(/^≈\u00a091\u00a0€ /);
+    expect(equivalenciaEur(PRECIO_PRO, "es")).toMatch(/^≈\u00a0164\u00a0€ /);
   });
 
   it("inglés y portugués no la enseñan", () => {

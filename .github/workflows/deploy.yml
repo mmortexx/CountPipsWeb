@@ -1,252 +1,45 @@
-name: Deploy to GitHub Pages
+name: Redirigir la copia de GitHub Pages
 
+# El sitio se publica en countpips.com (Cloudflare Pages, desde `main`). La
+# copia antigua de GitHub Pages ya no lleva el sitio: cada dirección vieja
+# lleva a la misma página del dominio y el buscador deja de mostrarla
+# (`redireccion-github-pages/index.html`). Como portada y como `404.html`, que
+# Pages sirve para cualquier ruta que no exista.
+#
+# No compila ni ejecuta nada del proyecto. Las comprobaciones del sitio están
+# en `comprobar.yml`.
 on:
   push:
     branches: [main]
+    paths:
+      - redireccion-github-pages/**
+      - .github/workflows/deploy.yml
   workflow_dispatch:
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
-# Por defecto, solo leer. Publicar en Pages (pages, id-token) lo puede solo el
-# trabajo «deploy», que no instala ni ejecuta nada del repositorio: «build»
-# corre dependencias de terceros y no debe llevar esos permisos.
 permissions:
   contents: read
-
-# Evita que se dispare un deploy cuando solo cambia el propio workflow.
-# (No es crítico pero reduce builds inútiles.)
-# Nota: usamos `paths-ignore` en lugar de `paths` para no romper si
-# alguien añade archivos en la raíz.
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    # 20 y no 10. Este trabajo hace mucho más que compilar: instala,
-    # corre todas las pruebas, exporta el sitio entero y lo recorre con
-    # un navegador real en varias pantallas. Eso venía tardando
-    # 9 m 58 s, 10 m 3 s y 10 m 10 s — o sea, rozando el techo en cada
-    # despliegue— hasta que uno tardó 10 m 7 s y GitHub lo cortó a
-    # mitad, saltándose la publicación. El commit quedó en la rama y
-    # NO en la web, que es la peor forma de fallar: en verde por todas
-    # partes y sin publicar.
-    #
-    # Subir el techo no relaja ninguna comprobación: las mismas pruebas
-    # tienen que pasar igual. Sólo deja de convertir «ha tardado tres
-    # segundos más» en «no se ha desplegado».
-    timeout-minutes: 20
-    # PREFIJO DE RUTAS — declarado a nivel de JOB, no del paso de build.
-    #
-    # Estaba sólo en el `env:` del paso «Build», y ahí nació un fallo que
-    # dejó el despliegue en rojo sin que nada estuviera mal en la página:
-    # el sitio se compilaba pidiendo `/CountPipsWeb/_next/...` —porque
-    # Pages lo publica en una subcarpeta— pero los pasos que lo recorren
-    # con un navegador no veían la variable, servían la carpeta en la raíz
-    # y recibían un 404 por cada hoja de estilos, cada script y cada
-    # tipografía. Resultado: 163 fallos que describían una página sin
-    # estilos —la barra montada sobre sí misma, contenido desbordando a lo
-    # ancho, el cajón sin abrir— y ninguno era real. La comprobación que
-    # existe para no publicar roto era justo lo que impedía publicar.
-    #
-    # A nivel de job lo heredan todos los pasos, así que el sitio se
-    # construye y se comprueba con el MISMO prefijo. Y sigue estando
-    # escrito una sola vez.
-    env:
-      # El nombre NO se escribe a mano: sale del propio repositorio.
-      # Estaba fijo como "/JournalTradingWeb" y al renombrar el repo a
-      # CountPipsWeb la web publicada siguió pidiendo sus estilos y sus
-      # scripts a la ruta vieja — respondía 200 y se veía sin una sola
-      # hoja de estilo. Derivándolo, un renombrado futuro no puede
-      # volver a romperlo.
-      NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # Historia entera: el sitemap fecha cada página por su último commit
-          # (`fechaDeRuta`); en un clon de un solo commit no hay fecha que dar.
-          fetch-depth: 0
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: 1.3.14
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      # Lo que viaja a la web (dependencias, no las de desarrollo) sin avisos de
-      # seguridad graves. Si uno aparece, se actualiza antes de publicar; si aún
-      # no tiene arreglo y no afecta a un sitio estático, `--ignore=<GHSA-…>`
-      # aquí y en comprobar.yml, con su porqué.
-      - name: Dependencias sin avisos graves
-        run: bun audit --prod --audit-level=high
-
-      # Barreras antes de publicar. Hasta ahora el despliegue sólo hacía
-      # `build`, y con `typescript.ignoreBuildErrors: true` en next.config
-      # eso significaba que NADA impedía publicar el sitio roto. Estos dos
-      # pasos van antes del build a propósito: fallan rápido y con un
-      # mensaje claro, en vez de dejar que el build produzca un sitio malo.
-      - name: Comprobar tipos
-        run: bun run typecheck
-
-      - name: Lint
-        run: bun run lint
-
-      # Tercera barrera. El proyecto no tenía NINGUNA prueba, y eso dejó
-      # pasar durante meses cosas que una comprobación de tres líneas caza
-      # al instante: el histograma de la portada con las pérdidas pintadas
-      # de verde y las ganancias de rojo, el campo trampa antibot leyendo
-      # un nombre que ningún cliente envía, y el límite de peticiones
-      # abriéndose solo cuando falta su almacén. Las tres tienen ya su
-      # prueba en `tests/`.
-      - name: Pruebas
-        run: bun run test
-
-      - name: Build
-        # El script `build` del package.json hace:
-        #   next build && node scripts/postbuild.mjs
-        # `next build` con output:"export" (en producción) genera el
-        # sitio estático en ./out/, que es lo que Pages sirve.
-        # `postbuild.mjs` retoca ese `out/` (el `lang` de las páginas
-        # traducidas, los ficheros de precarga, las tarjetas sociales y la
-        # política de contenido de cada página y de `_headers`) y rompe la
-        # compilación si algo no sale bien.
-        run: bun run build
-        env:
-          # PREFIJO DE RUTAS — solo para GitHub Pages.
-          # Este sitio se publica en dos destinos: el dominio propio, en la
-          # RAÍZ (Cloudflare Pages), y esta copia, que cuelga de un
-          # subdirectorio con el nombre del repositorio. El prefijo se
-          # declara en el `env:` del JOB (arriba) y en ningún sitio más:
-          # `next.config.ts` no lo lleva escrito, así que sin él el sitio
-          # se compila para la raíz — que es lo que necesitan el dominio
-          # propio y el desarrollo local. Si se apaga esta publicación, se
-          # borra aquella línea y no hay que tocar la configuración.
-          #
-          # Y la dirección pública de ESTA copia, por el mismo motivo: si
-          # se queda apuntando a un nombre viejo, el canónico y la tarjeta
-          # social señalan a una dirección que ya no existe.
-          # El día que el dominio propio esté comprado y apuntando, se
-          # cambia por él para que esta copia declare como canónica la
-          # dirección buena — ver DESPLIEGUE.md.
-          NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
-          # Destino de los formularios de contacto y boletín. Al ser un
-          # sitio estático, Next incrusta el valor en el JS durante el
-          # build: si el secret no está definido, el sitio se publica
-          # igual pero los formularios avisan del fallo en vez de fingir
-          # que han enviado. Se configura en:
-          #   Settings → Secrets and variables → Actions → WEB3FORMS_KEY
-          NEXT_PUBLIC_WEB3FORMS_KEY: ${{ secrets.WEB3FORMS_KEY }}
-          # URL del script de Google de la lista. Mismo criterio: sin ella
-          # el sitio se publica igual, pero el formulario de la lista avisa
-          # del fallo en vez de fingir que ha registrado a nadie.
-          #   Settings → Secrets and variables → Actions → WAITLIST_URL
-          NEXT_PUBLIC_WAITLIST_URL: ${{ secrets.WAITLIST_URL }}
-          # URL de POST /v1/applications del Worker services/beta-api. Sin
-          # ella, joinBetaApplication cae al mismo Apps Script que la lista
-          # de espera (ver src/lib/forms.ts) — el sitio se publica igual,
-          # solo sin panel de operaciones ni deduplicación por D1.
-          #   Settings → Secrets and variables → Actions → BETA_API_URL
-          NEXT_PUBLIC_BETA_API_URL: ${{ secrets.BETA_API_URL }}
-          # Site key pública de Turnstile. Sin ella, BetaApplication.tsx no
-          # renderiza el widget anti-bot; el Worker igualmente rechaza la
-          # solicitud si exige Turnstile y no llega turnstileToken.
-          #   Settings → Secrets and variables → Actions → TURNSTILE_SITE_KEY
-          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
-
-      # Cuarta barrera, y la única que mira la página PINTADA. Sirve el
-      # export estático y lo recorre con un navegador de verdad en cuatro
-      # anchuras, más una pasada con el JavaScript desactivado. Comprueba
-      # el idioma declarado, que haya un solo titular y que sea visible
-      # dentro de su presupuesto, que nada desborde a lo ancho, que la
-      # consola esté limpia y que ningún elemento de la barra superior se
-      # monte sobre otro.
-      #
-      # Es la que cazó que a 820 px la barra entera se solapaba consigo
-      # misma — un fallo que llevaba ahí desde siempre y que ninguna
-      # comprobación de código puede ver.
-      # Las pruebas del paso «Pruebas» corren ANTES del build, así que las
-      # que miran el HTML ya compilado se saltan solas allí — no existe
-      # `out/` todavía. Aquí sí existe, y con el prefijo real puesto, que
-      # es la única condición en la que esas comprobaciones significan
-      # algo: en local se compila sin prefijo y no hay nada que exigir.
-      #
-      # Son dos:
-      #  · El prefijo. Caza que una ruta interna se escriba desde la raíz
-      #    del dominio —el botón «Solicitar acceso anticipado» de la
-      #    página de precios daba 404 en producción por eso— o que
-      #    aparezca dos veces, que es lo que dejó el sitio entero sin
-      #    navegar el 11/08.
-      #  · El vocabulario. El sitio se llamaba «diario» y «journal» en la
-      #    misma página; se mira el HTML español y no el código porque en
-      #    el código la rama inglesa de un ternario es indistinguible de
-      #    la española salvo por el orden.
-      - name: Comprobar el HTML compilado (prefijo y vocabulario)
-        run: bunx vitest run tests/prefijo-despliegue.test.ts tests/vocabulario.test.ts
-
-      # Las auditorías de PROJECT.md que leen `out/` sin navegador (segundos):
-      # ficha de cada página, enlaces rotos o que cambian de idioma, cifras y
-      # palabras de cada idioma, lo que oye un lector de pantalla y el
-      # JavaScript que carga cada página. Las de navegador siguen en local.
-      - name: Auditorías del HTML compilado
-        run: node scripts/metadatos.mjs out && node scripts/enlaces.mjs out && node scripts/cifras.mjs out && node scripts/rotulos.mjs out && node scripts/equipaje.mjs out
-
-      # La dirección oficial: canónico, mapa del sitio, robots y tarjetas
-      # sociales en la dirección que pide el entorno, sin restos de otra.
-      - name: Comprobar la dirección oficial
-        run: COMPROBAR_OUT=1 bunx vitest run tests/dominio-propio.test.ts
-
-      # Las pruebas que leen `out/`: en el paso «Pruebas» se saltan porque aún
-      # no está compilado. Aquí, con `COMPROBAR_OUT=1`, sin `out/` fallan.
-      - name: Pruebas sobre el sitio compilado (idiomas nuevos, formulario, acceso, tarjetas y política de contenido)
-        run: COMPROBAR_OUT=1 bunx vitest run tests/idiomas-nuevos.test.ts tests/formulario-declarado.test.ts tests/acceso-enlazado.test.ts tests/tarjeta-seccion.test.ts tests/csp-pagina.test.ts tests/enlaces-otro-idioma.test.ts
-
-      - name: Instalar navegador de pruebas
-        run: bunx playwright install --with-deps chromium
-
-      # `--serve out` levanta el sitio con un servidor propio de veinte
-      # líneas dentro del propio script, así que este paso no depende de
-      # ningún paquete que no esté ya en el proyecto.
-      - name: Comprobación de humo en navegador
-        run: node scripts/humo.mjs --serve out
-
-      - name: Zona táctil medida en móvil
-        run: node scripts/toque.mjs --serve out
-
-      # Foco, lo elegido e interruptores con el alto contraste de Windows, y
-      # los diálogos y avisos recorridos con el teclado.
-      - name: Alto contraste forzado
-        run: node scripts/alto-contraste.mjs --serve out
-
-      - name: Recorrido con teclado
-        run: node scripts/teclado.mjs --serve out
-
-      # La política de contenido de cada página (la única que tiene GitHub Pages)
-      # y la de `_headers`, en los dos temas: nada de lo que el sitio usa, bloqueado.
-      - name: Política de contenido
-        run: node scripts/cabeceras.mjs --serve out
-
-      - name: Disable Jekyll + add nojekyll
-        # GitHub Pages procesa el contenido con Jekyll por defecto.
-        # Jekyll ignora directorios que empiezan por `_`, lo cual
-        # rompería `_next/` (donde Next.js guarda sus assets). El
-        # archivo `.nojekyll` en la raíz desactiva Jekyll y deja
-        # que Pages sirva los archivos tal cual.
-        run: touch out/.nojekyll
+      - name: Portada y 404
+        run: mkdir publicar && cp redireccion-github-pages/index.html publicar/index.html && cp redireccion-github-pages/index.html publicar/404.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        # `include-hidden-files` NO es opcional aquí. Desde la v4 esta
-        # acción empaqueta con `--exclude=.[^/]*`, y eso se lleva por
-        # delante el `.nojekyll` que acaba de crear el paso anterior.
-        # Sin él, Pages pasa el sitio por Jekyll, Jekyll ignora `_next/`
-        # y la web se publica —en verde— sin una sola hoja de estilos.
         with:
-          path: ./out
-          include-hidden-files: true
+          path: ./publicar
 
   deploy:
     needs: build
