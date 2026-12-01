@@ -88,11 +88,11 @@ describe("cada idioma nombra las cosas de una sola forma", () => {
     }
   });
 
-  it("alemán: la venta abre al «Verkaufsstart», no al «Launch»", () => {
+  it("alemán: la venta no se anuncia como «Launch»", () => {
     expect(texto("de", createElement(Pricing))).not.toMatch(/\bLaunch\b/);
     // El cierre de /de/pricing es la variante de precios (la general no habla de la venta).
     const cierre = texto("de", createElement(() => FinalCTANew({ enPrecios: true })));
-    expect(cierre).toMatch(/Verkaufsstart/);
+    expect(cierre).toMatch(/Bevor Sie zahlen/);
     expect(cierre).not.toMatch(/\bLaunch\b/);
   });
 

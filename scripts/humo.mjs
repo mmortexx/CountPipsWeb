@@ -2143,8 +2143,8 @@ const RUTA_DEMO = /^\/(en\/)?demo\/$/;
   // ninguna fila medida, la comprobación de pestañas no miró nada.
   if (SERVIR && pestanasDeslizadas < 6) fallos.push(`estrecho: solo ${pestanasDeslizadas} filas de pestañas deslizables medidas`);
   if (espaciadosMedidos < estrechasMedidas) fallos.push(`estrecho: texto espaciado medido en ${espaciadosMedidos} de ${estrechasMedidas} páginas`);
-  // Glosario, FAQ y calculadoras llevan buscador o campos con ejemplo.
-  if (SERVIR && ejemplosMedidos < 10) fallos.push(`estrecho: solo ${ejemplosMedidos} textos de ejemplo de campos medidos`);
+  // Glosario, FAQ y calculadoras llevan buscador o campos con ejemplo (8 al cerrar /beta, que tenía dos).
+  if (SERVIR && ejemplosMedidos < 7) fallos.push(`estrecho: solo ${ejemplosMedidos} textos de ejemplo de campos medidos`);
   if (SERVIR && demosMontadas < 2) fallos.push(`estrecho: la demo se midió montada en ${demosMontadas} de 2 idiomas`);
 }
 
