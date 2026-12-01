@@ -24,7 +24,10 @@ function fuentes(dir: string, out: string[] = []): string[] {
 }
 
 /* El espacio puede ser el carácter real o el escape `\u00a0` del código fuente. */
-const PRECIO_A_MANO = /(?<!\d[.,]?)(?:149|249)(?:\s|\\u00a0)*(?:\$|USD\b)|\$(?:\s|\\u00a0)*(?:149|249)(?!\d|[.,]\d)/;
+const PRECIOS = `(?:${PRECIO_CORE}|${PRECIO_PRO})`;
+const PRECIO_A_MANO = new RegExp(
+  String.raw`(?<!\d[.,]?)${PRECIOS}(?:\s|\\u00a0)*(?:\$|USD\b)|\$(?:\s|\\u00a0)*${PRECIOS}(?!\d|[.,]\d)`,
+);
 const TERMINOS_A_MANO = /(?<!\d[.,]?)57(?:\s|\\u00a0)+(?:términos|terms|termos|termes|Begriffe|termini)\b/i;
 const METRICAS_A_MANO = /(?<![\d.,])40\+|(?<!\p{L})(?:más de|over|mais de|plus de|über|oltre)\s+40(?!\d)/iu;
 const CUENTAS_A_MANO = /(?<![\d.,])2(?:\s|\\u00a0)+(?:[\p{L}-]+(?:\s+|-))?(?:cuentas|accounts|contas|comptes|Konten|conti)\b/iu;
@@ -46,14 +49,14 @@ function hallazgos(archivos: string[], patron: RegExp, excepto: string[] = []): 
 
 describe("los patrones cazan lo que deben y nada más", () => {
   it.each([
-    "Core 149\\u00a0$ y Pro 249\\u00a0$",
-    "Core 149 $",
-    "Core $149 and Pro $249.",
-    "Pro 249 USD",
+    `Core ${PRECIO_CORE}\\u00a0$ y Pro ${PRECIO_PRO}\\u00a0$`,
+    `Core ${PRECIO_CORE} $`,
+    `Core $${PRECIO_CORE} and Pro $${PRECIO_PRO}.`,
+    `Pro ${PRECIO_PRO} USD`,
   ])("«%s» es un precio a mano", (linea) => {
     expect(PRECIO_A_MANO.test(linea)).toBe(true);
   });
-  it.each(["[150.2, 149.9, 150.8]", "1149 $", "$1,149", "tiene 149 casos"])("«%s» no lo es", (linea) => {
+  it.each(["[150.2, 99.9, 150.8]", "1099 $", "$1,179", "tiene 99 casos", "$179.50", "1179 USD"])("«%s» no lo es", (linea) => {
     expect(PRECIO_A_MANO.test(linea)).toBe(false);
   });
   it.each(["57 términos explicados", "57\\u00a0terms explained", "57 Begriffe", "57 termini"])(
@@ -92,7 +95,7 @@ describe("ninguna cifra de precio ni de glosario se escribe a mano en src/", () 
     expect(archivos.length, `ficheros recorridos: ${archivos.length}`).toBeGreaterThanOrEqual(FICHEROS_HOY - MARGEN);
   });
 
-  it("149 y 249 con símbolo de dólar salen de precios.ts", () => {
+  it("los precios de Core y Pro con símbolo de dólar salen de precios.ts", () => {
     const sueltos = hallazgos(archivos, PRECIO_A_MANO, ["src/lib/precios.ts"]);
     expect(sueltos, sueltos.join("\n")).toEqual([]);
   });
@@ -115,19 +118,19 @@ describe("ninguna cifra de precio ni de glosario se escribe a mano en src/", () 
 
 describe("las cifras que salen de precios.ts siguen diciendo lo mismo", () => {
   it.each([
-    ["es", "149\u00a0$", "249\u00a0$"],
-    ["en", "$149", "$249"],
-    ["fr", "149\u00a0$", "249\u00a0$"],
-    ["de", "149\u00a0$", "249\u00a0$"],
-    ["it", "149\u00a0$", "249\u00a0$"],
+    ["es", "99\u00a0$", "179\u00a0$"],
+    ["en", "$99", "$179"],
+    ["fr", "99\u00a0$", "179\u00a0$"],
+    ["de", "99\u00a0$", "179\u00a0$"],
+    ["it", "99\u00a0$", "179\u00a0$"],
   ] as const)("%s: Core y Pro como se leían antes", (lang, core, pro) => {
     expect(fmtMoney(PRECIO_CORE, lang, { decimals: 0 })).toBe(core);
     expect(fmtMoney(PRECIO_PRO, lang, { decimals: 0 })).toBe(pro);
   });
 
-  /* En Brasil «$ 149» se lee como reales: el dólar se escribe «US$». */
+  /* En Brasil «$ 99» se lee como reales: el dólar se escribe «US$». */
   it("pt: el dólar con su «US$», en precios, negativos y cifras cortas", () => {
-    expect(fmtMoney(PRECIO_CORE, "pt", { decimals: 0 })).toBe("US$ 149");
+    expect(fmtMoney(PRECIO_CORE, "pt", { decimals: 0 })).toBe("US$ 99");
     expect(fmtMoney(-1234.5, "pt")).toBe("−US$ 1.234,50");
     expect(fmtMoney(3_000_000, "pt", { compact: true })).toBe("US$ 3 mi");
   });
