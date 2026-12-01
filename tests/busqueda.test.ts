@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { coincide, paraBuscar } from "@/lib/busqueda";
 import { FAQ_EN, FAQ_ES } from "@/lib/faq";
+import { PRECIO_CORE } from "@/lib/precios";
 
 /**
  * El texto inglés lleva el apóstrofo tipográfico (’) y el teclado escribe el
@@ -26,11 +27,11 @@ describe("paraBuscar", () => {
 });
 
 describe("coincide: espacios duros y varias palabras", () => {
-  const precio = FAQ_ES.find((it) => /149\s\$/u.test(it.a))!;
+  const precio = FAQ_ES.find((it) => new RegExp(String.raw`(?<!\d)${PRECIO_CORE}\s\$`, "u").test(it.a))!;
 
-  it("«149 $» y «10 %» tecleados con espacio normal encuentran el texto con espacio duro", () => {
+  it("«99 $» y «10 %» tecleados con espacio normal encuentran el texto con espacio duro", () => {
     expect(precio).toBeDefined();
-    expect(coincide("149 $", precio.q, precio.a)).toBe(true);
+    expect(coincide(`${PRECIO_CORE} $`, precio.q, precio.a)).toBe(true);
     expect(coincide("10 %", "un riesgo del 10 % por operación")).toBe(true);
     expect(coincide("10 %", "un riesgo del 10 % por operación")).toBe(true);
     expect(paraBuscar("10 %")).toBe(paraBuscar("10 %"));
