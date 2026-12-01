@@ -204,6 +204,7 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
               })}
               <a
                 href={asset(lang === "es" ? "/gracias/" : "/en/gracias/")}
+                hrefLang={lang === "es" || lang === "en" ? undefined : "en"}
                 className="link-underline-host -my-3 inline-flex py-3 text-secondary transition-colors hover:text-primary"
               >
                 <span className="link-underline">

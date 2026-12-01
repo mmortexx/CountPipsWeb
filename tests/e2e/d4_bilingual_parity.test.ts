@@ -7,6 +7,7 @@ import { FAQ_ES, FAQ_EN, PRICING_FAQ_ES, PRICING_FAQ_EN, pricingFaq, type QA } f
 import { DOCUMENTOS_LEGALES, documentoPorSlug, type DocumentoLegal, type Seccion, type Bloque } from "@/lib/legal/documentos";
 import { IDIOMAS_NUEVOS, sinPrefijoEn, tieneVersionEn, withLocale } from "@/lib/locale";
 import { LOCALIZED_PATHS } from "@/lib/rutas-en";
+import { VENTA } from "@/lib/venta";
 
 /**
  * Dimensión D4: paridad bilingüe (ES / EN). Tier 1 exige las dos versiones en
@@ -167,7 +168,8 @@ describe("Dimension D4: Bilingual Parity (ES / EN)", () => {
     });
 
     it("D4-T1-5: Legal documents parity across all 4 mandatory legal routes", () => {
-      expect(DOCUMENTOS_LEGALES.length).toBe(4);
+      // Con la venta abierta se suma la política de devoluciones (tests/legales-venta.test.ts).
+      expect(DOCUMENTOS_LEGALES.length).toBe(VENTA ? 5 : 4);
 
       const requiredSlugs = ["privacidad", "cookies", "terminos", "aviso-legal"];
       const actualSlugs = DOCUMENTOS_LEGALES.map((d) => d.slug);

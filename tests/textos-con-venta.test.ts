@@ -71,7 +71,9 @@ describe("con la venta cerrada, los textos son los de siempre", () => {
     expect(rutas.metadataPricing("pt").description).toBe(rutas.metadataPricing("pt", null).description);
     const ahorro = herramientas.textosAhorro(null);
     expect(ahorro.h1Es).toBe("Una referencia, no una oferta.");
-    expect(ahorro.subtituloEn).toBe("Core $149 and Pro $249 are planned launch prices. Enter a monthly alternative to compare scenarios; the result is not a purchase offer.");
+    expect(ahorro.subtituloEn).toBe(
+      `Core ${fmtMoney(PRECIO_CORE, "en", { decimals: 0 })} and Pro ${fmtMoney(PRECIO_PRO, "en", { decimals: 0 })} are planned launch prices. Enter a monthly alternative to compare scenarios; the result is not a purchase offer.`,
+    );
     expect(herramientas.HERRAMIENTAS.find((h) => h.slug === "ahorro-vs-suscripcion")?.descripcionEn).toBe(
       "Compare a monthly cost with the planned CountPips launch prices; the result is not a purchase offer.",
     );
@@ -125,8 +127,8 @@ describe("con la venta abierta, nada dice «previsto»", () => {
     const t = rutas.preciosConVenta(lang);
     expect(t.subtitulo).not.toMatch(PREVISTO);
     expect(t.subtitulo).toContain("Paddle");
-    expect(t.subtitulo).toMatch(/149/);
-    expect(t.subtitulo).toMatch(/249/);
+    expect(t.subtitulo).toContain(String(PRECIO_CORE));
+    expect(t.subtitulo).toContain(String(PRECIO_PRO));
     expect(t.descripcion).not.toMatch(PREVISTO);
     expect(t.tarjeta).not.toMatch(PREVISTO);
   });

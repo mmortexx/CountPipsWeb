@@ -70,7 +70,7 @@ export const faqEs = (venta: Venta | null = VENTA): QAFaq[] => [
     q: "¿Qué métodos de pago se aceptan?",
     categoria: "access",
     a: venta
-      ? "Tarjeta o PayPal, en el checkout de Paddle, que cobra la compra como revendedor y merchant of record. Verás el importe final en tu moneda, con los impuestos de tu país, antes de confirmar. Esta web no recibe tus datos de pago. El acceso anticipado no es una preventa y no pide tarjeta."
+      ? "Los métodos de pago son tarjeta o PayPal, en el checkout de Paddle, que cobra la compra como revendedor y merchant of record. Verás el importe final en tu moneda, con los impuestos de tu país, antes de confirmar. Esta web no recibe tus datos de pago. El acceso anticipado no es una preventa y no pide tarjeta."
       : "Todavía ninguno: la compra no está abierta y nada en esta web cobra. Los métodos de pago se publicarán aquí cuando se abra la venta, junto con la licencia y el soporte. El acceso anticipado no es una preventa y no pide tarjeta.",
   },
   {
@@ -157,7 +157,7 @@ export const faqEn = (venta: Venta | null = VENTA): QAFaq[] => [
     q: "What payment methods do you accept?",
     categoria: "access",
     a: venta
-      ? "Card or PayPal, in Paddle’s checkout; Paddle takes the payment as reseller and merchant of record. You will see the final amount in your currency, with your country’s taxes, before you confirm. This site does not receive your payment details. Early access is not a pre-order and asks for no card."
+      ? "Payment methods are card or PayPal, in Paddle’s checkout; Paddle takes the payment as reseller and merchant of record. You will see the final amount in your currency, with your country’s taxes, before you confirm. This site does not receive your payment details. Early access is not a pre-order and asks for no card."
       : "None yet: purchases are not open and nothing on this site takes payment. Payment methods will be listed here when sales open, together with licensing and support. Early access is not a pre-order and asks for no card.",
   },
   {

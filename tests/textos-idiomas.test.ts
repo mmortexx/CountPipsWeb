@@ -118,7 +118,7 @@ describe("cada idioma nombra las cosas de una sola forma", () => {
   });
 
   it("italiano: la respuesta del precio lleva sus artículos", () => {
-    const precio = pricingFaq("it").find((q) => /Core è previsto/.test(q.a))!;
+    const precio = pricingFaq("it", null).find((q) => /Core è previsto/.test(q.a))!;
     expect(precio.a).toMatch(/finché la distribuzione commerciale, la licenza e il supporto/);
   });
 
