@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Link } from "@/components/tj/LocaleLink";
 import { useLang, tx, type Lang } from "@/lib/i18n";
 import { Eyebrow } from "@/components/tj/Eyebrow";
 import { Reveal } from "@/components/tj/Reveal";
-import { MagneticButton } from "@/components/tj/MagneticButton";
 import { SelloPrevisto } from "@/components/tj/SelloPrevisto";
 import { PRECIO_CORE, PRECIO_PRO, equivalenciaEur } from "@/lib/precios";
 import { fmtInt } from "@/lib/trading/format";
@@ -60,7 +58,7 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
     tx(lang, { es: "Alertas de mercado, curva de tipos y fortaleza de divisas", en: "Market alerts, yield curve and currency strength", pt: "Alertas de mercado, curva de juros e força de moedas", fr: "Alertes de marché, courbe des taux et force relative des devises", de: "Marktalarme, Zinskurve und Währungsstärke", it: "Avvisi di mercato, curva dei tassi e forza delle valute" }),
   ];
 
-  const ctaBeta = tx(lang, { es: "Solicitar acceso anticipado", en: "Request early access", pt: "Solicitar acesso antecipado", fr: "Demander l’accès anticipé", de: "Vorabzugang anfordern", it: "Richiedi l’accesso anticipato" });
+  const ctaPronto = tx(lang, { es: "Disponible muy pronto", en: "Available soon", pt: "Disponível em breve", fr: "Bientôt disponible", de: "Bald verfügbar", it: "Disponibile a breve" });
   const ctaCompra = (nombre: string) =>
     tx(lang, { es: `Comprar ${nombre}`, en: `Buy ${nombre}`, pt: `Comprar ${nombre}`, fr: `Acheter ${nombre}`, de: `${nombre} kaufen`, it: `Acquista ${nombre}` });
 
@@ -78,7 +76,7 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
         it: "Il cuore del diario per costruire un’operatività misurabile.",
       }),
       features: coreFeatures,
-      cta: VENTA ? ctaCompra(t("core")) : ctaBeta,
+      cta: VENTA ? ctaCompra(t("core")) : ctaPronto,
     },
     {
       id: "pro",
@@ -94,7 +92,7 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
         it: "Per prop firm, conti multipli, fiscalità e analisi avanzata.",
       }),
       features: proFeatures,
-      cta: VENTA ? ctaCompra(t("pro")) : ctaBeta,
+      cta: VENTA ? ctaCompra(t("pro")) : ctaPronto,
     },
   ];
 
@@ -169,18 +167,18 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
           {!standalone && (
             <p className="mt-4 t-entradilla text-secondary">
               {tx(lang, {
-                es: "Dos niveles claros para dos formas de operar. Prueba la demo, compara el alcance y solicita acceso anticipado si quieres entrar antes de la apertura comercial.",
-                en: "Two clear tiers for two ways of trading. Try the demo, compare the scope and request early access if you want in before commercial launch.",
-                pt: "Dois planos claros para duas formas de operar. Experimente a demo, compare o escopo e solicite acesso antecipado se quiser entrar antes do lançamento comercial.",
-                fr: "Deux offres claires pour deux approches de marché. Testez la démo, comparez le périmètre et demandez votre accès anticipé avant l’ouverture commerciale.",
-                de: "Zwei klare Stufen für zwei Trading-Ansätze. Testen Sie die Demo, vergleichen Sie den Umfang und fordern Sie Vorabzugang an, wenn Sie vor dem kommerziellen Start einsteigen möchten.",
-                it: "Due livelli chiari per due modi di operare. Prova la demo, confronta le funzionalità e richiedi l’accesso anticipato se vuoi entrare prima del lancio commerciale.",
+                es: "Dos niveles claros para dos formas de operar. Prueba la demo, compara el alcance y quédate con el que encaja con tu operativa.",
+                en: "Two clear tiers for two ways of trading. Try the demo, compare the scope and pick the one that fits how you trade.",
+                pt: "Dois planos claros para duas formas de operar. Experimente a demo, compare o escopo e fique com o que combina com a sua operação.",
+                fr: "Deux offres claires pour deux approches de marché. Testez la démo, comparez le périmètre et choisissez celle qui correspond à votre façon de trader.",
+                de: "Zwei klare Stufen für zwei Trading-Ansätze. Testen Sie die Demo, vergleichen Sie den Umfang und wählen Sie die Stufe, die zu Ihrem Trading passt.",
+                it: "Due livelli chiari per due modi di operare. Prova la demo, confronta le funzionalità e scegli quello adatto al tuo modo di operare.",
               })}
             </p>
           )}
         </Reveal>
 
-        <div className={`relative ${standalone ? "" : "mt-10"}`}>
+        <div id="planes" className={`relative scroll-mt-24 ${standalone ? "" : "mt-10"}`}>
           <div className="relative grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-x-6 md:gap-y-0">
           {plans.map((plan) => (
             <div key={plan.id} className="h-full md:row-span-7 md:grid md:grid-rows-subgrid">
@@ -217,21 +215,13 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
         <Reveal delay={0.2}>
           <p className="mt-10 text-sm leading-[1.6] text-tertiary">
             {tx(lang, {
-              es: "La demo es pública; la compra se abrirá con el lanzamiento. ",
-              en: "The demo is public; purchase opens at launch. ",
-              pt: "A demo é pública; as compras serão abertas no lançamento. ",
-              fr: "La démo est publique\u00a0; l’achat sera ouvert au lancement. ",
-              de: "Die Demo ist öffentlich; der Kauf öffnet zum Verkaufsstart. ",
-              it: "La demo è pubblica; l’acquisto sarà disponibile al lancio. ",
+              es: "La demo es pública; la compra se abrirá muy pronto en esta página.",
+              en: "The demo is public; purchase opens soon on this page.",
+              pt: "A demo é pública; as compras serão abertas em breve nesta página.",
+              fr: "La démo est publique\u00a0; l’achat ouvrira bientôt sur cette page.",
+              de: "Die Demo ist öffentlich; der Kauf öffnet bald auf dieser Seite.",
+              it: "La demo è pubblica; l’acquisto sarà disponibile a breve in questa pagina.",
             })}
-            <Link
-              href="/beta"
-              className="link-underline-host -my-3 inline-flex py-3 text-secondary transition-colors hover:text-primary"
-            >
-              <span className="link-underline">
-                {tx(lang, { es: "Cómo funciona el acceso anticipado", en: "How early access works", pt: "Como funciona o acesso antecipado", fr: "Comment fonctionne l’accès anticipé", de: "So funktioniert der Vorabzugang", it: "Come funziona l’accesso anticipato" })}
-              </span>
-            </Link>
           </p>
         </Reveal>
         )}
@@ -317,17 +307,9 @@ function PlanCard({ plan, lang }: { plan: Plan; lang: Lang }) {
         {VENTA ? (
           <BotonCompra venta={VENTA} plan={plan} lang={lang} />
         ) : (
-        <MagneticButton
-          href="/beta"
-          strength={0.18}
-          className={
-            isPro
-              ? "group flex w-full items-center justify-center gap-2 h-12 px-6 rounded-[4px] text-[15px] font-semibold transition-colors bg-[rgb(var(--accent-base))] text-[rgb(var(--accent-ink))] hover:bg-[rgb(var(--accent-hover))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent-base)/0.6)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-              : "group flex w-full items-center justify-center gap-2 h-12 px-6 rounded-[4px] text-[15px] font-semibold transition-colors bg-transparent text-primary shadow-[inset_0_0_0_1px_var(--line-2)] hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent-base)/0.6)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-          }
-        >
+        <button type="button" disabled className={`${isPro ? CLASE_BOTON.pro : CLASE_BOTON.core} disabled:cursor-not-allowed`}>
           {plan.cta}
-        </MagneticButton>
+        </button>
         )}
       </div>
 

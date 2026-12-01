@@ -15,47 +15,20 @@ import { configuracionVenta, origenesPaddle, type Venta } from "./venta.ts";
  *    dos políticas a la vez y manda la más estricta, la de la meta. La cabecera
  *    aporta lo que una meta no puede: `frame-ancestors`.
  *
- * Solo se abre a un tercero si la compilación lo usa: el Worker o la hoja de
- * acceso anticipado según `forms.ts` (el Worker gana si están los dos) y
- * Turnstile si hay clave, y Paddle.js (script, hoja y marco del checkout) si
- * hay venta. Web3Forms siempre, que es el formulario de contacto.
+ * Solo se abre a un tercero si la compilación lo usa: Paddle.js (script, hoja
+ * y marco del checkout) si hay venta. Web3Forms siempre, que es el formulario
+ * de contacto.
  */
 export type Entorno = {
-  betaApiUrl?: string;
-  waitlistUrl?: string;
-  turnstileSiteKey?: string;
   venta?: Venta | null;
 };
 
-const TURNSTILE = "https://challenges.cloudflare.com";
 const WEB3FORMS = "https://api.web3forms.com";
-/* El Apps Script responde redirigiendo a script.googleusercontent.com. */
-const APPS_SCRIPT = ["https://script.google.com", "https://script.googleusercontent.com"];
 
 export function entornoDeCompilacion(env: Record<string, string | undefined>): Entorno {
   return {
-    betaApiUrl: env.NEXT_PUBLIC_BETA_API_URL,
-    waitlistUrl: env.NEXT_PUBLIC_WAITLIST_URL,
-    turnstileSiteKey: env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
     venta: configuracionVenta(env),
   };
-}
-
-/** Origen https de una dirección configurada; lanza si no lo es (un destino en http filtraría los datos del formulario). */
-function origenSeguro(url: string, nombre: string): string {
-  const u = new URL(url);
-  if (u.protocol !== "https:") throw new Error(`[csp] ${nombre} debe ser https: ${u.origin}`);
-  return u.origin;
-}
-
-function conexiones(e: Entorno): string[] {
-  const worker = (e.betaApiUrl ?? "").trim();
-  const hoja = (e.waitlistUrl ?? "").trim();
-  const destinos = [WEB3FORMS];
-  if (worker) destinos.push(origenSeguro(worker, "NEXT_PUBLIC_BETA_API_URL"));
-  else if (hoja) destinos.push(origenSeguro(hoja, "NEXT_PUBLIC_WAITLIST_URL"), ...APPS_SCRIPT);
-  if ((e.turnstileSiteKey ?? "").trim()) destinos.push(TURNSTILE);
-  return [...new Set(destinos)];
 }
 
 /**
@@ -65,16 +38,15 @@ function conexiones(e: Entorno): string[] {
  * un diálogo; un estilo no ejecuta nada.
  */
 export function politica(e: Entorno, scripts: readonly string[] | "en-linea"): string {
-  const turnstile = (e.turnstileSiteKey ?? "").trim() ? [TURNSTILE] : [];
   const paddle = e.venta ? origenesPaddle(e.venta) : null;
-  const marcos = [...turnstile, ...(paddle ? [paddle.marco] : [])];
+  const marcos = paddle ? [paddle.marco] : [];
   const directivas: [string, ...string[]][] = [
     ["default-src", "'self'"],
-    ["script-src", "'self'", ...(scripts === "en-linea" ? ["'unsafe-inline'"] : scripts), ...turnstile, ...(paddle ? [paddle.script] : [])],
+    ["script-src", "'self'", ...(scripts === "en-linea" ? ["'unsafe-inline'"] : scripts), ...(paddle ? [paddle.script] : [])],
     ["style-src", "'self'", "'unsafe-inline'", ...(paddle ? [paddle.estilo] : [])],
     ["img-src", "'self'", "data:"],
     ["font-src", "'self'"],
-    ["connect-src", "'self'", ...conexiones(e)],
+    ["connect-src", "'self'", WEB3FORMS],
     ["frame-src", ...(marcos.length ? marcos : ["'none'"])],
     ["worker-src", "'none'"],
     ["object-src", "'none'"],

@@ -244,16 +244,6 @@ const DRAWER_LINKS: {
     grupo: "producto",
   },
   {
-    href: "/beta",
-    labelEs: "Acceso anticipado",
-    labelEn: "Early access",
-    labelPt: "Acesso antecipado",
-    labelFr: "Accès anticipé",
-    labelDe: "Vorabzugang",
-    labelIt: "Accesso anticipato",
-    grupo: "producto",
-  },
-  {
     href: "/about",
     labelEs: "Acerca de",
     labelEn: "About",
@@ -805,7 +795,6 @@ export function Navbar() {
             {/* «Manual» a secas se leía como «manual de uso»: el mismo rótulo que en el cajón. */}
             {navLink(MANUAL.href, tx(lang, { es: MANUAL.labelEs, en: MANUAL.labelEn, pt: MANUAL.labelPt, fr: MANUAL.labelFr, de: MANUAL.labelDe, it: MANUAL.labelIt }))}
             {navLink(PROP.href, tx(lang, { es: PROP.labelEs, en: PROP.labelEn, pt: PROP.labelPt, fr: PROP.labelFr, de: PROP.labelDe, it: PROP.labelIt }))}
-            {navLink("/beta", tx(lang, { es: "Acceso anticipado", en: "Early access", pt: "Acesso antecipado", fr: "Accès anticipé", de: "Vorabzugang", it: "Accesso anticipato" }))}
           </div>
 
           {/* Utilidades: tema, idioma, CTA y hamburguesa. En móvil tema, idioma

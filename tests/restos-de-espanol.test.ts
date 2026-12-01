@@ -20,13 +20,13 @@ const SRC = join(RAIZ, "src");
 const MARCAS_ESPANOL = new Set(["es", "y", "el", "los", "una", "pero", "con", "también"]);
 const TERMINACIONES_ESPANOL = ["ción", "ciones"];
 
-// Fragmentos que se extraen hoy de `src/`: 297. Si el extractor se queda ciego
+// Fragmentos que se extraen hoy de `src/`: 326. Si el extractor se queda ciego
 // (una regex que deja de encajar), baja de aquí y la prueba lo dice.
-const FRAGMENTOS_MEDIDOS = 297;
+const FRAGMENTOS_MEDIDOS = 326;
 const FRAGMENTOS_MINIMOS = Math.floor(FRAGMENTOS_MEDIDOS * 0.9);
 
-// El suelo global lo cumpliría aunque el JSX entero dejara de leerse (16 de 297).
-const JSX_MEDIDOS = 16;
+// El suelo global lo cumpliría aunque el JSX entero dejara de leerse (13 de 326).
+const JSX_MEDIDOS = 13;
 const JSX_MINIMOS = Math.floor(JSX_MEDIDOS * 0.9);
 
 type Fragmento = { ruta: string; linea: number; tipo: "cita" | "jsx"; texto: string };

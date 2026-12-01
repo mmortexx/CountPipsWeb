@@ -46,7 +46,6 @@ const RUTAS = [
   "/herramientas/coste-de-indisciplina",
   "/traders/manual",
   "/traders/prop-firms",
-  "/beta",
   "/test",
   "/aviso-legal",
   "/privacidad",

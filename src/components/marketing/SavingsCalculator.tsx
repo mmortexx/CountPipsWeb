@@ -10,7 +10,7 @@ import { ResultadoAnunciado } from "@/components/tj/ResultadoAnunciado";
 import { useEnHerramienta } from "@/components/herramientas/EnHerramienta";
 
 /**
- * Escenario de coste ilustrativo posterior a la beta: compara los precios de
+ * Escenario de coste ilustrativo: compara los precios de
  * referencia previstos de Core y Pro con una alternativa por suscripción a lo
  * largo de N años. No representa una oferta ni un flujo de compra.
  */

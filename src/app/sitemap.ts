@@ -31,7 +31,6 @@ const PAGES: PageMeta[] = [
   { path: "/test", priority: 0.8, changeFrequency: "monthly" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
   { path: "/faq", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/beta", priority: 0.5, changeFrequency: "monthly" },
   { path: "/traders/manual", priority: 0.85, changeFrequency: "monthly" },
   { path: "/traders/prop-firms", priority: 0.85, changeFrequency: "monthly" },
   // Legales: prioridad baja, pero van en el mapa (las pasarelas de pago las exigen accesibles).

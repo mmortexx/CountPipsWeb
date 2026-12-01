@@ -110,11 +110,6 @@ const nextConfig: NextConfig = {
     // bundle y lanza "process is not defined" en el navegador, tumbando el
     // módulo entero. Sin valor queda "" y los formularios avisan del fallo.
     NEXT_PUBLIC_WEB3FORMS_KEY: process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "",
-    // URL del script de Google que guarda las altas. Mismo motivo para
-    // declararlo aquí que la clave de arriba.
-    NEXT_PUBLIC_WAITLIST_URL: process.env.NEXT_PUBLIC_WAITLIST_URL ?? "",
-    NEXT_PUBLIC_BETA_API_URL: process.env.NEXT_PUBLIC_BETA_API_URL ?? "",
-    NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "",
     ...VARIABLES_DE_VENTA,
   },
   images: {

@@ -31,13 +31,16 @@ async function conVenta(venta: Venta | null) {
   vi.resetModules();
   vi.doMock("@/lib/venta", async (original) => ({ ...(await original<typeof import("@/lib/venta")>()), VENTA: venta }));
   const { LanguageProvider } = await import("@/lib/i18n");
-  const vista = async (modulo: string, nombre: string, pathname: string, props: object = {}) => {
+  const pinta = async (modulo: string, nombre: string, pathname: string, props: object = {}) => {
     ruta = pathname;
     const Componente = ((await import(modulo)) as Record<string, ComponentType<object>>)[nombre];
-    const html = renderToString(createElement(LanguageProvider, null, createElement(Componente, props)));
+    return renderToString(createElement(LanguageProvider, null, createElement(Componente, props)));
+  };
+  const vista = async (modulo: string, nombre: string, pathname: string, props: object = {}) => {
+    const html = await pinta(modulo, nombre, pathname, props);
     return html.replace(/<!-- -->/g, "").replace(/<[^>]+>/g, "\n").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
   };
-  return { vista, rutas: await import("@/lib/rutas-internacionales"), herramientas: await import("@/lib/herramientas") };
+  return { vista, pinta, rutas: await import("@/lib/rutas-internacionales"), herramientas: await import("@/lib/herramientas") };
 }
 
 describe("con la venta cerrada, los textos son los de siempre", () => {
@@ -49,16 +52,17 @@ describe("con la venta cerrada, los textos son los de siempre", () => {
     expect(await vista("@/components/marketing/SecuritySection", "SecuritySection", "/")).toContain("Pago único previsto");
   });
 
-  it("la calculadora de ahorro y la beta siguen en «precios de lanzamiento»", async () => {
-    const { vista } = await conVenta(null);
+  it("la calculadora de ahorro sigue en «precios de lanzamiento» y la compra sale desactivada", async () => {
+    const { vista, pinta } = await conVenta(null);
     const calculadora = await vista("@/components/marketing/SavingsCalculator", "SavingsCalculator", "/");
     expect(calculadora).toContain("Un escenario de coste. No es una oferta.");
     expect(calculadora).toContain("son referencias previstas de lanzamiento");
     expect(calculadora).toContain("Referencia prevista");
-    const beta = await vista("@/components/beta/BetaDetails", "BetaDetails", "/en/");
-    expect(beta).toContain("Launch pricing");
-    expect(beta).toContain("Purchase opens when commercial delivery");
-    expect(beta).toContain("See planned details");
+    const precios = await pinta("@/components/marketing/Pricing", "Pricing", "/en/");
+    expect(precios.match(/<button type="button" disabled=""[^>]*>Available soon<\/button>/g)).toHaveLength(2);
+    expect(precios).toContain("purchase opens soon on this page");
+    expect(precios).not.toMatch(/<a [^>]*href="[^"]*beta/);
+    expect(await vista("@/components/marketing/FinalCTANew", "FinalCTANew", "/", { enPrecios: true })).toContain("La compra se abrirá muy pronto.");
     expect(await vista("@/components/tj/NotFoundClient", "NotFoundClient", "/")).toContain("precios de lanzamiento previstos.");
   });
 
@@ -92,12 +96,11 @@ describe("con la venta abierta, nada dice «previsto»", () => {
     }
   });
 
-  it("la calculadora, la beta y la 404 en español e inglés", async () => {
-    const { vista } = await conVenta(ABIERTA);
+  it("la calculadora, los precios y la 404 en español e inglés", async () => {
+    const { vista, pinta } = await conVenta(ABIERTA);
     for (const pathname of ["/", "/en/"]) {
       for (const [modulo, nombre] of [
         ["@/components/marketing/SavingsCalculator", "SavingsCalculator"],
-        ["@/components/beta/BetaDetails", "BetaDetails"],
         ["@/components/tj/NotFoundClient", "NotFoundClient"],
       ] as const) {
         const t = await vista(modulo, nombre, pathname);
@@ -107,7 +110,16 @@ describe("con la venta abierta, nada dice «previsto»", () => {
     }
     expect(await vista("@/components/marketing/Hero", "Hero", "/")).toContain("A la venta: pago único, sin suscripción.");
     expect(await vista("@/components/marketing/Hero", "Hero", "/en/")).toContain("On sale now: one-time payment, no subscription.");
-    expect(await vista("@/components/beta/BetaDetails", "BetaDetails", "/")).toContain("tarjeta o PayPal a través de Paddle");
+    const precios = await pinta("@/components/marketing/Pricing", "Pricing", "/");
+    expect(precios).toContain("tarjeta o PayPal a través de Paddle");
+    for (const pathname of ["/", "/en/"]) {
+      const cierre = await vista("@/components/marketing/FinalCTANew", "FinalCTANew", pathname, { enPrecios: true });
+      expect(cierre, `cierre de precios ${pathname}`).not.toMatch(PREVISTO);
+      expect(cierre).not.toMatch(/muy pronto|opens soon/);
+    }
+    const botones = precios.match(/<button [^>]*>Comprar (Core|Pro)<\/button>/g) ?? [];
+    expect(botones).toHaveLength(2);
+    for (const b of botones) expect(b).not.toContain(" disabled=");
   });
 
   it.each(["pt", "fr", "de", "it"] as const)("la página y la tarjeta de precios en %s", async (lang) => {

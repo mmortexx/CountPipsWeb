@@ -122,8 +122,8 @@ describe("Dimension D4: Bilingual Parity (ES / EN)", () => {
     });
 
     it("D4-T1-4: FAQ parity across main FAQs and pricing FAQs", () => {
-      expect(FAQ_ES.length).toBe(14);
-      expect(FAQ_EN.length).toBe(14);
+      expect(FAQ_ES.length).toBe(12);
+      expect(FAQ_EN.length).toBe(12);
 
       for (let i = 0; i < FAQ_ES.length; i++) {
         const es = FAQ_ES[i];
@@ -139,8 +139,8 @@ describe("Dimension D4: Bilingual Parity (ES / EN)", () => {
         expect(es.a).not.toEqual(en.a);
       }
 
-      expect(PRICING_FAQ_ES.length).toBe(4);
-      expect(PRICING_FAQ_EN.length).toBe(4);
+      expect(PRICING_FAQ_ES.length).toBe(3);
+      expect(PRICING_FAQ_EN.length).toBe(3);
 
       for (let i = 0; i < PRICING_FAQ_ES.length; i++) {
         const es = PRICING_FAQ_ES[i];
@@ -225,8 +225,6 @@ describe("Dimension D4: Bilingual Parity (ES / EN)", () => {
       expect(t("appName", "en")).toBe("CountPips");
       expect(t("tagline", "es")).toBe("Tu operativa, medida.");
       expect(t("tagline", "en")).toBe("Your trading, measured.");
-      expect(t("buyNow", "es")).toBe("Solicitar acceso anticipado");
-      expect(t("buyNow", "en")).toBe("Request early access");
 
       for (const key of Object.keys(STR) as StrKey[]) {
         const valEs = t(key, "es");

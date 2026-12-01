@@ -6,7 +6,7 @@ import { VENTA, type Venta } from "@/lib/venta";
 /**
  * Texto de las cuatro páginas legales, en los dos idiomas. Cada afirmación
  * debe describir algo que el sitio hace de verdad: formularios (`forms.ts`:
- * contacto a Web3Forms, acceso anticipado al endpoint de admisión), ninguna
+ * contacto a Web3Forms), ninguna
  * analítica ni cookie, tipografías propias y el almacenamiento local listado
  * en la tabla de cookies.
  *
@@ -17,8 +17,8 @@ import { VENTA, type Venta } from "@/lib/venta";
 /** Subtítulo de /privacidad: resume la entrada de su documento y debe decir lo mismo de lo que se recoge. */
 export function subtituloPrivacidad(venta: Venta | null) {
   return {
-    es: `Lo que escribes en un formulario y, en la solicitud de acceso, el idioma y la página o campaña desde la que llegas; las comunicaciones, con un consentimiento aparte. Sin cookies${venta ? " propias" : ""} ni analítica.${venta ? " Si compras, el pago lo gestiona Paddle." : ""} Aquí está qué se recoge y cómo pedir que se borre.`,
-    en: `What you type into a form and, with the early-access request, the language and the page or campaign you came from; communications need separate consent. No ${venta ? "first-party " : ""}cookies or analytics.${venta ? " If you buy, Paddle handles the payment." : ""} Here is what is collected and how to have it deleted.`,
+    es: `Lo que escribes en el formulario de contacto; las comunicaciones, con un consentimiento aparte. Las solicitudes de un formulario de acceso anticipado ya cerrado siguen guardadas, con el idioma y la página o campaña desde la que llegaste. Sin cookies${venta ? " propias" : ""} ni analítica.${venta ? " Si compras, el pago lo gestiona Paddle." : ""} Aquí está qué se recoge y cómo pedir que se borre.`,
+    en: `What you type into the contact form; communications need separate consent. Applications from an early-access form that is now closed are still stored, with the language and the page or campaign you came from. No ${venta ? "first-party " : ""}cookies or analytics.${venta ? " If you buy, Paddle handles the payment." : ""} Here is what is collected and how to have it deleted.`,
   };
 }
 
@@ -74,11 +74,11 @@ const privacidad = (venta: Venta | null): DocumentoLegal => ({
   tituloEs: "Política de privacidad",
   tituloEn: "Privacy policy",
   entradaEs: venta
-    ? "Esta web recoge lo que envías en un formulario: lo que escribes y, en la solicitud de acceso, el idioma, la página o campaña desde la que llegas y, cuando el endpoint de admisión está activo, una huella de tu dirección IP para frenar abusos. No usa cookies propias ni analítica, y no pedimos credenciales, capital ni extractos. Si compras, el pago lo gestiona Paddle, que recoge tus datos de pago en su propio checkout: esta web no los ve."
-    : "Esta web recoge lo que envías en un formulario: lo que escribes y, en la solicitud de acceso, el idioma, la página o campaña desde la que llegas y, cuando el endpoint de admisión está activo, una huella de tu dirección IP para frenar abusos. No usa cookies ni analítica, y no pedimos credenciales, capital, extractos ni datos financieros.",
+    ? "Esta web recoge lo que envías en el formulario de contacto. El formulario de acceso anticipado ya está cerrado, pero las solicitudes recibidas siguen guardadas: además de lo que escribiste, el idioma, la página o campaña desde la que llegaste y, cuando el endpoint de admisión estaba activo, una huella de tu dirección IP para frenar abusos. No usa cookies propias ni analítica, y no pedimos credenciales, capital ni extractos. Si compras, el pago lo gestiona Paddle, que recoge tus datos de pago en su propio checkout: esta web no los ve."
+    : "Esta web recoge lo que envías en el formulario de contacto. El formulario de acceso anticipado ya está cerrado, pero las solicitudes recibidas siguen guardadas: además de lo que escribiste, el idioma, la página o campaña desde la que llegaste y, cuando el endpoint de admisión estaba activo, una huella de tu dirección IP para frenar abusos. No usa cookies ni analítica, y no pedimos credenciales, capital, extractos ni datos financieros.",
   entradaEn: venta
-    ? "This site collects what you send through a form: what you type and, with the early-access request, the language, the page or campaign you came from and, when the admission endpoint is active, a fingerprint of your IP address to curb abuse. It uses no first-party cookies or analytics, and we do not ask for credentials, capital or statements. If you buy, Paddle handles the payment and collects your payment details in its own checkout: this site never sees them."
-    : "This site collects what you send through a form: what you type and, with the early-access request, the language, the page or campaign you came from and, when the admission endpoint is active, a fingerprint of your IP address to curb abuse. It uses no cookies or analytics, and we do not ask for credentials, capital, statements or financial data.",
+    ? "This site collects what you send through the contact form. The early-access form is now closed, but the applications received are still stored: besides what you typed, the language, the page or campaign you came from and, when the admission endpoint was active, a fingerprint of your IP address to curb abuse. It uses no first-party cookies or analytics, and we do not ask for credentials, capital or statements. If you buy, Paddle handles the payment and collects your payment details in its own checkout: this site never sees them."
+    : "This site collects what you send through the contact form. The early-access form is now closed, but the applications received are still stored: besides what you typed, the language, the page or campaign you came from and, when the admission endpoint was active, a fingerprint of your IP address to curb abuse. It uses no cookies or analytics, and we do not ask for credentials, capital, statements or financial data.",
   descripcionEs: `Qué datos recoge la web de CountPips, quién los trata y cómo pedir que se borren. Sin cookies${venta ? " propias" : ""} ni analítica.`,
   descripcionEn: `What the CountPips site collects, who processes it and how to have it deleted. No ${venta ? "first-party " : ""}cookies or analytics.`,
   secciones: [
@@ -102,8 +102,8 @@ const privacidad = (venta: Venta | null): DocumentoLegal => ({
       bloques: [
         {
           tipo: "parrafo",
-          es: "La solicitud de acceso anticipado pide solo el contexto necesario para seleccionar un piloto: email, perfil, experiencia, mercados, cómo llevas hoy tu diario, objetivo y comentario opcional. El formulario de contacto pide nombre, email y mensaje.",
-          en: "The early-access application asks only for the context needed to select a pilot: email, profile, experience, markets, current journaling method, goal and optional note. The contact form asks for name, email and message.",
+          es: "El formulario de contacto pide nombre, email y mensaje. La solicitud de acceso anticipado, un formulario ya cerrado, pidió solo el contexto necesario para seleccionar un piloto: email, perfil, experiencia, mercados, cómo llevas hoy tu diario, objetivo y comentario opcional.",
+          en: "The contact form asks for name, email and message. The early-access application, a form that is now closed, asked only for the context needed to select a pilot: email, profile, experience, markets, current journaling method, goal and optional note.",
         },
         {
           tipo: "tabla",
@@ -112,14 +112,14 @@ const privacidad = (venta: Venta | null): DocumentoLegal => ({
           filas: [
             {
               es: [
-                "Solicitud de acceso anticipado",
-                "Email, perfil, experiencia, mercados, cómo llevas hoy tu diario, objetivo, comentario opcional, idioma y origen/UTM",
-                "El endpoint de admisión, con acceso restringido; si no está activo, Web3Forms, que la reenvía al correo del titular",
+                "Solicitud de acceso anticipado (formulario cerrado)",
+                "Pidió email, perfil, experiencia, mercados, cómo llevas hoy tu diario, objetivo, comentario opcional, idioma y origen/UTM",
+                "Lo recibió el endpoint de admisión, con acceso restringido; si no estaba activo, Web3Forms, que la reenvió al correo del titular",
               ],
               en: [
-                "Early-access application",
-                "Email, profile, experience, markets, journaling method, goal, optional note, language and source/UTM",
-                "The admission endpoint, with restricted access; when it is not active, Web3Forms, which forwards it to the owner’s email",
+                "Early-access application (form closed)",
+                "It asked for email, profile, experience, markets, journaling method, goal, optional note, language and source/UTM",
+                "The admission endpoint received it, with restricted access; when it was not active, Web3Forms, which forwarded it to the owner’s email",
               ],
             },
             {
@@ -154,13 +154,13 @@ const privacidad = (venta: Venta | null): DocumentoLegal => ({
         },
         {
           tipo: "parrafo",
-          es: "Cuando está activo, al recibir una solicitud el endpoint de admisión guarda una huella de tu dirección IP: un código que se calcula a partir de ella con una clave secreta y del que no se puede recuperar la IP. Sirve para limitar los envíos repetidos y frenar abusos del formulario. La IP en sí no se guarda.",
-          en: "When it is active and receives an application, the admission endpoint stores a fingerprint of your IP address: a code computed from it with a secret key, from which the IP cannot be recovered. It is used to limit repeated submissions and curb abuse of the form. The IP itself is not stored.",
+          es: "Cuando estaba activo, al recibir una solicitud el endpoint de admisión guardó una huella de tu dirección IP: un código que se calculó a partir de ella con una clave secreta y del que no se puede recuperar la IP. Sirvió para limitar los envíos repetidos y frenar abusos del formulario. La IP en sí no se guardó.",
+          en: "When it was active and received an application, the admission endpoint stored a fingerprint of your IP address: a code computed from it with a secret key, from which the IP cannot be recovered. It was used to limit repeated submissions and curb abuse of the form. The IP itself was not stored.",
         },
         {
           tipo: "parrafo",
-          es: "El campo oculto que ambos formularios incluyen no recoge nada tuyo: está ahí para que los programas automáticos lo rellenen y así poder descartarlos. Una persona nunca lo ve.",
-          en: "The hidden field both forms include collects nothing about you: it is there for automated programs to fill in so they can be discarded. A human never sees it.",
+          es: "El campo oculto que incluyen los formularios, también el ya cerrado de acceso anticipado, no recoge nada tuyo: está ahí para que los programas automáticos lo rellenen y así poder descartarlos. Una persona nunca lo ve.",
+          en: "The hidden field the forms include, the now-closed early-access one too, collects nothing about you: it is there for automated programs to fill in so they can be discarded. A human never sees it.",
         },
       ],
     },
@@ -201,17 +201,17 @@ const privacidad = (venta: Venta | null): DocumentoLegal => ({
         {
           tipo: "lista",
           es: [
-            "Acceso anticipado: evaluar tu solicitud, asignar un piloto y contactar contigo si encaja. La base es tu consentimiento al enviarla.",
+            "Acceso anticipado (formulario ya cerrado): evaluar la solicitud que enviaste, asignar un piloto y contactar contigo si encaja. La base es tu consentimiento al enviarla.",
             "Contacto: responder a tu consulta. La base es tu consentimiento al escribirnos.",
-            "Huella de la IP: limitar los envíos repetidos y proteger el formulario de abusos. La base es el interés legítimo en mantener el servicio seguro.",
+            "Huella de la IP, guardada con las solicitudes de acceso anticipado recibidas: limitó los envíos repetidos y protegió el formulario de abusos. La base es el interés legítimo en mantener el servicio seguro.",
             ...(venta
               ? ["Compra: cobrar, emitir el recibo, entregarte la clave de licencia y gestionar devoluciones. La base es la ejecución del contrato de compra."]
               : []),
           ],
           en: [
-            "Early access: evaluate your application, assign a pilot and contact you if it fits. The basis is your consent when you submit it.",
+            "Early access (form now closed): evaluate the application you submitted, assign a pilot and contact you if it fits. The basis is your consent when you submitted it.",
             "Contact: reply to your query. The basis is your consent when you write to us.",
-            "IP fingerprint: limit repeated submissions and protect the form from abuse. The basis is the legitimate interest in keeping the service secure.",
+            "IP fingerprint, stored with the early-access applications received: it limited repeated submissions and protected the form from abuse. The basis is the legitimate interest in keeping the service secure.",
             ...(venta
               ? ["Purchase: take payment, issue the receipt, give you your licence key and handle refunds. The basis is performance of the purchase contract."]
               : []),
@@ -232,18 +232,18 @@ const privacidad = (venta: Venta | null): DocumentoLegal => ({
         {
           tipo: "parrafo",
           es: venta
-            ? "Los proveedores que pueden intervenir son el endpoint de admisión, Turnstile para el control anti-bot, Web3Forms para contacto, Paddle para el pago, la tienda de CountPips para entregarte la clave y el alojamiento estático:"
-            : "Los proveedores que pueden intervenir son el endpoint de admisión, Turnstile para el control anti-bot, Web3Forms para contacto y el alojamiento estático:",
+            ? "Los proveedores que pueden intervenir son Web3Forms para contacto, Paddle para el pago, la tienda de CountPips para entregarte la clave y el alojamiento estático. En el formulario de acceso anticipado, ya cerrado, intervinieron además el endpoint de admisión y Turnstile para el control anti-bot:"
+            : "Los proveedores que pueden intervenir son Web3Forms para contacto y el alojamiento estático. En el formulario de acceso anticipado, ya cerrado, intervinieron además el endpoint de admisión y Turnstile para el control anti-bot:",
           en: venta
-            ? "Providers that may be involved are the admission endpoint, Turnstile for anti-bot protection, Web3Forms for contact, Paddle for payment, the CountPips store to deliver your key and static hosting:"
-            : "Providers that may be involved are the admission endpoint, Turnstile for anti-bot protection, Web3Forms for contact and static hosting:",
+            ? "Providers that may be involved are Web3Forms for contact, Paddle for payment, the CountPips store to deliver your key and static hosting. The now-closed early-access form also involved the admission endpoint and Turnstile for anti-bot protection:"
+            : "Providers that may be involved are Web3Forms for contact and static hosting. The now-closed early-access form also involved the admission endpoint and Turnstile for anti-bot protection:",
         },
         {
           tipo: "lista",
           es: [
-            "Endpoint de admisión: recibe las solicitudes, descarta las repetidas y las guarda para el equipo de selección.",
-            "Cloudflare Turnstile: valida que la solicitud procede de una persona cuando el control está activado; para comprobarlo recibe tu dirección IP.",
-            "Web3Forms: recibe el formulario de contacto, y las solicitudes cuando el endpoint no está activo, y los reenvía al correo del titular.",
+            "Endpoint de admisión: recibió las solicitudes, descartó las repetidas y las guarda para el equipo de selección.",
+            "Cloudflare Turnstile: validó que la solicitud procedía de una persona cuando el control estaba activado; para comprobarlo recibió tu dirección IP.",
+            "Web3Forms: recibe el formulario de contacto y lo reenvía al correo del titular; también recibió las solicitudes de acceso anticipado cuando el endpoint no estaba activo.",
             ...(venta
               ? [
                   "Paddle (Paddle.com): revendedor y merchant of record de las compras. Recibe tus datos de pago, tu correo y tu país para cobrar, calcular los impuestos, emitir el recibo y gestionar las devoluciones. Es responsable de ese tratamiento y se rige por su propia política de privacidad.",
@@ -252,9 +252,9 @@ const privacidad = (venta: Venta | null): DocumentoLegal => ({
               : []),
           ],
           en: [
-            "Admission endpoint — receives applications, drops repeats and stores them for the selection team.",
-            "Cloudflare Turnstile — checks that an application comes from a person when enabled; to do so it receives your IP address.",
-            "Web3Forms — receives the contact form, and applications when the endpoint is not active, and forwards them to the owner’s email.",
+            "Admission endpoint — received applications, dropped repeats and stores them for the selection team.",
+            "Cloudflare Turnstile — checked that an application came from a person when enabled; to do so it received your IP address.",
+            "Web3Forms — receives the contact form and forwards it to the owner’s email; it also received early-access applications when the endpoint was not active.",
             ...(venta
               ? [
                   "Paddle (Paddle.com) — reseller and merchant of record for purchases. It receives your payment details, email and country to take payment, calculate taxes, issue the receipt and handle refunds. It is responsible for that processing and is governed by its own privacy policy.",
@@ -278,14 +278,14 @@ const privacidad = (venta: Venta | null): DocumentoLegal => ({
         {
           tipo: "lista",
           es: [
-            "Solicitud de acceso anticipado: durante la selección y el piloto, y después solo el tiempo necesario para atender obligaciones o tu baja.",
+            "Solicitud de acceso anticipado (formulario ya cerrado): se conserva durante la selección y el piloto, y después solo el tiempo necesario para atender obligaciones o tu baja.",
             "Contacto: el tiempo necesario para resolver tu consulta y el plazo en que pudieran derivarse responsabilidades.",
             ...(venta
               ? ["Compra: los datos de pago, correo y país los conserva Paddle según su política y la ley. En tu navegador solo queda el número de la compra, hasta que borres los datos del navegador."]
               : []),
           ],
           en: [
-            "Early-access application: during selection and the pilot, then only as long as needed for obligations or your deletion request.",
+            "Early-access application (form now closed): kept during selection and the pilot, then only as long as needed for obligations or your deletion request.",
             "Contact: as long as needed to resolve your query, plus any period in which liability could arise.",
             ...(venta
               ? ["Purchase: Paddle keeps the payment details, email and country under its policy and the law. Only the purchase number stays in your browser, until you clear your browser data."]
@@ -437,8 +437,8 @@ const cookies = (venta: Venta | null): DocumentoLegal => ({
       bloques: [
         {
           tipo: "parrafo",
-          es: "Vacía los datos de este sitio desde los ajustes de tu navegador: la web volverá a abrirse con el tema de tu sistema y las herramientas en blanco. Y si quieres suprimir una solicitud de acceso anticipado, escríbenos.",
-          en: "Clear this site’s data from your browser settings: the site will open again with your system theme and the tools blank. And to delete an early-access application, write to us.",
+          es: "Vacía los datos de este sitio desde los ajustes de tu navegador: la web volverá a abrirse con el tema de tu sistema y las herramientas en blanco. Y si quieres suprimir una solicitud de acceso anticipado ya enviada, escríbenos.",
+          en: "Clear this site’s data from your browser settings: the site will open again with your system theme and the tools blank. And to delete an early-access application you already sent, write to us.",
         },
       ],
     },
@@ -537,8 +537,8 @@ const terminos = (venta: Venta | null): DocumentoLegal => ({
           bloques: [
             {
               tipo: "parrafo",
-              es: `La demo es pública y funciona con datos de muestra. El acceso anticipado se asigna por perfil y no es una compra ni una preventa. Los precios Core ${fmtMoney(PRECIO_CORE, "es", { decimals: 0 })} y Pro ${fmtMoney(PRECIO_PRO, "es", { decimals: 0 })} son referencias de lanzamiento y pueden cambiar antes de abrir la venta.`,
-              en: `The demo is public and uses sample data. Early access is assigned by profile and is not a purchase or pre-order. Core at ${fmtMoney(PRECIO_CORE, "en", { decimals: 0 })} and Pro at ${fmtMoney(PRECIO_PRO, "en", { decimals: 0 })} are indicative launch prices and may change before sales open.`,
+              es: `La demo es pública y funciona con datos de muestra. Los precios Core ${fmtMoney(PRECIO_CORE, "es", { decimals: 0 })} y Pro ${fmtMoney(PRECIO_PRO, "es", { decimals: 0 })} son referencias de lanzamiento y pueden cambiar antes de abrir la venta.`,
+              en: `The demo is public and uses sample data. Core at ${fmtMoney(PRECIO_CORE, "en", { decimals: 0 })} and Pro at ${fmtMoney(PRECIO_PRO, "en", { decimals: 0 })} are indicative launch prices and may change before sales open.`,
             },
             {
               tipo: "parrafo",
@@ -651,10 +651,10 @@ const avisoLegal = (venta: Venta | null): DocumentoLegal => ({
           tipo: "parrafo",
           es: venta
             ? "La finalidad de esta web es dar a conocer el producto, permitir probarlo mediante una demostración y vender licencias de CountPips. La venta se hace a través de Paddle.com, que actúa como revendedor y merchant of record de todos los pedidos."
-            : "La finalidad de esta web es dar a conocer el producto, permitir probarlo mediante una demostración y recoger las inscripciones de quienes quieran que se les avise en el lanzamiento. Hoy no se realiza ninguna venta a través de ella.",
+            : "La finalidad de esta web es dar a conocer el producto y permitir probarlo mediante una demostración. Hoy no se realiza ninguna venta a través de ella.",
           en: venta
             ? "The purpose of this site is to introduce the product, let you try it through a demo and sell CountPips licences. Sales take place through Paddle.com, which acts as reseller and Merchant of Record for all orders."
-            : "The purpose of this site is to introduce the product, let you try it through a demo, and collect sign-ups from anyone who wants to be told when it launches. No sales take place through it today.",
+            : "The purpose of this site is to introduce the product and let you try it through a demo. No sales take place through it today.",
         },
       ],
     },
@@ -665,8 +665,8 @@ const avisoLegal = (venta: Venta | null): DocumentoLegal => ({
       bloques: [
         {
           tipo: "parrafo",
-          es: "El acceso público a la web y a la demo es libre y gratuito. La solicitud de acceso anticipado y el formulario de contacto requieren datos, y en ese caso se aplica la política de privacidad.",
-          en: "Public access to the site and demo is free and open. The early-access application and contact form require data, in which case the privacy policy applies.",
+          es: "El acceso público a la web y a la demo es libre y gratuito. El formulario de contacto requiere datos, y en ese caso se aplica la política de privacidad.",
+          en: "Public access to the site and demo is free and open. The contact form requires data, in which case the privacy policy applies.",
         },
       ],
     },

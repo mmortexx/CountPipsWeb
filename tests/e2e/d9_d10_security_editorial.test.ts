@@ -193,7 +193,7 @@ describe("Dimension D9 & D10: Security, Privacy & Editorial Tone", () => {
 
       expect(
         foundGateways,
-        "Source code must not advertise unintegrated payment gateways while in private pilot",
+        "Source code must not advertise unintegrated payment gateways",
       ).toEqual([]);
     });
   });
@@ -263,19 +263,6 @@ describe("Dimension D9 & D10: Security, Privacy & Editorial Tone", () => {
       }
 
       expect(leaks, "Found potential hardcoded secret keys").toEqual([]);
-    });
-
-    it("D9-T2-5: Anti-bot honeypot contract integrity (botcheck matching client and worker)", () => {
-      const formsCode = sinComentarios(leer("src/lib/forms.ts"));
-      const betaFormCode = sinComentarios(leer("src/components/beta/BetaApplication.tsx"));
-      const workerCode = sinComentarios(leer("services/beta-api/src/worker.js"));
-
-      expect(formsCode).toContain("botcheck");
-      expect(betaFormCode).toContain("botcheck");
-
-      // El Worker lee `payload.botcheck` y no `payload.honeypot`.
-      expect(workerCode).toContain("payload.botcheck");
-      expect(workerCode).not.toContain("payload.honeypot");
     });
   });
 });

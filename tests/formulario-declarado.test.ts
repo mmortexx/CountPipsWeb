@@ -1,105 +1,78 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { FAQ_EN, FAQ_ES } from "@/lib/faq";
+import { describe, expect, it } from "vitest";
+import { faqEn, faqEs, pricingFaq } from "@/lib/faq";
 import { SUBTITULO_PRIVACIDAD, documentoPorSlug } from "@/lib/legal/documentos";
+import type { Lang } from "@/lib/locale";
+import { configuracionVenta } from "@/lib/venta";
+import { VENTA_SANDBOX } from "./utils/venta-sandbox";
 
-// La FAQ y la política de privacidad dicen qué pide el formulario de acceso
-// anticipado. Se cuentan los campos del HTML compilado (lo que el visitante
-// rellena) y se comparan con las dos listas.
+// El formulario de acceso anticipado se cerró, pero sus solicitudes siguen
+// guardadas: la política de privacidad las cubre en pasado y la FAQ ya no
+// habla de él.
 
-const BETA = join(process.cwd(), "out", "beta", "index.html");
+describe("la privacidad sigue cubriendo las solicitudes ya recibidas", () => {
+  const privacidad = documentoPorSlug("privacidad")!;
+  const filas = privacidad.secciones
+    .flatMap((s) => s.bloques)
+    .flatMap((b) => (b.tipo === "tabla" ? b.filas : []));
+  const fila = filas.find((f) => /^Solicitud de acceso anticipado/.test(f.es[0]))!;
 
-function camposDelFormulario(html: string): number {
-  const form = html.match(/<form[\s\S]*?<\/form>/)?.[0] ?? "";
-  const controles = form.match(/<(input|select|textarea)\b[^>]*>/g) ?? [];
-  const radios = new Set<string>();
-  let n = 0;
-  for (const c of controles) {
-    if (/type="(checkbox|hidden|submit)"/.test(c) || /beta-botcheck/.test(c)) continue;
-    const radio = /type="radio"/.test(c) && c.match(/name="([^"]+)"/)?.[1];
-    if (radio) {
-      if (radios.has(radio)) continue;
-      radios.add(radio);
-    }
-    n++;
-  }
-  return n;
-}
-
-/** «a, b, c y d» → 4. */
-function elementos(lista: string, y: RegExp): number {
-  return lista.split(/,\s*/).flatMap((p) => p.split(y)).filter((p) => p.trim()).length;
-}
-
-// Sin endpoint de admisión, forms.ts manda la solicitud por Web3Forms al correo
-// del titular: la privacidad tiene que nombrar ese destino en la fila del formulario.
-describe("a dónde va la solicitud de acceso anticipado", () => {
-  const forms = readFileSync(join(process.cwd(), "src", "lib", "forms.ts"), "utf8");
-  const fila = documentoPorSlug("privacidad")!
-    .secciones.flatMap((s) => s.bloques)
-    .flatMap((b) => (b.tipo === "tabla" ? b.filas : []))
-    .find((f) => f.es[0] === "Solicitud de acceso anticipado")!;
-
-  it("forms.ts tiene el camino por correo", () => {
-    expect(forms).toMatch(/if \(!BETA_API_URL\) return solicitudPorCorreo\(/);
-  });
-
-  it("la privacidad nombra los dos destinos", () => {
+  it("la tabla de formularios conserva la fila, marcada como cerrada, y nombra los dos destinos", () => {
+    expect(fila).toBeDefined();
+    expect(fila.es[0]).toMatch(/cerrado/);
+    expect(fila.en[0]).toMatch(/closed/);
     for (const destino of [fila.es[2], fila.en[2]]) {
       expect(destino).toMatch(/endpoint/);
       expect(destino).toMatch(/Web3Forms/);
     }
   });
-});
 
-// La solicitud de acceso manda, además de lo escrito, el idioma y la página o
-// campaña de origen (`procedencia()` en forms.ts). El subtítulo de /privacidad
-// decía «…y nada más» encima de una entrada que sí lo cuenta.
-describe("el subtítulo de privacidad dice lo mismo que su entrada", () => {
-  const doc = documentoPorSlug("privacidad")!;
-  const forms = readFileSync(join(process.cwd(), "src", "lib", "forms.ts"), "utf8");
-
-  it("forms.ts manda el idioma y la página y campaña de origen", () => {
-    expect(forms).toMatch(/lang\?: string/);
-    expect(forms).toMatch(/source: enNavegador \? window\.location\.pathname/);
-    expect(forms).toMatch(/utmCampaign: params\.get\("utm_campaign"\)/);
+  it("dice cuánto se conservan y cómo borrarlas", () => {
+    const texto = JSON.stringify(privacidad);
+    expect(texto).toMatch(/Solicitud de acceso anticipado \(formulario ya cerrado\): se conserva/);
+    expect(texto).toMatch(/Early-access application \(form now closed\): kept/);
+    const cookies = JSON.stringify(documentoPorSlug("cookies"));
+    expect(cookies).toMatch(/suprimir una solicitud de acceso anticipado ya enviada/);
   });
 
   it.each([
-    ["es", SUBTITULO_PRIVACIDAD.es, doc.entradaEs, /idioma/, /p[aá]gina o campa[ñn]a/],
-    ["en", SUBTITULO_PRIVACIDAD.en, doc.entradaEn, /language/, /page or campaign/],
-  ])("%s: los dos nombran el idioma y la página o campaña", (_, subtitulo, entrada, idioma, origen) => {
+    ["es", SUBTITULO_PRIVACIDAD.es, privacidad.entradaEs, /idioma/, /p[aá]gina o campa[ñn]a/, /ya (est[aá] )?cerrado/],
+    ["en", SUBTITULO_PRIVACIDAD.en, privacidad.entradaEn, /language/, /page or campaign/, /(now )?closed/],
+  ])("%s: el subtítulo y la entrada dicen lo mismo de lo guardado", (_, subtitulo, entrada, idioma, origen, cerrado) => {
     for (const texto of [subtitulo, entrada]) {
       expect(texto, texto).toMatch(idioma);
       expect(texto, texto).toMatch(origen);
+      expect(texto, texto).toMatch(cerrado);
     }
   });
 });
 
-// `skipIf` salta las pruebas pero ejecuta el cuerpo del `describe`: leer `out/`
-// aquí rompe el CI, que pasa las pruebas antes de compilar. Con
-// `COMPROBAR_OUT=1` (los flujos de GitHub, tras compilar) no se salta nunca.
-describe.skipIf(!existsSync(BETA) && process.env.COMPROBAR_OUT !== "1")("lo que se dice que pide el formulario es lo que pide", () => {
-  let n = 0;
-  beforeAll(() => {
-    n = camposDelFormulario(readFileSync(BETA, "utf8"));
+describe("la FAQ ya no habla del formulario de acceso anticipado", () => {
+  const LANGS: Lang[] = ["es", "en", "pt", "fr", "de", "it"];
+  const ACCESO = /acceso anticipado|early[- ]access|acesso antecipado|accès anticipé|Vorabzugang|accesso anticipato|\/beta/i;
+
+  const venta = configuracionVenta(VENTA_SANDBOX);
+
+  it.each([
+    ["sin venta", null],
+    ["con venta", venta],
+  ])("%s: ni las preguntas ni sus enlaces ni sus respuestas lo nombran", (_, v) => {
+    for (const q of [...faqEs(v), ...faqEn(v)]) {
+      expect(JSON.stringify(q), q.q).not.toMatch(ACCESO);
+    }
+    for (const lang of LANGS) {
+      for (const q of pricingFaq(lang, v)) expect(JSON.stringify(q), `${lang}: ${q.q}`).not.toMatch(ACCESO);
+    }
   });
 
-  it("el formulario compilado tiene campos que contar", () => {
-    expect(n).toBeGreaterThan(3);
+  it("sin venta, la FAQ dice con sobriedad que la compra se abrirá en la página de precios", () => {
+    expect(faqEs(null).find((q) => q.q === "¿Ya se puede comprar?")!.a).toMatch(/página de precios/);
+    expect(faqEn(null).find((q) => q.q === "Can I buy it yet?")!.a).toMatch(/pricing page/);
   });
 
-  it("la FAQ nombra tantos campos como tiene", () => {
-    const es = FAQ_ES.find((q) => q.q === "¿Qué datos pide esta web?")!.a;
-    const en = FAQ_EN.find((q) => q.q === "What data does this website ask for?")!.a;
-    expect(elementos(es.match(/el de acceso anticipado, ([^—]+)—/)![1], / y /)).toBe(n);
-    expect(elementos(en.match(/the early-access form, ([^—]+)—/)![1], / and /)).toBe(n);
-  });
-
-  it("la política de privacidad también", () => {
-    const texto = JSON.stringify(documentoPorSlug("privacidad"));
-    expect(elementos(texto.match(/seleccionar un piloto: ([^.]+)\./)![1], / y /)).toBe(n);
-    expect(elementos(texto.match(/select a pilot: ([^.]+)\./)![1], / and /)).toBe(n);
+  it("el formulario de contacto es el único que se describe", () => {
+    const es = faqEs(null).find((q) => q.q === "¿Qué datos pide esta web?")!.a;
+    const en = faqEn(null).find((q) => q.q === "What data does this website ask for?")!.a;
+    expect(es).toMatch(/formulario de contacto pide nombre, email y mensaje/);
+    expect(en).toMatch(/contact form asks for name, email and message/);
   });
 });

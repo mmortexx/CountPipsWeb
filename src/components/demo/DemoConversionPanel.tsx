@@ -16,13 +16,13 @@ export function DemoConversionPanel() {
         ["01", "Elige una pantalla", "Resumen, operaciones, analítica o diario."],
         ["02", "Abre una operación", "Revisa contexto, riesgo y cumplimiento en una sola ficha."],
         ["03", "Cambia el punto de vista", "Filtra, ordena y compara lo que realmente mueve tu proceso."],
-        ["04", "Decide con evidencia", "Pasa a precios o solicita acceso anticipado si quieres llevar tus datos."],
+        ["04", "Decide con evidencia", "Pasa a los precios si quieres llevar tus datos."],
       ]
     : [
         ["01", "Choose a screen", "Dashboard, trades, analytics or journal."],
         ["02", "Open a trade", "Review context, risk and compliance in one record."],
         ["03", "Change the lens", "Filter, sort and compare what actually moves your process."],
-        ["04", "Decide with evidence", "Move to pricing or request early access for your own data."],
+        ["04", "Decide with evidence", "Move to pricing if you want to bring your own data."],
       ];
 
   return (

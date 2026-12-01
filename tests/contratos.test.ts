@@ -112,7 +112,7 @@ describe("rutas declaradas frente a rutas reales", () => {
 
   // La lista se escribe sin barra final: un enlace con barra no puede quedarse en español.
   it("la barra final no decide el idioma", () => {
-    for (const ruta of ["/faq", "/glosario", "/herramientas", "/pricing", "/beta"]) {
+    for (const ruta of ["/faq", "/glosario", "/herramientas", "/pricing"]) {
       expect(tieneVersionEn(ruta), ruta).toBe(true);
       expect(tieneVersionEn(`${ruta}/`), `${ruta}/`).toBe(true);
     }
@@ -136,19 +136,9 @@ describe("rutas declaradas frente a rutas reales", () => {
   });
 });
 
-describe("contrato del formulario de acceso anticipado", () => {
+// El formulario de la web se cerró; el Worker sigue desplegado con lo recibido.
+describe("el Worker de solicitudes (services/beta-api)", () => {
   const worker = leerCodigo("services/beta-api/src/worker.js");
-  const forms = leerCodigo("src/lib/forms.ts");
-  const formulario = leerCodigo("src/components/beta/BetaApplication.tsx");
-
-  it("EL FALLO QUE HUBO: el Worker lee el mismo campo trampa que envía el cliente", () => {
-    // El cliente lo llama `botcheck` en los tres sitios donde aparece.
-    expect(forms).toMatch(/\bbotcheck\b/);
-    expect(formulario).toMatch(/\bbotcheck\b/);
-    // Y el Worker tiene que leer ESE, no otro.
-    expect(worker).toMatch(/payload\.botcheck\b/);
-    expect(worker).not.toMatch(/payload\.honeypot\b/);
-  });
 
   it("el límite de peticiones no se desactiva solo si falta su almacén", () => {
     // Sin el binding KV no debe devolver `true` (puerta abierta): solo se salta

@@ -1,0 +1,5 @@
+# El acceso anticipado se cerró al abrir la venta: sus enlaces llevan a precios.
+/beta /pricing/ 301
+/beta/ /pricing/ 301
+/en/beta /en/pricing/ 301
+/en/beta/ /en/pricing/ 301

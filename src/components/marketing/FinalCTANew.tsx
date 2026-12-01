@@ -5,11 +5,12 @@ import { useLang, tx } from "@/lib/i18n";
 import { OPERACIONES_MUESTRA } from "@/lib/trading/muestra";
 import { fmtInt } from "@/lib/trading/format";
 import { METRICAS } from "@/lib/producto";
+import { VENTA } from "@/lib/venta";
 
 /** Cierre de página como el final de un informe: filete, titular a la izquierda
  *  y acciones a la derecha, sin recuadro.
- *  En /demo la llamada principal pasa a ser el acceso; en /pricing también la
- *  secundaria («Ver precios» enlazaría a la misma página).
+ *  En /demo la llamada principal pasa a ser la de precios; en /pricing y /demo
+ *  no hay secundaria (la demo y los precios ya están a la vista).
  *
  *  Hay un texto por familia de página (general, herramienta, glosario,
  *  producto, empresa, demo, precios), no uno por página: la mayoría de las
@@ -41,17 +42,17 @@ const TEXTOS = {
   },
   /* /demo: ya se ha visto, queda pedir la versión de escritorio. */
   demo: {
-    es: ["Si encaja con tu forma de operar,", "pide acceso anticipado.", "La versión de escritorio calcula lo mismo que acabas de ver, sobre tu propio historial y sin sacarlo de tu equipo."],
-    en: ["If it fits the way you trade,", "request early access.", "The desktop version computes what you just saw, over your own history and without it leaving your machine."],
+    es: ["Si encaja con tu forma de operar,", "mira los precios.", "La versión de escritorio calcula lo mismo que acabas de ver, sobre tu propio historial y sin sacarlo de tu equipo."],
+    en: ["If it fits the way you trade,", "see the pricing.", "The desktop version computes what you just saw, over your own history and without it leaving your machine."],
   },
-  /* /pricing: la compra aún no está abierta. */
+  /* /pricing: {compra} solo se rellena mientras la venta no está abierta. */
   precios: {
-    es: ["Antes de pagar,", "míralo funcionar.", "La demo enseña el programa con {n} operaciones de muestra. La compra se abrirá con el lanzamiento."],
-    en: ["Before you pay,", "watch it work.", "The demo shows the program with {n} sample trades. Purchase opens at launch."],
-    pt: ["Antes de pagar,", "veja-o funcionar.", "A demo mostra o software com {n} operações de exemplo. As compras serão abertas no lançamento."],
-    fr: ["Avant de payer,", "voyez-le fonctionner.", "La démo présente le logiciel avec {n} opérations d’exemple. L’achat sera ouvert au lancement."],
-    de: ["Bevor Sie zahlen,", "sehen Sie es im Einsatz.", "Die Demo zeigt das Programm mit {n} Beispiel-Trades. Der Kauf öffnet zum Verkaufsstart."],
-    it: ["Prima di pagare,", "guardalo in azione.", "La demo mostra il programma con {n} operazioni di esempio. L’acquisto sarà disponibile al lancio."],
+    es: ["Antes de pagar,", "míralo funcionar.", "La demo enseña el programa con {n} operaciones de muestra.{compra}"],
+    en: ["Before you pay,", "watch it work.", "The demo shows the program with {n} sample trades.{compra}"],
+    pt: ["Antes de pagar,", "veja-o funcionar.", "A demo mostra o software com {n} operações de exemplo.{compra}"],
+    fr: ["Avant de payer,", "voyez-le fonctionner.", "La démo présente le logiciel avec {n} opérations d’exemple.{compra}"],
+    de: ["Bevor Sie zahlen,", "sehen Sie es im Einsatz.", "Die Demo zeigt das Programm mit {n} Beispiel-Trades.{compra}"],
+    it: ["Prima di pagare,", "guardalo in azione.", "La demo mostra il programma con {n} operazioni di esempio.{compra}"],
   },
   glosario: {
     // «{n}» es OPERACIONES_MUESTRA.
@@ -78,7 +79,10 @@ export function FinalCTANew({
     lang,
     TEXTOS[texto] as { es: readonly [string, string, string]; en: readonly [string, string, string]; pt?: readonly [string, string, string]; fr?: readonly [string, string, string]; de?: readonly [string, string, string]; it?: readonly [string, string, string] },
   );
-  const entradilla = entradillaCruda.replace("{n}", fmtInt(OPERACIONES_MUESTRA, lang));
+  const compra = VENTA
+    ? ""
+    : ` ${tx(lang, { es: "La compra se abrirá muy pronto.", en: "Purchase opens soon.", pt: "As compras serão abertas em breve.", fr: "L’achat ouvrira bientôt.", de: "Der Kauf öffnet bald.", it: "L’acquisto sarà disponibile a breve." })}`;
+  const entradilla = entradillaCruda.replace("{n}", fmtInt(OPERACIONES_MUESTRA, lang)).replace("{compra}", compra);
   return (
     <section className="section relative">
       <div className="tj-container">
@@ -95,32 +99,19 @@ export function FinalCTANew({
           <div data-entra="3" className="tj-cierre-acciones">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link
-                href={enDemo ? "/beta" : "/demo"}
+                href={enDemo ? "/pricing#planes" : "/demo"}
                 className="cta cta--primario"
               >
                 {enDemo
-                  ? tx(lang, { es: "Solicitar acceso", en: "Request access", pt: "Solicitar acesso", fr: "Demander l’accès", de: "Zugang anfordern", it: "Richiedi l’accesso" })
+                  ? tx(lang, { es: "Ver precios", en: "See pricing", pt: "Ver preços", fr: "Voir les tarifs", de: "Preise ansehen", it: "Vedi i prezzi" })
                   : tx(lang, { es: "Ver la demo", en: "See the demo", pt: "Ver a demo", fr: "Voir la démo", de: "Demo ansehen", it: "Guarda la demo" })}
               </Link>
-              <Link
-                href={enPrecios ? "/beta" : "/pricing"}
-                className="cta cta--secundario"
-              >
-                {enPrecios
-                  ? tx(lang, { es: "Solicitar acceso anticipado", en: "Request early access", pt: "Solicitar acesso antecipado", fr: "Demander l’accès anticipé", de: "Vorabzugang anfordern", it: "Richiedi l’accesso anticipato" })
-                  : tx(lang, { es: "Ver precios", en: "See pricing", pt: "Ver preços", fr: "Voir les tarifs", de: "Preise ansehen", it: "Vedi i prezzi" })}
-              </Link>
+              {enDemo || enPrecios ? null : (
+                <Link href="/pricing#planes" className="cta cta--secundario">
+                  {tx(lang, { es: "Ver precios", en: "See pricing", pt: "Ver preços", fr: "Voir les tarifs", de: "Preise ansehen", it: "Vedi i prezzi" })}
+                </Link>
+              )}
             </div>
-            {/* Portada, producto y empresa: quien ya está convencido no tiene que
-                subir al menú para pedir acceso. */}
-            {texto === "general" || texto === "producto" || texto === "empresa" ? (
-              <Link
-                href="/beta"
-                className="-my-2 inline-flex min-h-[44px] items-center text-[14px] text-secondary underline underline-offset-2 decoration-[color-mix(in_srgb,currentColor_40%,transparent)] transition-[color,text-decoration-color] hover:text-primary hover:decoration-current"
-              >
-                {tx(lang, { es: "o solicita acceso anticipado", en: "or request early access", pt: "ou solicite acesso antecipado", fr: "ou demandez l’accès anticipé", de: "oder Vorabzugang anfordern", it: "o richiedi l’accesso anticipato" })}
-              </Link>
-            ) : null}
           </div>
         </div>
       </div>

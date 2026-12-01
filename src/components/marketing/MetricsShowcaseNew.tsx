@@ -449,7 +449,7 @@ export function MetricsShowcaseNew({ cifras, enPagina = false, enPortada = false
   const pista: Record<Exclude<Enfoque, null>, Vista> = { maxDd: "curva", expectancy: "dist", winRate: "dist" };
 
   /* `t-h3` y no `t-h2`: titula un panel de la portada y, a tamaño de sección,
-     competiría con el titular del hero (mismo peldaño que los paneles de /beta). */
+     competiría con el titular del hero (mismo peldaño que los demás paneles). */
   const titulo = (
     <h2
       className={enPagina ? "sr-only" : "m-0 t-h3 text-primary"}

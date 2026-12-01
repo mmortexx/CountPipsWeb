@@ -56,7 +56,6 @@ const RUTAS = [
   "/herramientas/reloj-de-sesiones",
   "/herramientas/ahorro-vs-suscripcion",
   "/herramientas/impacto-de-comisiones",
-  "/beta",
   "/test",
   "/aviso-legal",
   "/privacidad",

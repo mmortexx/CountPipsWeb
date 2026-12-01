@@ -52,7 +52,6 @@ export const RUTAS_FIJAS_EN: readonly string[] = [
   "/test",
   "/about",
   "/faq",
-  "/beta",
   "/traders/manual",
   "/traders/prop-firms",
   "/privacidad",

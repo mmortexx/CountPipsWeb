@@ -112,7 +112,6 @@ const RUTAS = [
   { ruta: "/", lang: "es" },
   { ruta: "/demo", lang: "es" },
   { ruta: "/pricing", lang: "es" },
-  { ruta: "/beta", lang: "es" },
   { ruta: "/features", lang: "es" },
   { ruta: "/faq", lang: "es" },
   { ruta: "/test", lang: "es" },
@@ -120,7 +119,6 @@ const RUTAS = [
   { ruta: "/en", lang: "en" },
   { ruta: "/en/pricing", lang: "en" },
   { ruta: "/en/features", lang: "en" },
-  { ruta: "/en/beta", lang: "en" },
   // Las rutas inglesas cubren donde vive la comprobación de idioma.
   { ruta: "/en/demo", lang: "en" },
   { ruta: "/en/about", lang: "en" },
@@ -1464,8 +1462,8 @@ for (const { ruta } of RUTAS) {
       avisos.push(`sin-JS ${ruta}: el titular no aparece en el texto de <main>`);
     }
 
-    // Formulario, test y demo no funcionan sin JavaScript: tienen que decirlo.
-    if (/^(\/en)?\/(beta|test|demo)\/?$/.test(ruta)) {
+    // El test y la demo no funcionan sin JavaScript: tienen que decirlo.
+    if (/^(\/en)?\/(test|demo)\/?$/.test(ruta)) {
       const aviso = await pagina.evaluate(() => {
         const p = document.querySelector("[data-sin-js]");
         return p ? { texto: (p.textContent || "").trim(), cajas: p.getClientRects().length } : null;
@@ -1839,43 +1837,6 @@ let navegacionMirada = false;
     fallos.push(`navegación: ${String(e).split("\n")[0]}`);
   }
   await ctxNav.close();
-}
-
-// Turnstile se carga cuando alguien empieza a rellenar /beta, no al abrirla:
-// abrir la página no avisa a Cloudflare. Con clave, el primer foco tiene que
-// pedir la API; sin clave, no se pide nunca. Si el sitio se compiló con clave
-// lo dice la propia página (el hueco del widget solo existe con ella), no el
-// entorno de este script. Si el entorno sí la trae (el trabajo «Dominio propio»
-// compila con la de prueba pública de Cloudflare) y la página no tiene el
-// hueco, la mitad con clave no se estaría comprobando. Las peticiones se
-// interceptan y no salen a la red.
-const CLAVE_EN_ENTORNO = Boolean((process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "").trim());
-let turnstileMirado = "";
-{
-  const ctxT = await navegador.newContext({ viewport: { width: 1440, height: 900 } });
-  const pedidas = [];
-  await ctxT.route("https://challenges.cloudflare.com/**", (r) => {
-    pedidas.push(r.request().url());
-    return r.fulfill({ status: 200, contentType: "text/javascript", body: "" });
-  });
-  const pagina = await ctxT.newPage();
-  try {
-    await pagina.goto(`${BASE}/beta`, { waitUntil: "networkidle", timeout: 45000 });
-    await pagina.waitForTimeout(1500);
-    const alAbrir = pedidas.length;
-    const conClave = (await pagina.locator('form [aria-label="Verificación anti-bot"]').count()) > 0;
-    await pagina.locator('form input[type="email"]').first().focus();
-    await pagina.waitForTimeout(1500);
-    const trasFoco = pedidas.length;
-    if (CLAVE_EN_ENTORNO && !conClave) fallos.push("turnstile: se compiló con clave y /beta no tiene el hueco del widget: la mitad con clave no se comprueba");
-    else if (alAbrir) fallos.push(`turnstile: abrir /beta ya pide ${pedidas[0]} a Cloudflare, antes de que nadie rellene`);
-    else if (conClave && !trasFoco) fallos.push("turnstile: con clave, el primer foco en /beta no pidió la API de Cloudflare");
-    else if (!conClave && trasFoco) fallos.push(`turnstile: sin clave, /beta pidió ${pedidas[0]}`);
-    else turnstileMirado = conClave ? `con clave: nada al abrir /beta, ${trasFoco} petición(es) al primer foco` : "sin clave: ninguna petición, ni al abrir /beta ni al enfocar";
-  } catch (e) {
-    fallos.push(`turnstile: ${String(e).split("\n")[0]}`);
-  }
-  await ctxT.close();
 }
 
 // «Reiniciar demo» borra las operaciones propias y eso no se deshace: con una
@@ -2398,7 +2359,6 @@ console.log(`[humo] menú Producto — ${menusVistos.join("; ")}`);
 console.log(`[humo] cierre en móvil — ${cierresMedidos.length} rutas, botón principal a todo el ancho`);
 console.log(`[humo] acordeón — ${acordeones.join(", ")}: se despliega y se pliega con fotogramas intermedios`);
 if (navegacionMirada) console.log("[humo] navegación / → /pricing — la página nueva entra una sola vez");
-console.log(`[humo] turnstile — ${turnstileMirado}`);
 console.log(`[humo] reiniciar demo — ${reinicioMirado}`);
 console.log(`[humo] barra — contenido frente a rejilla: ${[...new Set(presupuestosBarra)].join("; ")}`);
 

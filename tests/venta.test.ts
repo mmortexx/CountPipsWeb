@@ -130,16 +130,15 @@ describe("política de contenido y cabeceras con venta", () => {
     expect(h["Permissions-Policy"]).not.toContain("payment=()");
   });
 
-  it("en real, los dominios de Paddle sin sandbox; con Turnstile, los dos marcos", () => {
+  it("en real, los dominios de Paddle sin sandbox", () => {
     const real = {
       ...VENTA_SANDBOX,
       NEXT_PUBLIC_PADDLE_ENTORNO: "live",
       NEXT_PUBLIC_PADDLE_TOKEN: `live_${"a1B2c3".repeat(4)}abc`,
-      NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
     };
     const csp = politica(entornoDeCompilacion(real), []);
     expect(directiva(csp, "style-src")).toContain("https://cdn.paddle.com");
-    expect(directiva(csp, "frame-src")).toEqual(["https://challenges.cloudflare.com", "https://buy.paddle.com"]);
+    expect(directiva(csp, "frame-src")).toEqual(["https://buy.paddle.com"]);
     expect(csp).not.toMatch(/sandbox/);
   });
 

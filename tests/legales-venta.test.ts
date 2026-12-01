@@ -119,9 +119,9 @@ describe("pie, rutas y preguntas frecuentes según la venta", () => {
       const cerrada = pricingFaq(lang, null);
       const abierta = pricingFaq(lang, venta);
       expect(abierta.length).toBe(cerrada.length);
-      expect(abierta[2].a, lang).not.toBe(cerrada[2].a);
-      expect(abierta[2].a, lang).toContain("Paddle");
-      expect(abierta[2].a, lang).toContain(String(DIAS_DEVOLUCION));
+      expect(abierta[1].a, lang).not.toBe(cerrada[1].a);
+      expect(abierta[1].a, lang).toContain("Paddle");
+      expect(abierta[1].a, lang).toContain(String(DIAS_DEVOLUCION));
     }
   });
 

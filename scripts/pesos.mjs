@@ -21,7 +21,7 @@ const PREFIJO = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 // Rutas con serif de sobra: portadas de los dos idiomas, páginas con titular grande, glosario y demo.
 const RUTAS = [
-  "/", "/pricing", "/features", "/features/metricas", "/about", "/beta",
+  "/", "/pricing", "/features", "/features/metricas", "/about",
   "/glosario", "/glosario/expectancy", "/herramientas",
   "/herramientas/calculadora-de-riesgo", "/faq", "/demo", "/terminos",
   "/en/", "/en/features", "/en/pricing", "/en/about", "/en/glosario",
