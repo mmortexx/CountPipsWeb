@@ -37,10 +37,11 @@ const PROHIBIDAS: { palabra: RegExp; motivo: string; nombre?: string; porNodo?: 
     palabra: /\bEsperanza\b(?!\s+matem)/,
     nombre: "Esperanza, como etiqueta de métrica",
     motivo:
-      "la métrica se llama «Expectancy» también en español — así la nombran " +
-      "otras dieciséis páginas y así se titula su ficha del glosario. La " +
-      "rejilla de métricas de la portada era el único sitio que la llamaba " +
-      "«Esperanza», y quien la leía ahí no la encontraba luego en el glosario",
+      "como etiqueta, la métrica se llama «Expectancy» también en español — así " +
+      "la nombran otras dieciséis páginas. Su ficha del glosario se titula " +
+      "«Esperanza matemática (expectancy)», el nombre con que se busca en " +
+      "español, y el buscador del glosario la encuentra por los dos. «Esperanza» " +
+      "a secas no lleva a ninguna de las dos formas",
   },
   {
     palabra: /\bsólo\b/i,

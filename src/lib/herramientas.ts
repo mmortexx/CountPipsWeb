@@ -58,9 +58,9 @@ export const HERRAMIENTAS: Herramienta[] = [
     entregaEs: "Lotes y contratos",
     entregaEn: "Lots and contracts",
     descripcionEs:
-      "Calcula el tamaño de posición a partir de tu balance, el porcentaje de riesgo por operación y la distancia al stop. Gratis, sin registro y sin enviar datos.",
+      "Calcula el lotaje o el tamaño de posición en forex, futuros, acciones y cripto con tu balance, tu riesgo por operación y el stop. Gratis y sin registro.",
     descripcionEn:
-      "Work out position size from your account balance, your risk per trade and the distance to your stop. Free, no sign-up, no data sent.",
+      "Work out lot size or position size for forex, futures, stocks and crypto from your balance, your risk per trade and your stop. Free, no sign-up.",
   },
   {
     slug: "significancia-estadistica",
@@ -145,8 +145,8 @@ export const HERRAMIENTAS: Herramienta[] = [
   {
     slug: "proyector-de-capital",
     componente: "EquityProjector",
-    tituloEs: "Proyector de capital con interés compuesto",
-    tituloEn: "Equity projector with compounding",
+    tituloEs: "Calculadora de interés compuesto para trading",
+    tituloEn: "Compounding calculator for trading",
     h1Es: "A dónde lleva tu ventaja.",
     h1En: "Where your edge leads.",
     subtituloEs:
@@ -158,9 +158,9 @@ export const HERRAMIENTAS: Herramienta[] = [
     entregaEs: "Curva a N años",
     entregaEn: "N-year curve",
     descripcionEs:
-      "Proyecta tu curva de capital a varios años a partir de tu expectancy por operación y de cuántas haces al año.",
+      "Calcula el interés compuesto de tu operativa: tu curva de capital a varios años según tu expectancy por operación y cuántas operaciones haces al año.",
     descripcionEn:
-      "Project your equity curve over several years from your expectancy per trade and how many trades you take a year.",
+      "See how compounding grows your account: your equity curve over several years from your expectancy per trade and how many trades you take a year.",
   },
   {
     slug: "coste-de-indisciplina",
@@ -185,8 +185,8 @@ export const HERRAMIENTAS: Herramienta[] = [
   {
     slug: "reloj-de-sesiones",
     componente: "SessionClock",
-    tituloEs: "Horario de sesiones: Londres, Nueva York y Asia",
-    tituloEn: "Market sessions clock: London, New York, Asia",
+    tituloEs: "Horario de sesiones de trading en tu hora",
+    tituloEn: "Trading sessions clock in your local time",
     h1Es: "Qué mercado está abierto.",
     h1En: "Which market is open.",
     subtituloEs:

@@ -49,12 +49,12 @@ const articleSchema = {
 
 export const metadata: Metadata = {
   // `absolute` evita la plantilla `%s — CountPips` del layout (saldría duplicada).
-  title: { absolute: "Diario de trading local, sin cuenta — CountPips" },
+  title: { absolute: "Diario de trading offline: local y sin cuenta — CountPips" },
   description:
-    "Tus operaciones, en tu equipo: sin cuenta ni telemetría. Ficha técnica, la lista completa de conexiones y cómo se importan tus datos.",
+    "Funciona sin conexión: tus operaciones, en tu equipo, sin cuenta ni telemetría. Ficha técnica, la lista completa de conexiones y cómo se importan tus datos.",
   alternates: { canonical: `${SITE_URL}/features/seguridad/`, languages: hreflangDe("/features/seguridad") },
   openGraph: {
-    title: "Diario de trading local, sin cuenta — CountPips",
+    title: "Diario de trading offline: local y sin cuenta — CountPips",
     description: "Sin cuenta, sin telemetría y sin servidores de CountPips. Tus datos, en tu equipo.",
     url: `${SITE_URL}/features/seguridad/`,
     type: "website",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Diario de trading local, sin cuenta — CountPips",
+    title: "Diario de trading offline: local y sin cuenta — CountPips",
     description: "Sin cuenta, sin telemetría y sin servidores de CountPips. Tus datos, en tu equipo.",
   },
 };
@@ -93,8 +93,8 @@ export function SeguridadBody() {
   return (
     <>
       <PageHeader
-        claveEs="Diario de trading local, sin cuenta"
-        claveEn="Local trading journal, no account"
+        claveEs="Diario de trading offline: local y sin cuenta"
+        claveEn="Offline trading journal: local, no account"
         tono="capitulo"
         titleEs="Tus datos, en tu equipo."
         titleEn="Your data, on your machine."

@@ -59,6 +59,7 @@ export const RUTAS_FIJAS_EN: readonly string[] = [
   "/aviso-legal",
   "/glosario",
   "/herramientas",
+  "/guia",
 ];
 
 const LOCALIZED_SET = new Set(RUTAS_FIJAS_EN);
