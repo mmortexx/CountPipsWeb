@@ -19,9 +19,19 @@ const TXN = `txn_${"0".repeat(25)}9`;
 
 type Abierto = { items: { priceId: string; quantity: number }[]; customData: { plan: string }; discountId?: string; settings?: Record<string, unknown> };
 
-/* Un Paddle.js de mentira: el script no sale a la red; carga bien o falla según `modo`. */
-let modo: "ok" | "falla" = "ok";
+/* Un Paddle.js de mentira: el script no sale a la red; carga bien, falla o, en
+   «lento», espera a `llegaScript(i)` (un script colgado no llama a nada). */
+let modo: "ok" | "falla" | "lento" = "ok";
 let scripts = 0;
+let pendientes: HTMLScriptElement[] = [];
+let cierreLanza = false;
+const llegaScript = (i: number) =>
+  act(async () => {
+    (window as { Paddle?: unknown }).Paddle = paddleFalso();
+    pendientes[i].onload?.(new Event("load"));
+    /* Solo microtareas: vale con el reloj falso puesto o sin él. */
+    for (let n = 0; n < 5; n++) await Promise.resolve();
+  });
 let emite: (e: { name: string; data?: unknown }) => void = () => {};
 const llamadas = { open: [] as Abierto[], update: [] as Abierto[], close: 0, init: 0, marcoAlAbrir: [] as boolean[] };
 let asignada: string | null = null;
@@ -39,7 +49,10 @@ function paddleFalso() {
         llamadas.marcoAlAbrir.push(!!document.querySelector(`.${String(o.settings?.frameTarget)}`));
       },
       updateCheckout: (o: Abierto) => llamadas.update.push(o),
-      close: () => llamadas.close++,
+      close: () => {
+        llamadas.close++;
+        if (cierreLanza) throw new Error("Paddle: nada que cerrar");
+      },
     },
   };
 }
@@ -62,12 +75,15 @@ async function monta(search: string, { venta = VENTA, pathname = "/comprar/", re
 
 const texto = () => cont.textContent!.replace(/\s/g, " ");
 const radio = (plan: string) => cont.querySelector<HTMLInputElement>(`input[type=radio][value=${plan}]`)!;
+const boton = (nombre: string) => [...cont.querySelectorAll("button")].find((b) => b.textContent === nombre)!;
 const cargado = (priceId: string, totals: Record<string, number>, name = "checkout.loaded") =>
   emite({ name, data: { currency_code: "USD", items: [{ price_id: priceId, quantity: 1 }], totals } });
 
 beforeEach(() => {
   modo = "ok";
   scripts = 0;
+  pendientes = [];
+  cierreLanza = false;
   asignada = null;
   Object.assign(llamadas, { open: [], update: [], close: 0, init: 0, marcoAlAbrir: [] });
   delete (window as { Paddle?: unknown }).Paddle;
@@ -76,6 +92,10 @@ beforeEach(() => {
     const s = n as unknown as HTMLScriptElement;
     if (s.tagName === "SCRIPT" && s.src.includes("paddle.js")) {
       scripts++;
+      if (modo === "lento") {
+        pendientes.push(s);
+        return n;
+      }
       setTimeout(() => {
         if (modo === "ok") {
           (window as { Paddle?: unknown }).Paddle = paddleFalso();
@@ -141,6 +161,17 @@ describe("el resumen del pedido", () => {
     expect(texto()).toContain("Descuento");
     expect(texto()).not.toContain("Se calculan en el pago");
     expect(texto()).not.toContain("Cargando el pago seguro");
+  });
+
+  it("en el HTML estático, lo que depende del plan se marca para ocultarlo solo con JavaScript", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/venta", async (original) => ({ ...(await original<typeof import("@/lib/venta")>()), VENTA }));
+    const { renderToString } = await import("react-dom/server");
+    const { LanguageProvider } = await import("@/lib/i18n");
+    const { PaginaCompra } = (await import("@/components/venta/PaginaCompra")) as { PaginaCompra: ComponentType };
+    const html = renderToString(createElement(LanguageProvider, null, createElement(PaginaCompra)));
+    expect(html.match(/data-plan-pendiente/g)?.length).toBe(3);
+    expect(html).not.toMatch(/class="[^"]*\binvisible\b/);
   });
 
   it("unos totales de otro plan no se pintan", async () => {
@@ -211,6 +242,86 @@ describe("cuando Paddle no llega", () => {
     cargado(VENTA.precios.core, { subtotal: 99, discount: 0, tax: 0, total: 99 });
     expect(texto()).not.toContain("No se pudo cargar el pago");
   });
+
+  it("si paddle.js se cuelga, reintentar lo pide de nuevo y, llegue el que llegue, abre una sola vez", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    modo = "lento";
+    await monta("?plan=core", { relojFalso: true });
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_100); });
+    expect(texto()).toContain("No se pudo cargar el pago");
+    act(() => boton("Reintentar").click());
+    expect(scripts).toBe(2);
+    await llegaScript(0);
+    await llegaScript(1);
+    expect(llamadas.init).toBe(1);
+    expect(llamadas.open).toHaveLength(1);
+  });
+
+  it("si se reintenta con paddle.js ya ejecutado pero sin avisar, los dos intentos esperan la misma carga y solo abre el último", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    modo = "lento";
+    await monta("?plan=core", { relojFalso: true });
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_100); });
+    (window as { Paddle?: unknown }).Paddle = paddleFalso();
+    act(() => boton("Reintentar").click());
+    expect(scripts).toBe(1);
+    await llegaScript(0);
+    expect(llamadas.open).toHaveLength(1);
+  });
+
+  it("el plan elegido mientras paddle.js carga es el que se abre", async () => {
+    modo = "lento";
+    await monta("?plan=pro");
+    act(() => radio("core").click());
+    await llegaScript(0);
+    expect(llamadas.open.map((o) => o.customData.plan)).toEqual(["core"]);
+    cargado(VENTA.precios.core, { subtotal: 99, discount: 0, tax: 0, total: 99 });
+    expect(llamadas.update).toHaveLength(0);
+  });
+
+  it("el aviso de error se anuncia aparte y reintentar no deja el foco en el aire", async () => {
+    modo = "falla";
+    await monta("?plan=core");
+    expect(cont.querySelector('[role="alert"]')?.textContent).toContain("No se pudo cargar el pago");
+    expect(cont.querySelector('[role="status"]')?.textContent).not.toContain("No se pudo cargar el pago");
+    const reintentar = boton("Reintentar");
+    reintentar.focus();
+    modo = "ok";
+    act(() => reintentar.click());
+    expect(document.activeElement).not.toBe(document.body);
+    expect(cont.querySelector("section")!.contains(document.activeElement)).toBe(true);
+  });
+
+  it("la zona de pago se marca ocupada mientras Paddle carga", async () => {
+    await monta("?plan=core");
+    const pago = cont.querySelector("section")!;
+    expect(pago.getAttribute("aria-busy")).toBe("true");
+    cargado(VENTA.precios.core, { subtotal: 99, discount: 0, tax: 0, total: 99 });
+    expect(pago.getAttribute("aria-busy")).not.toBe("true");
+  });
+});
+
+describe("con un pago en curso", () => {
+  it("el plan no se puede cambiar entre que empieza el cobro y que falla", async () => {
+    await monta("?plan=pro");
+    cargado(VENTA.precios.pro, { subtotal: 179, discount: 0, tax: 0, total: 179 });
+    emite({ name: "checkout.payment.initiated", data: {} });
+    expect(radio("core").disabled).toBe(true);
+    act(() => radio("core").click());
+    expect(llamadas.update).toHaveLength(0);
+    emite({ name: "checkout.payment.failed", data: {} });
+    expect(radio("core").disabled).toBe(false);
+  });
+
+  it("si Paddle rechaza el cambio de plan, el resumen vuelve al plan que tiene Paddle", async () => {
+    await monta("?plan=pro");
+    cargado(VENTA.precios.pro, { subtotal: 179, discount: 0, tax: 0, total: 179 });
+    act(() => radio("core").click());
+    emite({ name: "checkout.error", data: { type: "api_error" } });
+    expect(radio("pro").checked).toBe(true);
+    expect(texto()).toContain("CountPips Pro");
+    expect(new URLSearchParams(window.location.search).get("plan")).toBe("pro");
+  });
 });
 
 describe("al completar el pago", () => {
@@ -226,12 +337,92 @@ describe("al completar el pago", () => {
     expect(radio("core").disabled).toBe(true);
   });
 
+  it("si cerrar el marco falla al completar, lleva igual a la clave", async () => {
+    await monta("?plan=pro");
+    cargado(VENTA.precios.pro, { subtotal: 179, discount: 0, tax: 0, total: 179 });
+    cierreLanza = true;
+    emite({ name: "checkout.completed", data: { transaction_id: TXN } });
+    expect(asignada).toBe(`${VENTA.tienda}/exito?txn=${TXN}&lang=es`);
+  });
+
+  it("sin un número de compra válido no rompe la página: lleva a tus compras", async () => {
+    await monta("?plan=pro");
+    cargado(VENTA.precios.pro, { subtotal: 179, discount: 0, tax: 0, total: 179 });
+    emite({ name: "checkout.completed", data: { transaction_id: "no-vale" } });
+    expect(texto()).toContain("Pago completado");
+    expect(asignada).toBe("/gracias/");
+    expect(cont.querySelector('a[href="/gracias/"]')).not.toBeNull();
+    expect(localStorage.getItem("countpips-compras")).toBeNull();
+  });
+
   it("al salir de la página se cierra el checkout y deja de oír a Paddle", async () => {
     await monta("?plan=core");
     act(() => raiz.unmount());
     raiz = createRoot(cont);
     expect(llamadas.close).toBeGreaterThan(0);
-    expect(() => cargado(VENTA.precios.core, { subtotal: 99, discount: 0, tax: 0, total: 99 })).not.toThrow();
+    cargado(VENTA.precios.core, { subtotal: 99, discount: 0, tax: 0, total: 99 });
+    expect(llamadas.update).toHaveLength(0);
+  });
+});
+
+describe("el botón Comprar de la página de precios", () => {
+  /* La política de contenido viaja en la <meta> de cada página y solo la de compra
+     y precios admite Paddle: a /comprar se entra cargando el documento entero. */
+  async function precios(pathname: string) {
+    vi.resetModules();
+    vi.doMock("@/lib/venta", async (original) => ({ ...(await original<typeof import("@/lib/venta")>()), VENTA }));
+    ruta = pathname;
+    const { LanguageProvider } = await import("@/lib/i18n");
+    const { Pricing } = (await import("@/components/marketing/Pricing")) as { Pricing: ComponentType };
+    await act(async () => raiz.render(createElement(LanguageProvider, null, createElement(Pricing))));
+    return [...cont.querySelectorAll<HTMLAnchorElement>("a")].filter((a) => /comprar/.test(a.getAttribute("href") ?? ""));
+  }
+
+  it("carga la página de compra entera, sin navegación de cliente ni transición", async () => {
+    const enlaces = await precios("/pricing/");
+    expect(enlaces.map((a) => a.getAttribute("href"))).toEqual(["/comprar/?plan=core", "/comprar/?plan=pro"]);
+    for (const a of enlaces) {
+      expect(a.hasAttribute("data-sin-transicion")).toBe(true);
+      let prevenido: boolean | null = null;
+      const mira = (e: Event) => {
+        prevenido = e.defaultPrevented;
+        e.preventDefault();
+      };
+      window.addEventListener("click", mira);
+      act(() => a.click());
+      window.removeEventListener("click", mira);
+      expect(prevenido).toBe(false);
+    }
+  });
+
+  it("en otro idioma, a su página de compra", async () => {
+    const enlaces = await precios("/fr/pricing/");
+    expect(enlaces.map((a) => a.getAttribute("href"))).toEqual(["/fr/comprar/?plan=core", "/fr/comprar/?plan=pro"]);
+  });
+});
+
+describe("los atajos de teclado del sitio", () => {
+  async function conAtajos(pathname: string) {
+    vi.resetModules();
+    vi.doMock("@/lib/venta", async (original) => ({ ...(await original<typeof import("@/lib/venta")>()), VENTA }));
+    ruta = pathname;
+    document.documentElement.dataset.theme = "light";
+    const { LanguageProvider } = await import("@/lib/i18n");
+    const { ThemeProvider } = await import("@/lib/theme");
+    const { GlobalShortcuts } = await import("@/components/tj/GlobalShortcuts");
+    await act(async () => raiz.render(createElement(ThemeProvider, null, createElement(LanguageProvider, null, createElement(GlobalShortcuts)))));
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "t", bubbles: true }));
+    });
+    return document.documentElement.dataset.theme;
+  }
+
+  it("en la compra no cambian el tema con el marco de pago abierto", async () => {
+    expect(await conAtajos("/comprar/")).toBe("light");
+  });
+
+  it("en el resto del sitio, sí (la prueba de arriba mira algo que funciona)", async () => {
+    expect(await conAtajos("/pricing/")).toBe("dark");
   });
 });
 

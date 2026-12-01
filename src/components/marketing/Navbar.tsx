@@ -10,7 +10,7 @@ import { useTheme } from "@/lib/theme";
 import { TERMINOS_GLOSARIO } from "@/lib/producto";
 import { BrandGlyph } from "@/components/tj/BrandGlyph";
 import { CabeceraCompra } from "@/components/venta/CromoCompra";
-import { esRutaDeCompra } from "@/lib/compra";
+import { esRutaDeCompra } from "@/lib/ruta-compra";
 
 /**
  * Barra fija: opaca arriba y de papel translúcido (`.tj-barra`) al desplazar.

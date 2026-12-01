@@ -2,17 +2,15 @@
 
 import { useEffect } from "react";
 import { useLang, tx, type Lang } from "@/lib/i18n";
-import { Link } from "@/components/tj/LocaleLink";
 import { Eyebrow } from "@/components/tj/Eyebrow";
 import { Reveal } from "@/components/tj/Reveal";
 import { SelloPrevisto } from "@/components/tj/SelloPrevisto";
 import { PRECIO_CORE, PRECIO_PRO, equivalenciaEur } from "@/lib/precios";
 import { fmtInt } from "@/lib/trading/format";
 import { METRICAS, PROGRAMA } from "@/lib/producto";
-import { asset } from "@/lib/asset";
 import { VENTA } from "@/lib/venta";
 import { abrePagoDelEnlace } from "@/lib/paddle-checkout";
-import { LEMA_DE_PLAN, PAGO_SEGURO, hrefCompra } from "@/lib/compra";
+import { LEMA_DE_PLAN, PAGO_SEGURO, PAGO_UNICO, hrefCompra, rutaDeGracias } from "@/lib/compra";
 import { CLASE_BOTON } from "@/components/venta/clases";
 
 type Plan = {
@@ -183,7 +181,7 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
             <p className="mt-10 text-sm leading-[1.6] text-tertiary">
               {`${PAGO_SEGURO[lang]} `}
               <a
-                href={asset(lang === "es" ? "/gracias/" : "/en/gracias/")}
+                href={rutaDeGracias(lang)}
                 hrefLang={lang === "es" || lang === "en" ? undefined : "en"}
                 className="link-underline-host -my-3 inline-flex py-3 text-secondary transition-colors hover:text-primary"
               >
@@ -262,7 +260,7 @@ function PlanCard({ plan, lang }: { plan: Plan; lang: Lang }) {
 
       {VENTA ? (
         <p className="mt-4 mb-0 text-[14px] leading-[1.6] text-tertiary">
-          {tx(lang, { es: "Pago único", en: "One-time payment", pt: "Pagamento único", fr: "Paiement unique", de: "Einmalzahlung", it: "Pagamento unico" })}
+          {PAGO_UNICO[lang]}
         </p>
       ) : (
       <SelloPrevisto
@@ -287,9 +285,10 @@ function PlanCard({ plan, lang }: { plan: Plan; lang: Lang }) {
         className="mt-8"
       >
         {VENTA ? (
-          <Link href={hrefCompra(plan.id)} className={isPro ? CLASE_BOTON.pro : CLASE_BOTON.core}>
+          /* Un <a> corriente y sin transición: la compra se carga entera (`hrefCompra`). */
+          <a href={hrefCompra(plan.id, lang)} data-sin-transicion="" className={isPro ? CLASE_BOTON.pro : CLASE_BOTON.core}>
             {plan.cta}
-          </Link>
+          </a>
         ) : (
         <button type="button" disabled className={`${isPro ? CLASE_BOTON.pro : CLASE_BOTON.core} disabled:cursor-not-allowed`}>
           {plan.cta}

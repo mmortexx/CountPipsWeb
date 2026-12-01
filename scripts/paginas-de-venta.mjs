@@ -6,13 +6,15 @@
  */
 import { rm, stat } from "node:fs/promises";
 import { join } from "node:path";
+import { TABLA_IDIOMAS } from "../src/lib/locale.ts";
 
 export const PAGINAS_DE_VENTA = [
   "gracias",
   "en/gracias",
   "devoluciones",
   "en/devoluciones",
-  ...["", "en/", "pt/", "fr/", "de/", "it/"].map((idioma) => `${idioma}comprar`),
+  // La compra existe en todos los idiomas: `/comprar`, `en/comprar`…
+  ...TABLA_IDIOMAS.map((i) => `${i.prefijo ? `${i.prefijo.slice(1)}/` : ""}comprar`),
 ];
 
 export async function ajustaPaginasDeVenta(out, venta) {

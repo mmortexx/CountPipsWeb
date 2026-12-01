@@ -4,7 +4,10 @@
  * resumen del pedido lo pinta la página con los totales que Paddle avisa.
  */
 import type { Metadata } from "next";
-import { TABLA_IDIOMAS, sinPrefijo, type Lang } from "./locale";
+import { asset } from "./asset";
+import { DIAS_DEVOLUCION } from "./legal/plazos";
+import { TABLA_IDIOMAS, prefijoDeIdioma, type Lang } from "./locale";
+import { RUTA_COMPRA, esRutaDeCompra, rutaDeGracias } from "./ruta-compra";
 import { PRECIO_CORE, PRECIO_PRO } from "./precios";
 import { fmtMoney } from "./trading/format";
 import type { Venta } from "./venta";
@@ -13,7 +16,7 @@ export type PlanCompra = "core" | "pro";
 export const PLANES: readonly PlanCompra[] = ["core", "pro"];
 export const PRECIO_DE_PLAN: Record<PlanCompra, number> = { core: PRECIO_CORE, pro: PRECIO_PRO };
 
-export const RUTA_COMPRA = "/comprar";
+export { RUTA_COMPRA, esRutaDeCompra, rutaDeGracias };
 
 /** El h1 de la página de compra y su título. */
 export const TITULO_COMPRA: Record<Lang, string> = {
@@ -65,12 +68,22 @@ export const LEMA_DE_PLAN: Record<PlanCompra, Record<Lang, string>> = {
 
 /** Cómo se paga, con la devolución: bajo la tarjeta de precios y en la página de compra. */
 export const PAGO_SEGURO: Record<Lang, string> = {
-  es: "Pago seguro con tarjeta o PayPal a través de Paddle, nuestro revendedor. El precio está en dólares: antes de pagar verás el importe final en tu moneda, con los impuestos de tu país. Tienes 14 días para pedir la devolución completa, sin preguntas.",
-  en: "Secure payment by card or PayPal through Paddle, our reseller. Prices are in US dollars: before you pay you will see the final amount in your currency, with your country’s taxes. You have 14 days to ask for a full refund, no questions asked.",
-  pt: "Pagamento seguro com cartão ou PayPal pela Paddle, nossa revendedora. O preço está em dólares: antes de pagar, você verá o valor final na sua moeda, com os impostos do seu país. Você tem 14 dias para pedir o reembolso total, sem perguntas.",
-  fr: "Paiement sécurisé par carte ou PayPal via Paddle, notre revendeur. Le prix est en dollars : avant de payer, vous verrez le montant final dans votre devise, taxes de votre pays comprises. Vous avez 14 jours pour demander un remboursement intégral, sans justification.",
-  de: "Sichere Zahlung per Karte oder PayPal über Paddle, unseren Wiederverkäufer. Der Preis ist in US-Dollar: Vor dem Bezahlen sehen Sie den Endbetrag in Ihrer Währung, mit den Steuern Ihres Landes. Sie haben 14 Tage Zeit, eine volle Erstattung ohne Angabe von Gründen zu verlangen.",
-  it: "Pagamento sicuro con carta o PayPal tramite Paddle, il nostro rivenditore. Il prezzo è in dollari: prima di pagare vedrai l’importo finale nella tua valuta, con le imposte del tuo paese. Hai 14 giorni per chiedere il rimborso completo, senza domande.",
+  es: `Pago seguro con tarjeta o PayPal a través de Paddle, nuestro revendedor. El precio está en dólares: antes de pagar verás el importe final en tu moneda, con los impuestos de tu país. Tienes ${DIAS_DEVOLUCION} días para pedir la devolución completa, sin preguntas.`,
+  en: `Secure payment by card or PayPal through Paddle, our reseller. Prices are in US dollars: before you pay you will see the final amount in your currency, with your country’s taxes. You have ${DIAS_DEVOLUCION} days to ask for a full refund, no questions asked.`,
+  pt: `Pagamento seguro com cartão ou PayPal pela Paddle, nossa revendedora. O preço está em dólares: antes de pagar, você verá o valor final na sua moeda, com os impostos do seu país. Você tem ${DIAS_DEVOLUCION} dias para pedir o reembolso total, sem perguntas.`,
+  fr: `Paiement sécurisé par carte ou PayPal via Paddle, notre revendeur. Le prix est en dollars\u00A0: avant de payer, vous verrez le montant final dans votre devise, taxes de votre pays comprises. Vous avez ${DIAS_DEVOLUCION} jours pour demander un remboursement intégral, sans justification.`,
+  de: `Sichere Zahlung per Karte oder PayPal über Paddle, unseren Wiederverkäufer. Der Preis ist in US-Dollar: Vor dem Bezahlen sehen Sie den Endbetrag in Ihrer Währung, mit den Steuern Ihres Landes. Sie haben ${DIAS_DEVOLUCION} Tage Zeit, eine volle Erstattung ohne Angabe von Gründen zu verlangen.`,
+  it: `Pagamento sicuro con carta o PayPal tramite Paddle, il nostro rivenditore. Il prezzo è in dollari: prima di pagare vedrai l’importo finale nella tua valuta, con le imposte del tuo paese. Hai ${DIAS_DEVOLUCION} giorni per chiedere il rimborso completo, senza domande.`,
+};
+
+/** El modo de pago, en la tarjeta de precios y en el resumen del pedido. */
+export const PAGO_UNICO: Record<Lang, string> = {
+  es: "Pago único",
+  en: "One-time payment",
+  pt: "Pagamento único",
+  fr: "Paiement unique",
+  de: "Einmalzahlung",
+  it: "Pagamento unico",
 };
 
 /** Un plan que no existe (o ninguno) es Core: la página nunca se queda sin pedido. */
@@ -79,13 +92,14 @@ export function planDeConsulta(search: string): PlanCompra {
   return plan === "pro" ? "pro" : "core";
 }
 
-/** El enlace de «Comprar»; `LocaleLink` le pone el prefijo del idioma. */
-export const hrefCompra = (plan: PlanCompra) => `${RUTA_COMPRA}?plan=${plan}`;
+/**
+ * El enlace de «Comprar», ya con idioma, prefijo del sitio y barra final. Va en
+ * un `<a>` corriente con `data-sin-transicion`: la política de contenido viaja
+ * en la `<meta>` de cada página y solo la de compra admite Paddle, así que a la
+ * compra se entra cargando el documento, nunca por navegación de cliente.
+ */
+export const hrefCompra = (plan: PlanCompra, lang: Lang) => `${asset(`${prefijoDeIdioma(lang)}${RUTA_COMPRA}/`)}?plan=${plan}`;
 
-/** ¿Es la página de compra, en cualquier idioma y con o sin barra final? */
-export function esRutaDeCompra(pathname: string): boolean {
-  return sinPrefijo(pathname).replace(/\/+$/, "") === RUTA_COMPRA;
-}
 
 export function planDePrecio(venta: Venta, priceId: string): PlanCompra | null {
   return PLANES.find((p) => venta.precios[p] === priceId) ?? null;
@@ -112,7 +126,9 @@ export function totalesDeEvento(venta: Venta, data: unknown): Totales | null {
   if (!data || typeof data !== "object") return null;
   const d = data as { items?: unknown; totals?: unknown; currency_code?: unknown };
   if (!Array.isArray(d.items) || d.items.length !== 1) return null;
-  const priceId = (d.items[0] as { price_id?: unknown } | null)?.price_id;
+  const item = d.items[0] as { price_id?: unknown; quantity?: unknown } | null;
+  if (item?.quantity !== 1) return null;
+  const priceId = item.price_id;
   const plan = typeof priceId === "string" ? planDePrecio(venta, priceId) : null;
   if (!plan) return null;
   if (typeof d.currency_code !== "string" || !/^[A-Z]{3}$/.test(d.currency_code)) return null;
@@ -131,6 +147,7 @@ export function importe(valor: number, moneda: string, lang: Lang, decimales: 0 
   return new Intl.NumberFormat(TABLA_IDIOMAS.find((i) => i.codigo === lang)?.intlLocale, {
     style: "currency",
     currency: moneda,
+    useGrouping: "always",
     minimumFractionDigits: decimales,
     maximumFractionDigits: decimales,
   }).format(valor);

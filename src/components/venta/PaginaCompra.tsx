@@ -3,21 +3,31 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useLang } from "@/lib/i18n";
 import type { Lang } from "@/lib/locale";
-import { VENTA, urlDeClave, type Venta } from "@/lib/venta";
+import { VENTA, esTransaccion, urlDeClave, type Venta } from "@/lib/venta";
 import {
   LEMA_DE_PLAN,
   PAGO_SEGURO,
+  PAGO_UNICO,
   PLANES,
   PRECIO_DE_PLAN,
   TITULO_COMPRA,
   decimalesDe,
   importe,
   planDeConsulta,
+  rutaDeGracias,
   totalesDeEvento,
   type PlanCompra,
   type Totales,
 } from "@/lib/compra";
-import { MARCO_PAGO, abreCheckoutEnPagina, cambiaPlanDelCheckout, cierraCheckout, escuchaCheckout, type EventoPaddle } from "@/lib/paddle-checkout";
+import {
+  MARCO_PAGO,
+  abreCheckoutEnPagina,
+  cambiaPlanDelCheckout,
+  cierraCheckout,
+  escuchaCheckout,
+  olvidaCargaPendiente,
+  type EventoPaddle,
+} from "@/lib/paddle-checkout";
 import { fmtMoney } from "@/lib/trading/format";
 import { CLASE_BOTON } from "./clases";
 
@@ -27,6 +37,10 @@ const ESPERA_PADDLE_MS = 20_000;
 
 type Estado = "cargando" | "listo" | "error" | "completado";
 
+/* Entre que empieza el cobro y que falla o se descarta, el plan no se cambia. */
+const EMPIEZA_COBRO = "checkout.payment.initiated";
+const ACABA_COBRO = new Set(["checkout.payment.failed", "checkout.payment.error", "checkout.payment.dismissed", "checkout.error"]);
+
 const NOMBRE: Record<PlanCompra, string> = { core: "CountPips Core", pro: "CountPips Pro" };
 
 const T = {
@@ -34,7 +48,6 @@ const T = {
   verResumen: { es: "Ver resumen del pedido", en: "Show order summary", pt: "Ver resumo do pedido", fr: "Voir le récapitulatif", de: "Bestellübersicht anzeigen", it: "Mostra riepilogo ordine" },
   ocultarResumen: { es: "Ocultar resumen del pedido", en: "Hide order summary", pt: "Ocultar resumo do pedido", fr: "Masquer le récapitulatif", de: "Bestellübersicht ausblenden", it: "Nascondi riepilogo ordine" },
   nivel: { es: "Nivel", en: "Tier", pt: "Plano", fr: "Formule", de: "Stufe", it: "Livello" },
-  pagoUnico: { es: "Pago único", en: "One-time payment", pt: "Pagamento único", fr: "Paiement unique", de: "Einmalzahlung", it: "Pagamento unico" },
   subtotal: { es: "Subtotal", en: "Subtotal", pt: "Subtotal", fr: "Sous-total", de: "Zwischensumme", it: "Subtotale" },
   descuento: { es: "Descuento", en: "Discount", pt: "Desconto", fr: "Remise", de: "Rabatt", it: "Sconto" },
   impuestos: { es: "Impuestos", en: "Taxes", pt: "Impostos", fr: "Taxes", de: "Steuern", it: "Imposte" },
@@ -75,6 +88,7 @@ const T = {
     it: "Pagamento completato. Ti portiamo alla tua chiave di licenza…",
   },
   verClave: { es: "Ver mi clave", en: "See my key", pt: "Ver minha chave", fr: "Voir ma clé", de: "Meinen Schlüssel ansehen", it: "Vedi la mia chiave" },
+  verCompras: { es: "Ver tus compras", en: "See your purchases", pt: "Ver suas compras", fr: "Voir vos achats", de: "Ihre Käufe ansehen", it: "Vedi i tuoi acquisti" },
   sinJs: {
     es: "El pago necesita JavaScript. Actívalo en el navegador y recarga la página.",
     en: "Checkout needs JavaScript. Turn it on in your browser and reload the page.",
@@ -105,6 +119,7 @@ function Compra({ venta }: { venta: Venta }) {
   const [estado, setEstado] = useState<Estado>("cargando");
   const [totales, setTotales] = useState<Totales | null>(null);
   const [txn, setTxn] = useState<string | null>(null);
+  const [pagando, setPagando] = useState(false);
   const [resumenAbierto, setResumenAbierto] = useState(false);
   const idResumen = useId();
 
@@ -112,18 +127,40 @@ function Compra({ venta }: { venta: Venta }) {
   /** Plan con el que está abierto el checkout de Paddle, o null si no lo está. */
   const abiertoRef = useRef<PlanCompra | null>(null);
   const estadoRef = useRef<Estado>("cargando");
+  /** Los últimos totales de Paddle: su plan es el que Paddle tiene de verdad. */
+  const totalesRef = useRef<Totales | null>(null);
+  const pagandoRef = useRef(false);
   const espera = useRef<number | undefined>(undefined);
   const vivo = useRef(true);
+  /** Cada apertura es un intento; uno viejo que llega tarde no abre nada. */
+  const intento = useRef(0);
+  const zonaEstado = useRef<HTMLDivElement>(null);
 
   const ponEstado = (e: Estado) => {
     estadoRef.current = e;
     setEstado(e);
   };
+  const ponPagando = (p: boolean) => {
+    pagandoRef.current = p;
+    setPagando(p);
+  };
+  const ponPlan = (p: PlanCompra) => {
+    planRef.current = p;
+    setPlan(p);
+    const url = new URL(window.location.href);
+    url.searchParams.set("plan", p);
+    window.history.replaceState(window.history.state, "", url);
+  };
 
   const alEvento = useCallback(
     (e: EventoPaddle) => {
       const t = totalesDeEvento(venta, e.data);
-      if (t) setTotales(t);
+      if (t) {
+        totalesRef.current = t;
+        setTotales(t);
+      }
+      if (e.name === EMPIEZA_COBRO) ponPagando(true);
+      else if (e.name && ACABA_COBRO.has(e.name)) ponPagando(false);
       switch (e.name) {
         case "checkout.loaded":
           window.clearTimeout(espera.current);
@@ -142,32 +179,44 @@ function Compra({ venta }: { venta: Venta }) {
             abiertoRef.current = null;
             cierraCheckout();
             ponEstado("error");
+          } else if (estadoRef.current === "listo") {
+            /* Un cambio de plan que Paddle rechaza deja su pedido como estaba:
+               el resumen vuelve a lo que Paddle cobraría. */
+            const conocido = totalesRef.current?.plan;
+            if (conocido && conocido !== planRef.current) {
+              ponPlan(conocido);
+              abiertoRef.current = conocido;
+            }
           }
           break;
-        case "checkout.completed":
+        case "checkout.completed": {
           window.clearTimeout(espera.current);
-          if (typeof e.data?.transaction_id === "string") setTxn(e.data.transaction_id);
+          const id = e.data?.transaction_id;
+          setTxn(typeof id === "string" && esTransaccion(id) ? id : null);
           ponEstado("completado");
           break;
+        }
       }
     },
     [venta],
   );
 
   const abre = useCallback(() => {
+    const mio = ++intento.current;
+    const vigente = () => vivo.current && intento.current === mio;
     ponEstado("cargando");
     window.clearTimeout(espera.current);
     espera.current = window.setTimeout(() => {
-      if (estadoRef.current === "cargando") ponEstado("error");
+      if (vigente() && estadoRef.current === "cargando") ponEstado("error");
     }, ESPERA_PADDLE_MS);
-    const pedido = planRef.current;
-    abreCheckoutEnPagina(venta, pedido, lang, () => vivo.current)
-      .then(() => {
-        abiertoRef.current = pedido;
+    abreCheckoutEnPagina(venta, () => planRef.current, lang, vigente)
+      .then((abierto) => {
+        if (abierto && vigente()) abiertoRef.current = abierto;
       })
       .catch(() => {
+        if (!vigente()) return;
         window.clearTimeout(espera.current);
-        if (vivo.current) ponEstado("error");
+        ponEstado("error");
       });
   }, [venta, lang]);
 
@@ -190,12 +239,8 @@ function Compra({ venta }: { venta: Venta }) {
   }, [abre, alEvento]);
 
   const eligePlan = (nuevo: PlanCompra) => {
-    if (nuevo === planRef.current) return;
-    planRef.current = nuevo;
-    setPlan(nuevo);
-    const url = new URL(window.location.href);
-    url.searchParams.set("plan", nuevo);
-    window.history.replaceState(window.history.state, "", url);
+    if (nuevo === planRef.current || pagandoRef.current) return;
+    ponPlan(nuevo);
     if (estadoRef.current === "listo") {
       cambiaPlanDelCheckout(venta, nuevo);
       abiertoRef.current = nuevo;
@@ -205,6 +250,9 @@ function Compra({ venta }: { venta: Venta }) {
   const reintenta = () => {
     abiertoRef.current = null;
     cierraCheckout();
+    olvidaCargaPendiente();
+    /* El botón desaparece al reintentar: el foco pasa al aviso, que dice que carga. */
+    zonaEstado.current?.focus();
     abre();
   };
 
@@ -213,7 +261,8 @@ function Compra({ venta }: { venta: Venta }) {
   const dec = t ? decimalesDe(t) : 0;
   const cifra = (n: number) => (t ? importe(n, t.moneda, lang, dec) : fmtMoney(n, lang, { decimals: 0 }));
   const totalVisible = cifra(t ? t.total : PRECIO_DE_PLAN[plan]);
-  const oculto = planLeido ? "" : "invisible";
+  /* Hasta leer el plan de la dirección, lo que depende de él no se ve (solo con JavaScript: globals.css). */
+  const pendiente = planLeido ? undefined : "";
 
   return (
     <div className="tj-container pb-16 pt-8 md:pt-12">
@@ -234,7 +283,9 @@ function Compra({ venta }: { venta: Venta }) {
                 <Flecha abierta={resumenAbierto} />
                 {resumenAbierto ? T.ocultarResumen[lang] : T.verResumen[lang]}
               </span>
-              <span className={`tnum font-semibold ${oculto}`}>{totalVisible}</span>
+              <span data-plan-pendiente={pendiente} className="tnum font-semibold">
+                {totalVisible}
+              </span>
             </button>
 
             <div id={idResumen} className={`${resumenAbierto ? "" : "hidden"} border-t border-[var(--ficha-division)] p-5 sm:p-6 lg:block lg:border-t-0`}>
@@ -242,10 +293,10 @@ function Compra({ venta }: { venta: Venta }) {
                 {T.pedido[lang]}
               </h2>
 
-              <div className={`mt-3 ${oculto}`}>
+              <div data-plan-pendiente={pendiente} className="mt-3">
                 <p className="t-h4 m-0 text-primary">{NOMBRE[plan]}</p>
                 <p className="m-0 mt-1 text-[14px] leading-[1.6] text-secondary">{LEMA_DE_PLAN[plan][lang]}</p>
-                <p className="m-0 mt-1 text-[13px] text-tertiary">{T.pagoUnico[lang]}</p>
+                <p className="m-0 mt-1 text-[13px] text-tertiary">{PAGO_UNICO[lang]}</p>
               </div>
 
               <fieldset className="mt-5 min-w-0 border-0 p-0">
@@ -254,7 +305,7 @@ function Compra({ venta }: { venta: Venta }) {
                   {PLANES.map((p) => (
                     <label
                       key={p}
-                      className="toque-comodo flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2 text-[15px] text-primary shadow-[inset_0_0_0_1px_var(--line-2)] transition-colors hover:bg-[color-mix(in_srgb,var(--ink)_4%,transparent)] has-[:checked]:shadow-[inset_0_0_0_1.5px_var(--ink)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[rgb(var(--accent-base)/0.6)]"
+                      className="toque-comodo flex min-h-[44px] cursor-pointer items-center has-[:disabled]:cursor-default gap-2.5 rounded-[4px] px-3 py-2 text-[15px] text-primary shadow-[inset_0_0_0_1px_var(--line-2)] transition-colors hover:bg-[color-mix(in_srgb,var(--ink)_4%,transparent)] has-[:checked]:shadow-[inset_0_0_0_1.5px_var(--ink)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[rgb(var(--accent-base)/0.6)]"
                     >
                       <input
                         type="radio"
@@ -262,7 +313,7 @@ function Compra({ venta }: { venta: Venta }) {
                         value={p}
                         checked={plan === p}
                         onChange={() => eligePlan(p)}
-                        disabled={estado === "completado"}
+                        disabled={estado === "completado" || pagando}
                         className="size-4 shrink-0 accent-[var(--ink)] focus-visible:outline-none"
                       />
                       <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-2">
@@ -274,7 +325,7 @@ function Compra({ venta }: { venta: Venta }) {
                 </div>
               </fieldset>
 
-              <dl className={`mt-6 space-y-2 border-t border-[var(--ficha-division)] pt-5 text-[15px] ${oculto}`}>
+              <dl data-plan-pendiente={pendiente} className="mt-6 space-y-2 border-t border-[var(--ficha-division)] pt-5 text-[15px]">
                 <Fila nombre={T.subtotal[lang]} valor={cifra(t ? t.subtotal : PRECIO_DE_PLAN[plan])} />
                 {t && t.descuento > 0 && <Fila nombre={T.descuento[lang]} valor={`−${cifra(t.descuento)}`} />}
                 <Fila nombre={T.impuestos[lang]} valor={t ? cifra(t.impuestos) : T.impuestosPendientes[lang]} suave={!t} />
@@ -291,7 +342,7 @@ function Compra({ venta }: { venta: Venta }) {
           </div>
         </aside>
 
-        <section aria-labelledby={`${idResumen}-pago`} className="min-w-0 lg:col-start-1 lg:row-start-2">
+        <section aria-labelledby={`${idResumen}-pago`} aria-busy={estado === "cargando" || undefined} className="min-w-0 lg:col-start-1 lg:row-start-2">
           <h2 id={`${idResumen}-pago`} className="sr-only">
             {T.pago[lang]}
           </h2>
@@ -300,19 +351,21 @@ function Compra({ venta }: { venta: Venta }) {
               {T.sinJs[lang]}
             </p>
           </noscript>
-          <div role="status" className="text-[15px] leading-[1.6] text-secondary">
-            {estado === "cargando" && planLeido ? T.cargando[lang] : null}
-            {estado === "error" ? T.error[lang] : null}
-            {estado === "completado" ? T.completado[lang] : null}
+          <div ref={zonaEstado} tabIndex={-1} className="text-[15px] leading-[1.6] text-secondary focus:outline-none">
+            <div role="status">
+              {estado === "cargando" && planLeido ? T.cargando[lang] : null}
+              {estado === "completado" ? T.completado[lang] : null}
+            </div>
+            <div role="alert">{estado === "error" ? T.error[lang] : null}</div>
           </div>
           {estado === "error" && (
             <button type="button" onClick={reintenta} className={`${CLASE_BOTON.core} mt-4 sm:w-auto`}>
               {T.reintentar[lang]}
             </button>
           )}
-          {estado === "completado" && txn && (
-            <a href={urlDeClave(venta, txn, lang)} className={`${CLASE_BOTON.pro} mt-4 sm:w-auto`}>
-              {T.verClave[lang]}
+          {estado === "completado" && (
+            <a href={txn ? urlDeClave(venta, txn, lang) : rutaDeGracias(lang)} className={`${CLASE_BOTON.pro} mt-4 sm:w-auto`}>
+              {txn ? T.verClave[lang] : T.verCompras[lang]}
             </a>
           )}
           {/* Aquí pinta Paddle su marco. Vacío hasta entonces; el alto inicial

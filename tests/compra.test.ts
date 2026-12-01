@@ -23,7 +23,10 @@ describe("el plan de la página de compra", () => {
     expect(planDeConsulta("?utm=x&plan=pro")).toBe("pro");
     expect(planDeConsulta("?plan=core")).toBe("core");
     for (const raro of ["", "?", "?plan=", "?plan=enterprise", "?plan=pro2", "?plan[]=pro"]) expect(planDeConsulta(raro), raro).toBe("core");
-    expect(hrefCompra("pro")).toBe("/comprar?plan=pro");
+    // Con la barra antes de `?` (trailingSlash) y el idioma: es un <a> corriente, sin LocaleLink.
+    expect(hrefCompra("pro", "es")).toBe("/comprar/?plan=pro");
+    expect(hrefCompra("core", "en")).toBe("/en/comprar/?plan=core");
+    expect(hrefCompra("pro", "it")).toBe("/it/comprar/?plan=pro");
   });
 
   it("la ruta se reconoce en los seis idiomas, con o sin barra, y nada más", () => {
@@ -54,6 +57,8 @@ describe("los totales que avisa Paddle", () => {
       evento(PRO, bien, { currency_code: undefined }),
       evento(PRO, bien, { items: [] }),
       evento(PRO, bien, { items: [{ price_id: PRO }, { price_id: CORE }] }),
+      evento(PRO, bien, { items: [{ price_id: PRO, quantity: 2 }] }),
+      evento(PRO, bien, { items: [{ price_id: PRO }] }),
       evento(PRO, bien, { totals: null }),
     ];
     for (const [i, d] of rotos.entries()) expect(totalesDeEvento(VENTA, d), `caso ${i}`).toBeNull();
@@ -67,6 +72,8 @@ describe("los totales que avisa Paddle", () => {
     expect(a(216.59, "USD", "en", 2)).toBe("$216.59");
     expect(a(99, "USD", "pt", 0)).toBe("US$ 99");
     expect(a(91, "EUR", "de", 2)).toBe("91,00 €");
+    // Con separador de miles también en cuatro cifras, como fmtMoney (Intl en español no lo pone).
+    expect(a(1234.5, "EUR", "es", 2)).toBe("1.234,50 €");
   });
 });
 

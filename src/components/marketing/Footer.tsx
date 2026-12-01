@@ -8,7 +8,7 @@ import { idiomasDeRuta, rutaEnIdioma } from "@/lib/locale";
 import { openGlossary, openShortcutsHelp } from "@/lib/overlays";
 import { BrandGlyph } from "@/components/tj/BrandGlyph";
 import { PieCompra } from "@/components/venta/CromoCompra";
-import { esRutaDeCompra } from "@/lib/compra";
+import { esRutaDeCompra } from "@/lib/ruta-compra";
 import { ANIO_PUBLICACION, FECHA_PUBLICACION } from "@/lib/publicacion";
 import { columnasPie } from "@/lib/pie";
 import { LOCALE_FECHA } from "@/lib/trading/format";

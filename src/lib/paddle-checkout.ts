@@ -5,8 +5,9 @@
  * a la tienda, que enseña la clave.
  */
 import type { PlanCompra } from "./compra";
+import { rutaDeGracias } from "./ruta-compra";
 import type { Lang } from "./locale";
-import { CLAVE_COMPRAS, IDIOMA_CHECKOUT, anadeCompra, datosDeCompra, urlDeClave, type Venta } from "./venta";
+import { CLAVE_COMPRAS, IDIOMA_CHECKOUT, anadeCompra, datosDeCompra, esTransaccion, urlDeClave, type Venta } from "./venta";
 
 const SCRIPT = "https://cdn.paddle.com/paddle/v2/paddle.js";
 
@@ -25,15 +26,20 @@ declare global {
 }
 
 let carga: Promise<PaddleJs> | null = null;
-let alCompletar: ((txn: string) => void) | null = null;
+/** El script que aún no ha avisado de nada; si se olvida, sus avisos tardíos no cuentan. */
+let scriptPendiente: HTMLScriptElement | null = null;
+let alCompletar: ((txn: unknown) => void) | null = null;
 let oyente: ((e: EventoPaddle) => void) | null = null;
 
 function cargaPaddle(venta: Venta): Promise<PaddleJs> {
   carga ??= new Promise<PaddleJs>((ok, mal) => {
     const s = document.createElement("script");
+    scriptPendiente = s;
     s.src = SCRIPT;
     s.async = true;
     s.onload = () => {
+      if (scriptPendiente !== s) return;
+      scriptPendiente = null;
       const paddle = window.Paddle;
       if (!paddle) {
         carga = null;
@@ -45,13 +51,14 @@ function cargaPaddle(venta: Venta): Promise<PaddleJs> {
         token: venta.token,
         eventCallback: (e) => {
           oyente?.(e);
-          const txn = e.data?.transaction_id;
-          if (e.name === "checkout.completed" && txn) alCompletar?.(txn);
+          if (e.name === "checkout.completed") alCompletar?.(e.data?.transaction_id);
         },
       });
       ok(paddle);
     };
     s.onerror = () => {
+      if (scriptPendiente !== s) return;
+      scriptPendiente = null;
       carga = null;
       s.remove();
       mal(new Error("No se pudo cargar Paddle.js"));
@@ -59,6 +66,17 @@ function cargaPaddle(venta: Venta): Promise<PaddleJs> {
     document.head.appendChild(s);
   });
   return carga;
+}
+
+/**
+ * Un paddle.js que no ha dicho nada (ni cargado ni fallado) se da por perdido:
+ * reintentar lo pide de nuevo en vez de esperar para siempre al mismo.
+ */
+export function olvidaCargaPendiente() {
+  if (window.Paddle || !scriptPendiente) return;
+  scriptPendiente.remove();
+  scriptPendiente = null;
+  carga = null;
 }
 
 export function guardaCompra(txn: string) {
@@ -69,11 +87,14 @@ export function guardaCompra(txn: string) {
   }
 }
 
-function entregaAlCompletar(venta: Venta, lang: Lang, paddle: PaddleJs) {
+/* Ya cobrado, la redirección no puede depender de nada que lance: sin un
+   número de compra válido se va a «Tus compras», que da cómo escribirnos. */
+function entregaAlCompletar(venta: Venta, lang: Lang) {
   alCompletar = (txn) => {
-    guardaCompra(txn);
-    paddle.Checkout.close();
-    window.location.assign(urlDeClave(venta, txn, lang));
+    const valido = typeof txn === "string" && esTransaccion(txn);
+    if (valido) guardaCompra(txn);
+    cierraCheckout();
+    window.location.assign(valido ? urlDeClave(venta, txn, lang) : rutaDeGracias(lang));
   };
 }
 
@@ -84,8 +105,8 @@ function entregaAlCompletar(venta: Venta, lang: Lang, paddle: PaddleJs) {
  */
 export async function abrePagoDelEnlace(venta: Venta, lang: Lang): Promise<void> {
   if (!new URLSearchParams(window.location.search).has("_ptxn")) return;
-  const paddle = await cargaPaddle(venta);
-  entregaAlCompletar(venta, lang, paddle);
+  await cargaPaddle(venta);
+  entregaAlCompletar(venta, lang);
 }
 
 /** Los eventos de Paddle para quien pinta el pedido; devuelve cómo dejar de oírlos. */
@@ -115,14 +136,22 @@ const ESTILO_MARCO = "width: 100%; min-width: 286px; background-color: transpare
 
 /**
  * Lanza si Paddle.js no carga (bloqueador, sin red): la página lo dice y deja
- * reintentar. `sigue` dice, ya cargado, si la página sigue ahí para abrirlo.
+ * reintentar. Ya cargado, `sigue` dice si este intento sigue en pie (la página
+ * no se fue ni se reintentó) y `plan` se lee entonces, no al pedirlo: es el
+ * elegido mientras cargaba. Devuelve el plan abierto, o null si no se abrió.
  */
-export async function abreCheckoutEnPagina(venta: Venta, plan: PlanCompra, lang: Lang, sigue: () => boolean = () => true): Promise<void> {
+export async function abreCheckoutEnPagina(
+  venta: Venta,
+  plan: () => PlanCompra,
+  lang: Lang,
+  sigue: () => boolean = () => true,
+): Promise<PlanCompra | null> {
   const paddle = await cargaPaddle(venta);
-  if (!sigue()) return;
-  entregaAlCompletar(venta, lang, paddle);
+  if (!sigue()) return null;
+  entregaAlCompletar(venta, lang);
+  const elegido = plan();
   paddle.Checkout.open({
-    ...pedido(venta, plan),
+    ...pedido(venta, elegido),
     settings: {
       displayMode: "inline",
       frameTarget: MARCO_PAGO,
@@ -134,6 +163,7 @@ export async function abreCheckoutEnPagina(venta: Venta, plan: PlanCompra, lang:
       allowLogout: false,
     },
   });
+  return elegido;
 }
 
 /** Cambia de plan el checkout ya abierto, sin perder lo que el comprador ha escrito. */

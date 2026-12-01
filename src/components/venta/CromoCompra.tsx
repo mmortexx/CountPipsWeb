@@ -3,7 +3,6 @@
 import { Link } from "@/components/tj/LocaleLink";
 import { BrandGlyph } from "@/components/tj/BrandGlyph";
 import { useLang, tx } from "@/lib/i18n";
-import { openShortcutsHelp } from "@/lib/overlays";
 import { columnasPie } from "@/lib/pie";
 import { ANIO_PUBLICACION } from "@/lib/publicacion";
 
@@ -62,19 +61,11 @@ export function PieCompra() {
             ))}
           </ul>
         </nav>
-        <div data-pie-final className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-secondary">
+        {/* Sin «Atajos de teclado»: en la compra están apagados (`GlobalShortcuts`). */}
+        <div data-pie-final className="mt-4 text-xs text-secondary">
           <p className="m-0">
             © <span className="tnum">{ANIO_PUBLICACION}</span> {t("appName")}. {t("rights")}
           </p>
-          <button
-            type="button"
-            onClick={openShortcutsHelp}
-            className="link-underline-host hidden min-h-[44px] items-center text-xs text-secondary transition-colors hover:text-primary focus-visible:text-primary [@media(pointer:fine)]:inline-flex"
-          >
-            <span className="link-underline link-underline--al-pasar">
-              {tx(lang, { es: "Atajos de teclado", en: "Keyboard shortcuts", pt: "Atalhos de teclado", fr: "Raccourcis clavier", de: "Tastenkürzel", it: "Scorciatoie da tastiera" })}
-            </span>
-          </button>
         </div>
       </div>
     </footer>
