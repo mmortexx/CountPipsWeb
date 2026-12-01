@@ -91,13 +91,13 @@ describe("política en la página", () => {
   });
 
   it("va justo tras el charset, antes de cualquier script", () => {
-    const html = conPoliticaEnMeta(PAGINA, {});
+    const html = conPoliticaEnMeta(PAGINA, {}, "index.html");
     expect(html.indexOf("Content-Security-Policy")).toBeLessThan(html.indexOf("<script"));
     expect(html).toContain('<meta name="referrer" content="strict-origin-when-cross-origin"/>');
   });
 
   it("sin charset, o con política ya puesta, rompe en vez de dejar la página sin proteger", () => {
-    expect(() => conPoliticaEnMeta("<html><head></head></html>", {})).toThrow();
-    expect(() => conPoliticaEnMeta(conPoliticaEnMeta(PAGINA, {}), {})).toThrow();
+    expect(() => conPoliticaEnMeta("<html><head></head></html>", {}, "index.html")).toThrow();
+    expect(() => conPoliticaEnMeta(conPoliticaEnMeta(PAGINA, {}, "index.html"), {}, "index.html")).toThrow();
   });
 });

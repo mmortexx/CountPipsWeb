@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useLang, tx, type Lang } from "@/lib/i18n";
+import { Link } from "@/components/tj/LocaleLink";
 import { Eyebrow } from "@/components/tj/Eyebrow";
 import { Reveal } from "@/components/tj/Reveal";
 import { SelloPrevisto } from "@/components/tj/SelloPrevisto";
@@ -9,8 +10,10 @@ import { PRECIO_CORE, PRECIO_PRO, equivalenciaEur } from "@/lib/precios";
 import { fmtInt } from "@/lib/trading/format";
 import { METRICAS, PROGRAMA } from "@/lib/producto";
 import { asset } from "@/lib/asset";
-import { VENTA, type Venta } from "@/lib/venta";
-import { abreCheckout, abrePagoDelEnlace } from "@/lib/paddle-checkout";
+import { VENTA } from "@/lib/venta";
+import { abrePagoDelEnlace } from "@/lib/paddle-checkout";
+import { LEMA_DE_PLAN, PAGO_SEGURO, hrefCompra } from "@/lib/compra";
+import { CLASE_BOTON } from "@/components/venta/clases";
 
 type Plan = {
   id: "core" | "pro";
@@ -67,14 +70,7 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
       id: "core",
       name: t("core"),
       price: PRECIO_CORE,
-      tagline: tx(lang, {
-        es: "El núcleo del diario para construir una operativa medible.",
-        en: "The journal core for building a measurable trading process.",
-        pt: "O núcleo do diário para construir uma operação mensurável.",
-        fr: "Le socle du journal pour bâtir un processus de trading rigoureux.",
-        de: "Der Journal-Kern für einen messbaren Trading-Prozess.",
-        it: "Il cuore del diario per costruire un’operatività misurabile.",
-      }),
+      tagline: LEMA_DE_PLAN.core[lang],
       features: coreFeatures,
       cta: VENTA ? ctaCompra(t("core")) : ctaPronto,
     },
@@ -83,14 +79,7 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
       name: t("pro"),
       price: PRECIO_PRO,
       popular: true,
-      tagline: tx(lang, {
-        es: "Para prop firms, varias cuentas, fiscalidad y análisis avanzado.",
-        en: "For prop firms, multiple accounts, tax and advanced analysis.",
-        pt: "Para prop firms, várias contas, tributação e análise avançada.",
-        fr: "Pour les prop firms, les comptes multiples, la fiscalité et l’analyse avancée.",
-        de: "Für Prop-Firms, mehrere Konten, Steuern und erweiterte Analysen.",
-        it: "Per prop firm, conti multipli, fiscalità e analisi avanzata.",
-      }),
+      tagline: LEMA_DE_PLAN.pro[lang],
       features: proFeatures,
       cta: VENTA ? ctaCompra(t("pro")) : ctaPronto,
     },
@@ -192,14 +181,7 @@ export function Pricing({ standalone = false }: { standalone?: boolean } = {}) {
         {VENTA ? (
           <Reveal delay={0.2}>
             <p className="mt-10 text-sm leading-[1.6] text-tertiary">
-              {tx(lang, {
-                es: "Pago seguro con tarjeta o PayPal a través de Paddle, nuestro revendedor. El precio está en dólares: antes de pagar verás el importe final en tu moneda, con los impuestos de tu país. Tienes 14 días para pedir la devolución completa, sin preguntas. ",
-                en: "Secure payment by card or PayPal through Paddle, our reseller. Prices are in US dollars: before you pay you will see the final amount in your currency, with your country’s taxes. You have 14 days to ask for a full refund, no questions asked. ",
-                pt: "Pagamento seguro com cartão ou PayPal pela Paddle, nossa revendedora. O preço está em dólares: antes de pagar, você verá o valor final na sua moeda, com os impostos do seu país. Você tem 14 dias para pedir o reembolso total, sem perguntas. ",
-                fr: "Paiement sécurisé par carte ou PayPal via Paddle, notre revendeur. Le prix est en dollars : avant de payer, vous verrez le montant final dans votre devise, taxes de votre pays comprises. Vous avez 14 jours pour demander un remboursement intégral, sans justification. ",
-                de: "Sichere Zahlung per Karte oder PayPal über Paddle, unseren Wiederverkäufer. Der Preis ist in US-Dollar: Vor dem Bezahlen sehen Sie den Endbetrag in Ihrer Währung, mit den Steuern Ihres Landes. Sie haben 14 Tage Zeit, eine volle Erstattung ohne Angabe von Gründen zu verlangen. ",
-                it: "Pagamento sicuro con carta o PayPal tramite Paddle, il nostro rivenditore. Il prezzo è in dollari: prima di pagare vedrai l’importo finale nella tua valuta, con le imposte del tuo paese. Hai 14 giorni per chiedere il rimborso completo, senza domande. ",
-              })}
+              {`${PAGO_SEGURO[lang]} `}
               <a
                 href={asset(lang === "es" ? "/gracias/" : "/en/gracias/")}
                 hrefLang={lang === "es" || lang === "en" ? undefined : "en"}
@@ -305,7 +287,9 @@ function PlanCard({ plan, lang }: { plan: Plan; lang: Lang }) {
         className="mt-8"
       >
         {VENTA ? (
-          <BotonCompra venta={VENTA} plan={plan} lang={lang} />
+          <Link href={hrefCompra(plan.id)} className={isPro ? CLASE_BOTON.pro : CLASE_BOTON.core}>
+            {plan.cta}
+          </Link>
         ) : (
         <button type="button" disabled className={`${isPro ? CLASE_BOTON.pro : CLASE_BOTON.core} disabled:cursor-not-allowed`}>
           {plan.cta}
@@ -329,52 +313,5 @@ function PlanCard({ plan, lang }: { plan: Plan; lang: Lang }) {
       </ul>
       </div>
     </div>
-  );
-}
-
-
-const CLASE_BOTON = {
-  pro: "group flex w-full items-center justify-center gap-2 h-12 px-6 rounded-[4px] text-[15px] font-semibold transition-colors bg-[rgb(var(--accent-base))] text-[rgb(var(--accent-ink))] hover:bg-[rgb(var(--accent-hover))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent-base)/0.6)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent disabled:cursor-progress disabled:opacity-80",
-  core: "group flex w-full items-center justify-center gap-2 h-12 px-6 rounded-[4px] text-[15px] font-semibold transition-colors bg-transparent text-primary shadow-[inset_0_0_0_1px_var(--line-2)] hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent-base)/0.6)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent disabled:cursor-progress disabled:opacity-80",
-};
-
-/* Paddle.js se pide al pulsar. Si no llega (bloqueador, sin red), se dice aquí y se puede reintentar. */
-function BotonCompra({ venta, plan, lang }: { venta: Venta; plan: Plan; lang: Lang }) {
-  const [estado, setEstado] = useState<"listo" | "abriendo" | "error">("listo");
-  const comprar = async () => {
-    setEstado("abriendo");
-    try {
-      await abreCheckout(venta, plan.id, lang);
-      setEstado("listo");
-    } catch {
-      setEstado("error");
-    }
-  };
-  return (
-    <>
-      <button
-        type="button"
-        onClick={comprar}
-        disabled={estado === "abriendo"}
-        aria-busy={estado === "abriendo"}
-        className={plan.popular ? CLASE_BOTON.pro : CLASE_BOTON.core}
-      >
-        {estado === "abriendo"
-          ? tx(lang, { es: "Abriendo el pago…", en: "Opening checkout…", pt: "Abrindo o pagamento…", fr: "Ouverture du paiement…", de: "Bezahlung wird geöffnet…", it: "Apertura del pagamento…" })
-          : plan.cta}
-      </button>
-      <p role="status" className="mt-3 mb-0 min-h-0 text-[14px] leading-[1.6] text-secondary empty:hidden">
-        {estado === "error"
-          ? tx(lang, {
-              es: "No se pudo abrir el pago. Revisa la conexión o el bloqueador de anuncios y vuelve a pulsar.",
-              en: "Checkout could not open. Check your connection or ad blocker and press again.",
-              pt: "Não foi possível abrir o pagamento. Verifique a conexão ou o bloqueador de anúncios e clique de novo.",
-              fr: "Le paiement n’a pas pu s’ouvrir. Vérifiez la connexion ou le bloqueur de publicités et cliquez à nouveau.",
-              de: "Die Bezahlung konnte nicht geöffnet werden. Prüfen Sie die Verbindung oder den Werbeblocker und klicken Sie erneut.",
-              it: "Non è stato possibile aprire il pagamento. Controlla la connessione o il blocco annunci e premi di nuovo.",
-            })
-          : ""}
-      </p>
-    </>
   );
 }

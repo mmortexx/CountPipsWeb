@@ -81,6 +81,8 @@ const EXCEPCIONES: Array<{ fichero: string; valor: number }> = [
   { fichero: "components/marketing/GuardianNew.tsx", valor: 17 },
   { fichero: "components/marketing/Navbar.tsx", valor: 17 },
   { fichero: "components/marketing/SessionClock.tsx", valor: 20 },
+  /* La marca de la cabecera de compra, del mismo tamaño que la de la barra. */
+  { fichero: "components/venta/CromoCompra.tsx", valor: 17 },
 ];
 
 /** Todos los `.tsx` de `src/`. */

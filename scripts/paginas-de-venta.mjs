@@ -7,7 +7,13 @@
 import { rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 
-export const PAGINAS_DE_VENTA = ["gracias", "en/gracias", "devoluciones", "en/devoluciones"];
+export const PAGINAS_DE_VENTA = [
+  "gracias",
+  "en/gracias",
+  "devoluciones",
+  "en/devoluciones",
+  ...["", "en/", "pt/", "fr/", "de/", "it/"].map((idioma) => `${idioma}comprar`),
+];
 
 export async function ajustaPaginasDeVenta(out, venta) {
   const faltan = [];

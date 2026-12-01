@@ -7,6 +7,8 @@ import { useLang, tx } from "@/lib/i18n";
 import { idiomasDeRuta, rutaEnIdioma } from "@/lib/locale";
 import { openGlossary, openShortcutsHelp } from "@/lib/overlays";
 import { BrandGlyph } from "@/components/tj/BrandGlyph";
+import { PieCompra } from "@/components/venta/CromoCompra";
+import { esRutaDeCompra } from "@/lib/compra";
 import { ANIO_PUBLICACION, FECHA_PUBLICACION } from "@/lib/publicacion";
 import { columnasPie } from "@/lib/pie";
 import { LOCALE_FECHA } from "@/lib/trading/format";
@@ -22,6 +24,10 @@ const REPOSITORIO = "https://github.com/mmortexx/CountPipsWeb";
  * sociales sin cuenta detrás ni indicadores de estado que no miden nada.
  */
 export function Footer() {
+  return esRutaDeCompra(usePathname()) ? <PieCompra /> : <PieDelSitio />;
+}
+
+function PieDelSitio() {
   const { t, lang, setLang } = useLang();
   const pathname = usePathname();
   const otrosIdiomas = idiomasDeRuta(pathname).filter((l) => l.codigo !== lang);

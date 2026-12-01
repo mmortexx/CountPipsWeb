@@ -28,8 +28,8 @@ export const TABLA_IDIOMAS: readonly IdiomaInfo[] = [
 
 export const IDIOMAS_NUEVOS: readonly Lang[] = ["pt", "fr", "de", "it"] as const;
 
-/** Rutas con versión en los idiomas nuevos (solo `/` y `/pricing`). */
-export const RUTAS_NUEVOS_IDIOMAS: readonly string[] = ["/", "/pricing"] as const;
+/** Rutas con versión en los idiomas nuevos: `/`, `/pricing` y, con la venta abierta, `/comprar`. */
+export const RUTAS_NUEVOS_IDIOMAS: readonly string[] = ["/", "/pricing", ...(VENTA ? ["/comprar"] : [])];
 
 /**
  * Rutas fijas que existen en inglés: de esta lista dependen los enlaces que
@@ -58,7 +58,7 @@ export const RUTAS_FIJAS_EN: readonly string[] = [
   "/cookies",
   "/terminos",
   "/aviso-legal",
-  ...(VENTA ? ["/devoluciones"] : []),
+  ...(VENTA ? ["/devoluciones", "/comprar"] : []),
   "/glosario",
   "/herramientas",
   "/guia",

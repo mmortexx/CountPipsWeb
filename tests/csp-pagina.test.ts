@@ -124,6 +124,15 @@ describe.skipIf(!existsSync(OUT) && process.env.COMPROBAR_OUT !== "1")("polític
     expect(mal).toEqual([]);
   });
 
+  // Con la venta abierta, Paddle (script, hoja y marco) solo se admite donde se
+  // carga: la página de compra y la de precios de cada idioma. Sin venta, en ninguna.
+  it("Paddle solo entra en la política de las páginas de compra y precios", () => {
+    const conPaddle = html.filter(([, h]) => /paddle\.com/.test(metaCsp(h)[0] ?? "")).map(([r]) => r);
+    expect(conPaddle.filter((r) => !/^(?:(?:en|pt|fr|de|it)\/)?(?:pricing|comprar)\/index\.html$/.test(r))).toEqual([]);
+    const compra = html.filter(([r]) => /(?:^|\/)comprar\/index\.html$/.test(r)).map(([r]) => r);
+    expect(compra.filter((r) => !conPaddle.includes(r))).toEqual([]);
+  });
+
   it("al salir hacia otro sitio solo viaja el origen, nunca la ruta", () => {
     const mal = html
       .filter(([, h]) => !/<meta\s+name="referrer"\s+content="strict-origin-when-cross-origin"\s*\/?>/i.test(h))
