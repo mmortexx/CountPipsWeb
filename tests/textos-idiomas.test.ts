@@ -199,7 +199,7 @@ describe("títulos de las portadas pt, fr, de e it", () => {
   it.each([
     ["pt", /^App de diário de trading para Windows/],
     ["fr", /journal de trading pour Windows/i],
-    ["de", /^Trading-Journal-App für Windows/],
+    ["de", /^Trading-Tagebuch-App für Windows/],
     ["it", /^App di diario di trading per Windows/],
   ] as const)("%s", (lang, busqueda) => {
     const m = metadataHome(lang);

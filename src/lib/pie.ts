@@ -44,6 +44,7 @@ const COLUMNAS: {
     title: { es: "Recursos", en: "Resources", pt: "Recursos", fr: "Ressources", de: "Ressourcen", it: "Risorse" },
     links: [
       { label: igual("FAQ"), href: "/faq" },
+      { label: { es: "Cómo llevar un diario", en: "How to keep a journal", pt: "Como manter um diário", fr: "Tenir un journal", de: "Journal führen", it: "Tenere un diario" }, href: "/guia" },
       { label: { es: "Glosario", en: "Glossary", pt: "Glossário", fr: "Glossaire", de: "Glossar", it: "Glossario" }, href: "/glosario" },
       { label: { es: "Herramientas", en: "Tools", pt: "Ferramentas", fr: "Outils", de: "Tools", it: "Strumenti" }, href: "/herramientas" },
       { label: { es: "Test de disciplina", en: "Discipline test", pt: "Teste de disciplina", fr: "Test de discipline", de: "Disziplintest", it: "Test di disciplina" }, href: "/test" },

@@ -65,6 +65,7 @@ const ALIAS_INGLES: Record<string, string> = {
   "risk-reward-ratio": "risk-reward",
   "limit-order": "limit order",
   "market-order": "market order",
+  expectancy: "expectancy",
 };
 
 /** El nombre español con su alias inglés, si lo tiene: «Deslizamiento (slippage)». */

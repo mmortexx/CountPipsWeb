@@ -35,7 +35,7 @@ const breadcrumbSchema = {
 const faqSchema = jsonLdFaq(pricingFaq("es"));
 
 /** Una sola descripción para el buscador, las redes y X. */
-const DESCRIPCION = `Precios del diario de trading CountPips para Windows: Core ${fmtMoney(PRECIO_CORE, "es", { decimals: 0 })} y Pro ${fmtMoney(PRECIO_PRO, "es", { decimals: 0 })}, previstos de lanzamiento. Antes, prueba la demo sin registro.`;
+const DESCRIPCION = `Diario de trading para Windows con pago único previsto, sin suscripción: Core ${fmtMoney(PRECIO_CORE, "es", { decimals: 0 })} y Pro ${fmtMoney(PRECIO_PRO, "es", { decimals: 0 })}, previstos de lanzamiento. Antes, prueba la demo.`;
 
 export const metadata: Metadata = {
   title: "Precios del diario de trading",

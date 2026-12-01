@@ -35,9 +35,9 @@ export function Hero({ producto }: { producto?: ReactNode }) {
             {tx(lang, {
               es: "Diario de trading para Windows",
               en: "Trading journal for Windows",
-              pt: "Diário de trading para Windows",
+              pt: "Diário de trade para Windows",
               fr: "Journal de trading pour Windows",
-              de: "Trading-Journal für Windows",
+              de: "Trading-Tagebuch für Windows",
               it: "Diario di trading per Windows",
             })}
             <span className="sr-only">.</span>

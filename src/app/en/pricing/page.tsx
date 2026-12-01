@@ -20,7 +20,7 @@ const breadcrumbSchema = {
 const faqSchema = jsonLdFaq(pricingFaq("en"));
 
 /** One description for search, social cards and X. */
-const DESCRIPCION = `CountPips trading journal pricing for Windows: Core ${fmtMoney(PRECIO_CORE, "en", { decimals: 0 })} and Pro ${fmtMoney(PRECIO_PRO, "en", { decimals: 0 })}, planned launch prices. Try the demo first, no sign-up.`;
+const DESCRIPCION = `Trading journal for Windows with a planned one-time payment, no subscription: Core ${fmtMoney(PRECIO_CORE, "en", { decimals: 0 })} and Pro ${fmtMoney(PRECIO_PRO, "en", { decimals: 0 })}, planned launch prices. Try the demo first.`;
 
 export const metadata: Metadata = {
   title: "Trading journal pricing",

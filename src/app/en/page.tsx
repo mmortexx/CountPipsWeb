@@ -10,7 +10,7 @@ import { METRICAS } from "@/lib/producto";
  * sección elige idioma con `useLang()`, que deriva "en" de esta dirección. Este
  * fichero solo aporta los metadatos que ven buscadores y enlaces compartidos.
  */
-const PAGE_DESCRIPTION = `Trading journal for Windows: ${METRICAS} metrics, a discipline guardian and your data on your machine. Try the demo, no sign-up.`;
+const PAGE_DESCRIPTION = `Trading journal for Windows PCs: ${METRICAS} metrics, a discipline guardian and your data on your machine. Try the demo, no sign-up.`;
 
 export const metadata: Metadata = {
   title: { absolute: "Trading journal app for Windows — CountPips" },

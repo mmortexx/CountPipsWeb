@@ -42,7 +42,7 @@ export const META_POR_IDIOMA: Record<IdiomaNuevo, MetaIdioma> = {
     lema: "Opere como uma mesa institucional.",
     queEs: "Diário de trading para Windows",
     queTrae: `${METRICAS} métricas, um guardião de disciplina e seus dados na sua máquina.`,
-    invitacion: "Experimente a demo sem cadastro.",
+    invitacion: "Experimente a demo do diário de trade, sem cadastro.",
     planes: "Dois planos: Core e Pro.",
     previstos: "Preços previstos de lançamento",
     pricingTitle: "Preços do diário de trading",
@@ -70,7 +70,7 @@ export const META_POR_IDIOMA: Record<IdiomaNuevo, MetaIdioma> = {
     breadcrumbPricing: "Tarifs",
   },
   de: {
-    homeTitle: "Trading-Journal-App für Windows — CountPips",
+    homeTitle: "Trading-Tagebuch-App für Windows — CountPips",
     lema: "Traden wie ein institutioneller Desk.",
     queEs: "Trading-Journal für Windows",
     queTrae: `${METRICAS} Kennzahlen, ein Disziplin-Wächter und Ihre Daten auf Ihrem Rechner.`,

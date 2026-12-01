@@ -162,7 +162,8 @@ Chromium sin ventana va a ~60 Hz y no ve tirones a más frecuencia.
 - `src/components/tj/`: maqueta, navegación, capas, capturas reales.
 - `src/components/marketing/` y `herramientas/`: secciones de producto y calculadoras.
 - `src/components/demo/`: la demo interactiva.
-- `src/components/glosario/`, `legal/`, `beta/`: sus páginas.
+- `src/components/glosario/`, `legal/`, `beta/`, `guia/`: sus páginas (la guía «Cómo llevar
+  un diario de trading» sale de `src/lib/guia.ts`).
 - `src/hooks/`: hooks compartidos (`use-viaje` anima la demo sin librería).
 - `src/lib/`: idioma, tema, glosario, FAQ, formularios, sitio.
 - `src/lib/trading/`: motor cuantitativo y datos de la demo.
