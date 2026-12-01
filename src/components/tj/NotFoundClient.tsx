@@ -8,6 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { withLocale } from "@/lib/locale";
 import { PRECIO_CORE, PRECIO_PRO } from "@/lib/precios";
 import { fmtMoney } from "@/lib/trading/format";
+import { VENTA } from "@/lib/venta";
 import { destinoDeBusqueda } from "@/lib/busqueda";
 
 /**
@@ -40,8 +41,8 @@ export function NotFoundClient() {
       href: "/pricing",
       label: es ? "Precios" : "Pricing",
       desc: es
-        ? `Core ${fmtMoney(PRECIO_CORE, "es", { decimals: 0 })} y Pro ${fmtMoney(PRECIO_PRO, "es", { decimals: 0 })}, precios de lanzamiento previstos.`
-        : `Core ${fmtMoney(PRECIO_CORE, "en", { decimals: 0 })} and Pro ${fmtMoney(PRECIO_PRO, "en", { decimals: 0 })}, planned launch prices.`,
+        ? `Core ${fmtMoney(PRECIO_CORE, "es", { decimals: 0 })} y Pro ${fmtMoney(PRECIO_PRO, "es", { decimals: 0 })}, ${VENTA ? "pago único" : "precios de lanzamiento previstos"}.`
+        : `Core ${fmtMoney(PRECIO_CORE, "en", { decimals: 0 })} and Pro ${fmtMoney(PRECIO_PRO, "en", { decimals: 0 })}, ${VENTA ? "one-time payment" : "planned launch prices"}.`,
     },
   ];
 

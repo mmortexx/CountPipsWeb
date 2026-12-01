@@ -342,7 +342,8 @@ describe("lo que se le dice al buscador es lo que dice la página", () => {
   it("no se anuncia una forma de pago que no existe", async () => {
     // No hay compra ni pasarela integrada (los precios son previstos): nombrar
     // una marca de pago obliga a revisar lo que promete la web.
-    const MARCAS = /\b(paypal|stripe|braintree|checkout\.com)\b/i;
+    // PayPal sí: con la venta abierta es un método del checkout de Paddle.
+    const MARCAS = /\b(stripe|braintree|checkout\.com)\b/i;
     const fuentes: string[] = [];
     const recorrer = (dir: string) => {
       for (const entrada of readdirSync(join(RAIZ, dir))) {

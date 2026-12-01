@@ -10,8 +10,16 @@ import { join } from "node:path";
 import { TABLA_IDIOMAS } from "../src/lib/locale.ts";
 import nextEnv from "@next/env";
 import { cabecerasConPolitica, conPoliticaEnMeta, entornoDeCompilacion, politica } from "../src/lib/csp.ts";
+import { ajustaPaginasDeVenta } from "./paginas-de-venta.mjs";
 
 const OUT = "out";
+
+/* 0 · Las páginas de venta (gracias, devoluciones) solo quedan con la venta
+   abierta. Con los mismos `.env*` que leyó `next build` (ver el paso 4). */
+nextEnv.loadEnvConfig(process.cwd());
+const entorno = entornoDeCompilacion(process.env);
+const quitadas = await ajustaPaginasDeVenta(OUT, entorno.venta);
+console.log(`[postbuild] venta ${entorno.venta ? "abierta: páginas de venta publicadas" : `cerrada: quitadas ${quitadas.join(", ")}`}.`);
 
 /* 1 · El idioma de las páginas en otros idiomas.
    El layout raíz es el único que renderiza `<html>` y no sabe qué ruta sirve
@@ -290,8 +298,6 @@ console.log(
    las huellas. */
 // Los mismos `.env*` que leyó `next build` (este es otro proceso): sin esto, una
 // dirección puesta solo en `.env.local` viajaría en el JS y la política la bloquearía.
-nextEnv.loadEnvConfig(process.cwd());
-const entorno = entornoDeCompilacion(process.env);
 const rutaCabeceras = join(OUT, "_headers");
 await writeFile(rutaCabeceras, cabecerasConPolitica(await readFile(rutaCabeceras, "utf8"), entorno));
 const conPolitica = await ficheros(OUT, (n) => n.endsWith(".html"));

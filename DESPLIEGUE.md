@@ -96,6 +96,65 @@ Una variable vacía o en blanco cuenta como si no existiera
 viajan en el JavaScript de la página y solo permiten añadir solicitudes, no
 leerlas.
 
+## La venta con Paddle
+
+Paddle Billing vende como revendedor (*merchant of record*): cobra, factura,
+aplica los impuestos de cada país y gestiona las devoluciones. La web solo abre
+su checkout. La clave de licencia **no** la firma esta web: la firma y la enseña
+la tienda de la app (`03-mvp/tienda` del repositorio de la app), en
+`<tienda>/exito?txn=…`, a partir del número de compra que avisa Paddle.
+
+Variables (`src/lib/venta.ts`), las cinco o ninguna:
+
+| Variable | Qué es |
+|---|---|
+| `NEXT_PUBLIC_PADDLE_ENTORNO` | `sandbox` (pruebas, nada cobra) o `live` |
+| `NEXT_PUBLIC_PADDLE_TOKEN` | *Client-side token* de Paddle (`test_…` en sandbox, `live_…` en real). Es público |
+| `NEXT_PUBLIC_PADDLE_PRECIO_CORE` / `_PRO` | Id de cada precio del catálogo de Paddle (`pri_…`) |
+| `NEXT_PUBLIC_TIENDA_URL` | Dirección de la tienda que enseña la clave (https) |
+| `NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR` | Opcional y apagada: id de un descuento de Paddle (`dsc_…`) que el checkout aplica solo |
+
+- Con **ninguna**, la venta está cerrada: la web es la de siempre (botones a
+  `/beta`, precios «previstos»), y `postbuild` borra `/gracias` y `/devoluciones`.
+- Con **unas sí y otras no**, o con formatos que no casan (un token `test_` con
+  `live`, una tienda en `http`), la compilación falla.
+- Con **todas**: botones «Comprar» en las páginas de precios de los seis idiomas,
+  textos legales de compra, `/devoluciones` en el pie y `/gracias` (las compras
+  de ese navegador). Paddle.js se descarga al pulsar «Comprar», no antes. La CSP
+  abre su script, su hoja y su marco; COOP pasa a `same-origin-allow-popups`
+  (la ventana de PayPal) y `Permissions-Policy` da `payment` al marco de Paddle.
+  La telemetría de Paddle.js (Sentry) queda bloqueada a propósito.
+
+Los precios de la web salen de `src/lib/precios.ts`; los del catálogo de Paddle
+se crean a mano con las mismas cifras, en dólares y como pago único.
+
+### Ponerlo en marcha en sandbox (lo hace el titular)
+
+1. Crear la cuenta de pruebas en `sandbox-vendors.paddle.com`.
+2. *Catalog → Products*: un producto «CountPips Core» y otro «CountPips Pro»,
+   cada uno con un precio único (*one-time*) en USD con la cifra de `precios.ts`.
+   Copiar los dos `pri_…`.
+3. *Developer tools → Authentication*: crear un *client-side token* y copiar el
+   `test_…`. La *API key* y el secreto del webhook **no** van en la web: son
+   de la tienda y se guardan como secretos de su Worker.
+4. *Checkout → Checkout settings*: poner `https://countpips.com/pricing/` como
+   *default payment link* (sin él, el checkout falla con «Something went wrong»).
+5. *Developer tools → Notifications*: el destino del webhook es la tienda, no
+   esta web (lo configura quien migre la tienda).
+6. Probar en local con un `.env.local` con las cinco variables y la tarjeta de
+   pruebas de Paddle. En Cloudflare Pages, solo en una rama de prueba, no en
+   producción.
+
+### Pasar a real
+
+Cuenta real de Paddle aprobada (verificación del titular y del dominio en
+*Settings → Website approval*: Paddle revisa que la web tenga términos,
+devoluciones y privacidad en la navegación, el nombre legal del vendedor en los
+términos y precios iguales a los del catálogo), catálogo recreado en real,
+token `live_…`, la tienda en su entorno real y una compra de prueba con un
+descuento del 100 %. Después, las cinco variables en *Settings → Variables and
+secrets* de producción y volver a publicar.
+
 ## El dominio
 
 `countpips.com` está registrado en Cloudflare Registrar (renovación automática)

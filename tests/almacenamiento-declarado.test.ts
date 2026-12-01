@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { documentoPorSlug } from "@/lib/legal/documentos";
+import { documentosLegales } from "@/lib/legal/documentos";
+import { configuracionVenta } from "@/lib/venta";
+import { VENTA_SANDBOX } from "./utils/venta-sandbox";
 
 // La política de cookies promete «todo lo que se guarda, sin excepción»: se
 // cuentan las claves que el código escribe en el navegador y las filas de la tabla.
+// Con la venta abierta están todas las claves del código (también la de las compras).
 
 function fuentes(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -20,7 +23,8 @@ const escrituras = fuentes(join(process.cwd(), "src")).flatMap((f) =>
   ),
 );
 
-const tabla = documentoPorSlug("cookies")
+const tabla = documentosLegales(configuracionVenta(VENTA_SANDBOX))
+  .find((d) => d.slug === "cookies")
   ?.secciones.find((s) => s.tituloEs.startsWith("Todo lo que se guarda"))
   ?.bloques.find((b) => b.tipo === "tabla");
 const filas = tabla?.tipo === "tabla" ? tabla.filas : [];

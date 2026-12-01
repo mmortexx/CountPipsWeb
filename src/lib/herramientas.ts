@@ -41,6 +41,34 @@ export const CAMINOS_MONTE_CARLO = 300;
 /** Intentos que juega el simulador de prueba de fondeo. */
 export const CAMINOS_FONDEO = 2000;
 
+/** Los textos de la calculadora de ahorro: «precios previstos» con la venta cerrada, pago único con ella abierta. */
+export function textosAhorro(venta: Venta | null) {
+  const core = (lang: "es" | "en") => fmtMoney(PRECIO_CORE, lang, { decimals: 0 });
+  const pro = (lang: "es" | "en") => fmtMoney(PRECIO_PRO, lang, { decimals: 0 });
+  if (venta) {
+    return {
+      h1Es: "Compáralo con una suscripción.",
+      h1En: "Compare it with a subscription.",
+      subtituloEs: `Core ${core("es")} y Pro ${pro("es")} son un pago único, en dólares. Introduce una alternativa mensual para comparar el coste a lo largo de los años.`,
+      subtituloEn: `Core ${core("en")} and Pro ${pro("en")} are one-time payments, in US dollars. Enter a monthly alternative to compare the cost over the years.`,
+      resumenEs: "Cómo se compara un coste mensual con el pago único de CountPips.",
+      resumenEn: "How a monthly cost compares with the one-time payment for CountPips.",
+      descripcionEs: "Compara un coste mensual con el pago único de CountPips, Core o Pro, a lo largo de los años.",
+      descripcionEn: "Compare a monthly cost with the one-time payment for CountPips, Core or Pro, over the years.",
+    };
+  }
+  return {
+    h1Es: "Una referencia, no una oferta.",
+    h1En: "A reference, not an offer.",
+    subtituloEs: `Core ${core("es")} y Pro ${pro("es")} son precios previstos de lanzamiento. Introduce una alternativa mensual para comparar escenarios, sin que el resultado sea una oferta de compra.`,
+    subtituloEn: `Core ${core("en")} and Pro ${pro("en")} are planned launch prices. Enter a monthly alternative to compare scenarios; the result is not a purchase offer.`,
+    resumenEs: "Cómo se compara un coste mensual con los precios previstos de lanzamiento.",
+    resumenEn: "How a monthly cost compares with the planned launch prices.",
+    descripcionEs: "Compara un coste mensual con los precios previstos de lanzamiento de CountPips, sin convertir el resultado en una oferta de compra.",
+    descripcionEn: "Compare a monthly cost with the planned CountPips launch prices; the result is not a purchase offer.",
+  };
+}
+
 export const HERRAMIENTAS: Herramienta[] = [
   {
     slug: "calculadora-de-riesgo",
@@ -207,20 +235,9 @@ export const HERRAMIENTAS: Herramienta[] = [
     componente: "SavingsCalculator",
     tituloEs: "Pago único o suscripción: escenario de coste",
     tituloEn: "One-time payment vs subscription: cost scenario",
-    h1Es: "Una referencia, no una oferta.",
-    h1En: "A reference, not an offer.",
-    subtituloEs:
-      `Core ${fmtMoney(PRECIO_CORE, "es", { decimals: 0 })} y Pro ${fmtMoney(PRECIO_PRO, "es", { decimals: 0 })} son precios previstos de lanzamiento. Introduce una alternativa mensual para comparar escenarios, sin que el resultado sea una oferta de compra.`,
-    subtituloEn:
-      `Core ${fmtMoney(PRECIO_CORE, "en", { decimals: 0 })} and Pro ${fmtMoney(PRECIO_PRO, "en", { decimals: 0 })} are planned launch prices. Enter a monthly alternative to compare scenarios; the result is not a purchase offer.`,
-    resumenEs: "Cómo se compara un coste mensual con los precios previstos de lanzamiento.",
-    resumenEn: "How a monthly cost compares with the planned launch prices.",
+    ...textosAhorro(VENTA),
     entregaEs: "Escenario de coste",
     entregaEn: "Cost scenario",
-    descripcionEs:
-      "Compara un coste mensual con los precios previstos de lanzamiento de CountPips, sin convertir el resultado en una oferta de compra.",
-    descripcionEn:
-      "Compare a monthly cost with the planned CountPips launch prices; the result is not a purchase offer.",
   },
   {
     slug: "impacto-de-comisiones",
@@ -252,6 +269,7 @@ const EN_LETRA: Record<"es" | "en", string[]> = {
 import type { Lang } from "@/lib/locale";
 import { PRECIO_CORE, PRECIO_PRO } from "@/lib/precios";
 import { fmtInt, fmtMoney } from "@/lib/trading/format";
+import { VENTA, type Venta } from "@/lib/venta";
 
 /** Un número pequeño en letra (en femenino en español); a partir de trece, en cifra. */
 export function enLetra(n: number, lang: Lang): string {

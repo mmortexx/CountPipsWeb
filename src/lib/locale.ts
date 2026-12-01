@@ -1,3 +1,5 @@
+import { VENTA } from "./venta.ts";
+
 export type Lang = "es" | "en" | "pt" | "fr" | "de" | "it";
 
 export interface IdiomaInfo {
@@ -57,6 +59,7 @@ export const RUTAS_FIJAS_EN: readonly string[] = [
   "/cookies",
   "/terminos",
   "/aviso-legal",
+  ...(VENTA ? ["/devoluciones"] : []),
   "/glosario",
   "/herramientas",
 ];

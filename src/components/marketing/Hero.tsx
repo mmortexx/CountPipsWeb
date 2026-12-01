@@ -5,6 +5,17 @@ import { Link } from "@/components/tj/LocaleLink";
 import { useLang, tx } from "@/lib/i18n";
 import { Palabras } from "@/components/tj/Palabras";
 import { PROGRAMA, METRICAS } from "@/lib/producto";
+import { VENTA } from "@/lib/venta";
+
+/* Lo mismo con la venta abierta: ya no es «previsto». */
+const DATOS_VENTA = {
+  es: "A la venta: pago único, sin suscripción. Sin servidores de CountPips: tus operaciones, en tu equipo. Demo sin registro.",
+  en: "On sale now: one-time payment, no subscription. No CountPips servers: your trades, on your machine. Demo without sign-up.",
+  pt: "À venda: pagamento único, sem assinatura. Sem servidores do CountPips: suas operações, na sua máquina. Demo sem cadastro.",
+  fr: "En vente\u00a0: paiement unique, sans abonnement. Aucun serveur CountPips\u00a0: vos opérations, sur votre machine. Démo sans inscription.",
+  de: "Jetzt erhältlich: Einmalzahlung, kein Abo. Keine CountPips-Server: Ihre Trades bleiben auf Ihrem Rechner. Demo ohne Registrierung.",
+  it: "In vendita: pagamento unico, nessun abbonamento. Nessun server CountPips: le tue operazioni restano sul tuo computer. Demo senza registrazione.",
+};
 
 /**
  * Hero — sección `#top`. Titular centrado, dos llamadas y, debajo, lo que
@@ -16,7 +27,7 @@ export function Hero({ producto }: { producto?: ReactNode }) {
 
   /* Las tres diferencias frente a otros diarios, juntas y en voz baja.
      «Previsto» porque la venta no está abierta. */
-  const datos = tx(lang, {
+  const datos = VENTA ? tx(lang, DATOS_VENTA) : tx(lang, {
     es: "Aún no está a la venta: pago único previsto, sin suscripción. Sin servidores de CountPips: tus operaciones, en tu equipo. Demo sin registro.",
     en: "Not on sale yet: planned one-time payment, no subscription. No CountPips servers: your trades, on your machine. Demo without sign-up.",
     pt: "Ainda não está à venda: pagamento único previsto, sem assinatura. Sem servidores do CountPips: suas operações, na sua máquina. Demo sem cadastro.",

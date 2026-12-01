@@ -175,7 +175,8 @@ describe("Dimension D9 & D10: Security, Privacy & Editorial Tone", () => {
     });
 
     it("D9-T1-5: Pricing honesty & zero phantom payment processor claims", () => {
-      const phantomPaymentGateways = /\b(paypal|stripe|braintree|checkout\.com)\b/i;
+      // PayPal sí: con la venta abierta es un método del checkout de Paddle.
+      const phantomPaymentGateways = /\b(stripe|braintree|checkout\.com)\b/i;
       const files = todasLasFuentes("src");
       const foundGateways: string[] = [];
 
