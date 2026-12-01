@@ -254,20 +254,19 @@ for (const ruta of htmls) {
     // Relativa: las redes la descartan.
     sinImagen.push(`${ruta} — imagen social con URL relativa`);
   } else {
-    // La tarjeta debe estar en el idioma de su página: la de raíz es española, el resto internacionales.
+    // La tarjeta debe estar en el idioma de su página: cada idioma trae las suyas.
     const relativa = ruta.replace(/\\/g, "/").replace(new RegExp(`^${OUT}/`), "");
-    const esInternacional = TABLA_IDIOMAS.some(
-      (i) => i.codigo !== "es" && (relativa === `${i.codigo}/index.html` || relativa.startsWith(`${i.codigo}/`)),
-    );
+    const otros = TABLA_IDIOMAS.filter((i) => i.codigo !== "es").map((i) => i.codigo);
+    const idiomaPagina = otros.find((c) => relativa.startsWith(`${c}/`)) ?? "es";
     const m = html.match(/property="og:image" content="([^"]+)"/);
     if (m) {
       const camino = m[1].split("?")[0].replace(/^https?:\/\/[^/]+/, "");
-      // Se busca `/en/` en cualquier posición y no tras el prefijo del entorno,
+      // El idioma se busca en cualquier posición y no tras el prefijo del entorno,
       // que está vacío en local mientras las URLs ya lo llevan desde `SITE_URL`.
-      const bajoEn = /\/en\//.test(camino);
-      if (esInternacional !== bajoEn) {
+      const idiomaTarjeta = camino.match(new RegExp(`/(${otros.join("|")})/`))?.[1] ?? "es";
+      if (idiomaPagina !== idiomaTarjeta) {
         sinImagen.push(
-          `${ruta} — tarjeta en el idioma equivocado: la página es ${esInternacional ? "internacional" : "española"} y anuncia ${camino}`,
+          `${ruta} — tarjeta en el idioma equivocado: la página está en «${idiomaPagina}» y anuncia ${camino}`,
         );
       }
     }

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { CAJA_MARCA, TRAZO_MARCA } from "@/components/tj/BrandGlyph";
 import { INITIAL_BALANCE_CONST, METRICS } from "@/lib/trading/data";
+import type { Lang } from "@/lib/locale";
 
 /**
  * Tarjeta para compartir (Open Graph y X), la misma pieza en cada ruta con
@@ -65,11 +66,15 @@ const CURVA = (() => {
   ).toString("base64")}`;
 })();
 
-export type Tarjeta = { antetitulo: string; titulo: string; subtitulo: string; lang?: "es" | "en" };
+export type Tarjeta = { antetitulo: string; titulo: string; subtitulo: string; lang?: Lang };
 
-const ROTULOS = {
+const ROTULOS: Record<Lang, { pie: string; muestra: string }> = {
   es: { pie: "Windows 10 y 11 · tus datos en tu equipo", muestra: "Curva de la demo, datos de muestra" },
   en: { pie: "Windows 10 and 11 · your data on your machine", muestra: "Demo equity curve, sample data" },
+  pt: { pie: "Windows 10 e 11 · seus dados na sua máquina", muestra: "Curva da demo, dados de amostra" },
+  fr: { pie: "Windows 10 et 11 · vos données sur votre machine", muestra: "Courbe de la démo, données d’exemple" },
+  de: { pie: "Windows 10 und 11 · Ihre Daten auf Ihrem Rechner", muestra: "Kurve der Demo, Beispieldaten" },
+  it: { pie: "Windows 10 e 11 · i tuoi dati sulla tua macchina", muestra: "Curva della demo, dati di esempio" },
 };
 
 export function tarjetaSocial({ antetitulo, titulo, subtitulo, lang = "es" }: Tarjeta) {

@@ -8,10 +8,18 @@ import { localesAlternos, ogLocaleDe } from "@/lib/locale";
 interface MetaIdioma {
   /** Título de la pestaña y del buscador: la búsqueda que persigue, como en es y en. */
   homeTitle: string;
-  /** Eslogan para las tarjetas sociales. */
-  homeSlogan: string;
-  /** Buscador, Open Graph y X: una sola descripción; el eslogan ya dice «institucional». */
-  homeDescription: string;
+  /** Lema de portada: titular de la tarjeta social y, tras la marca, título para compartir. */
+  lema: string;
+  /** Qué es: abre la descripción y es el antetítulo de la tarjeta. */
+  queEs: string;
+  /** Qué trae, en una frase: sigue a `queEs` en la descripción y es el subtítulo de la tarjeta. */
+  queTrae: string;
+  /** Invitación final de la descripción. */
+  invitacion: string;
+  /** Titular de la tarjeta de precios. */
+  planes: string;
+  /** «Precios previstos de lanzamiento», que precede a las cifras. */
+  previstos: string;
   pricingTitle: string;
   pricingDescription: string;
   pricingTwitterDesc: string;
@@ -19,15 +27,27 @@ interface MetaIdioma {
   breadcrumbPricing: string;
 }
 
-export const META_POR_IDIOMA: Record<"pt" | "fr" | "de" | "it", MetaIdioma> = {
+type IdiomaNuevo = "pt" | "fr" | "de" | "it";
+
+/** «Core … · Pro …» con los precios de `precios.ts` en el formato de cada idioma. */
+const cifras = (lang: IdiomaNuevo) =>
+  `Core ${fmtMoney(PRECIO_CORE, lang, { decimals: 0 })} · Pro ${fmtMoney(PRECIO_PRO, lang, { decimals: 0 })}`;
+
+/** El francés separa los dos puntos con un espacio fino que no se parte. */
+const dosPuntos = (lang: IdiomaNuevo) => (lang === "fr" ? "\u00a0:" : ":");
+
+export const META_POR_IDIOMA: Record<IdiomaNuevo, MetaIdioma> = {
   pt: {
     homeTitle: "App de diário de trading para Windows — CountPips",
-    homeSlogan: "CountPips — Opere como uma mesa institucional.",
-    homeDescription:
-      `Diário de trading para Windows: ${METRICAS} métricas, um guardião de disciplina e seus dados na sua máquina. Experimente a demo sem cadastro.`,
+    lema: "Opere como uma mesa institucional.",
+    queEs: "Diário de trading para Windows",
+    queTrae: `${METRICAS} métricas, um guardião de disciplina e seus dados na sua máquina.`,
+    invitacion: "Experimente a demo sem cadastro.",
+    planes: "Dois planos: Core e Pro.",
+    previstos: "Preços previstos de lançamento",
     pricingTitle: "Preços do diário de trading",
     pricingDescription:
-      `Demo interativa sem cadastro. Preços previstos de lançamento: Core ${fmtMoney(PRECIO_CORE, "pt", { decimals: 0 })} · Pro ${fmtMoney(PRECIO_PRO, "pt", { decimals: 0 })}.`,
+      `Demo interativa sem cadastro. Preços previstos de lançamento: ${cifras("pt")}.`,
     pricingTwitterDesc:
       `Demo interativa sem cadastro. Core ${fmtMoney(PRECIO_CORE, "pt", { decimals: 0 })} · Pro ${fmtMoney(PRECIO_PRO, "pt", { decimals: 0 })} como preços previstos de lançamento.`,
     breadcrumbHome: "Início",
@@ -35,12 +55,15 @@ export const META_POR_IDIOMA: Record<"pt" | "fr" | "de" | "it", MetaIdioma> = {
   },
   fr: {
     homeTitle: "Application de journal de trading pour Windows — CountPips",
-    homeSlogan: "CountPips — Tradez comme un desk institutionnel.",
-    homeDescription:
-      `Journal de trading pour Windows\u00a0: ${METRICAS} métriques, un gardien de discipline et vos données sur votre machine. Essayez la démo sans inscription.`,
+    lema: "Tradez comme un desk institutionnel.",
+    queEs: "Journal de trading pour Windows",
+    queTrae: `${METRICAS} métriques, un gardien de discipline et vos données sur votre machine.`,
+    invitacion: "Essayez la démo sans inscription.",
+    planes: "Deux formules\u00a0: Core et Pro.",
+    previstos: "Tarifs de lancement prévus",
     pricingTitle: "Tarifs du journal de trading",
     pricingDescription:
-      `Démo interactive sans inscription. Tarifs de lancement prévus\u00a0: Core ${fmtMoney(PRECIO_CORE, "fr", { decimals: 0 })} · Pro ${fmtMoney(PRECIO_PRO, "fr", { decimals: 0 })}.`,
+      `Démo interactive sans inscription. Tarifs de lancement prévus\u00a0: ${cifras("fr")}.`,
     pricingTwitterDesc:
       `Démo interactive sans inscription. Core ${fmtMoney(PRECIO_CORE, "fr", { decimals: 0 })} · Pro ${fmtMoney(PRECIO_PRO, "fr", { decimals: 0 })} comme tarifs de lancement prévus.`,
     breadcrumbHome: "Accueil",
@@ -48,12 +71,15 @@ export const META_POR_IDIOMA: Record<"pt" | "fr" | "de" | "it", MetaIdioma> = {
   },
   de: {
     homeTitle: "Trading-Journal-App für Windows — CountPips",
-    homeSlogan: "CountPips — Traden wie ein institutioneller Desk.",
-    homeDescription:
-      `Trading-Journal für Windows: ${METRICAS} Kennzahlen, ein Disziplin-Wächter und Ihre Daten auf Ihrem Rechner. Testen Sie die Demo ohne Registrierung.`,
+    lema: "Traden wie ein institutioneller Desk.",
+    queEs: "Trading-Journal für Windows",
+    queTrae: `${METRICAS} Kennzahlen, ein Disziplin-Wächter und Ihre Daten auf Ihrem Rechner.`,
+    invitacion: "Testen Sie die Demo ohne Registrierung.",
+    planes: "Zwei Stufen: Core und Pro.",
+    previstos: "Geplante Einführungspreise",
     pricingTitle: "Trading-Journal Preise",
     pricingDescription:
-      `Interaktive Demo ohne Registrierung. Geplante Einführungspreise: Core ${fmtMoney(PRECIO_CORE, "de", { decimals: 0 })} · Pro ${fmtMoney(PRECIO_PRO, "de", { decimals: 0 })}.`,
+      `Interaktive Demo ohne Registrierung. Geplante Einführungspreise: ${cifras("de")}.`,
     pricingTwitterDesc:
       `Interaktive Demo ohne Registrierung. Core ${fmtMoney(PRECIO_CORE, "de", { decimals: 0 })} · Pro ${fmtMoney(PRECIO_PRO, "de", { decimals: 0 })} als geplante Einführungspreise.`,
     breadcrumbHome: "Startseite",
@@ -61,12 +87,15 @@ export const META_POR_IDIOMA: Record<"pt" | "fr" | "de" | "it", MetaIdioma> = {
   },
   it: {
     homeTitle: "App di diario di trading per Windows — CountPips",
-    homeSlogan: "CountPips — Opera come un desk istituzionale.",
-    homeDescription:
-      `Diario di trading per Windows: ${METRICAS} metriche, un guardiano della disciplina e i tuoi dati sulla tua macchina. Prova la demo senza registrazione.`,
+    lema: "Opera come un desk istituzionale.",
+    queEs: "Diario di trading per Windows",
+    queTrae: `${METRICAS} metriche, un guardiano della disciplina e i tuoi dati sulla tua macchina.`,
+    invitacion: "Prova la demo senza registrazione.",
+    planes: "Due livelli: Core e Pro.",
+    previstos: "Prezzi di lancio previsti",
     pricingTitle: "Prezzi del diario di trading",
     pricingDescription:
-      `Demo interattiva senza registrazione. Prezzi di lancio previsti: Core ${fmtMoney(PRECIO_CORE, "it", { decimals: 0 })} · Pro ${fmtMoney(PRECIO_PRO, "it", { decimals: 0 })}.`,
+      `Demo interattiva senza registrazione. Prezzi di lancio previsti: ${cifras("it")}.`,
     pricingTwitterDesc:
       `Demo interattiva senza registrazione. Core ${fmtMoney(PRECIO_CORE, "it", { decimals: 0 })} · Pro ${fmtMoney(PRECIO_PRO, "it", { decimals: 0 })} come prezzi di lancio previsti.`,
     breadcrumbHome: "Home",
@@ -74,18 +103,39 @@ export const META_POR_IDIOMA: Record<"pt" | "fr" | "de" | "it", MetaIdioma> = {
   },
 };
 
-export function metadataHome(lang: "pt" | "fr" | "de" | "it"): Metadata {
+/** «CountPips — lema», para compartir. */
+const eslogan = (meta: MetaIdioma) => `CountPips — ${meta.lema}`;
+
+/** Buscador, Open Graph y X: una sola descripción; el lema ya dice «institucional». */
+function descripcionHome(lang: IdiomaNuevo): string {
+  const m = META_POR_IDIOMA[lang];
+  return `${m.queEs}${dosPuntos(lang)} ${m.queTrae} ${m.invitacion}`;
+}
+
+/** Textos de la tarjeta social de portada, de la misma fuente que la página. */
+export function tarjetaPortada(lang: IdiomaNuevo) {
+  const m = META_POR_IDIOMA[lang];
+  return { lang, antetitulo: m.queEs, titulo: m.lema, subtitulo: m.queTrae };
+}
+
+/** Textos de la tarjeta social de precios. */
+export function tarjetaPrecios(lang: IdiomaNuevo) {
+  const m = META_POR_IDIOMA[lang];
+  return { lang, antetitulo: m.breadcrumbPricing, titulo: m.planes, subtitulo: `${m.previstos}${dosPuntos(lang)} ${cifras(lang)}.` };
+}
+
+export function metadataHome(lang: IdiomaNuevo): Metadata {
   const meta = META_POR_IDIOMA[lang];
   return {
     title: { absolute: meta.homeTitle },
-    description: meta.homeDescription,
+    description: descripcionHome(lang),
     alternates: {
       canonical: `${SITE_URL}/${lang}/`,
       languages: hreflangDe("/"),
     },
     openGraph: {
-      title: meta.homeSlogan,
-      description: meta.homeDescription,
+      title: eslogan(meta),
+      description: descripcionHome(lang),
       url: `${SITE_URL}/${lang}/`,
       type: "website",
       siteName: "CountPips",
@@ -94,13 +144,13 @@ export function metadataHome(lang: "pt" | "fr" | "de" | "it"): Metadata {
     },
     twitter: {
       card: "summary_large_image",
-      title: meta.homeSlogan,
-      description: meta.homeDescription,
+      title: eslogan(meta),
+      description: descripcionHome(lang),
     },
   };
 }
 
-export function metadataPricing(lang: "pt" | "fr" | "de" | "it"): Metadata {
+export function metadataPricing(lang: IdiomaNuevo): Metadata {
   const meta = META_POR_IDIOMA[lang];
   return {
     title: meta.pricingTitle,
@@ -126,7 +176,7 @@ export function metadataPricing(lang: "pt" | "fr" | "de" | "it"): Metadata {
   };
 }
 
-export function breadcrumbPricingSchema(lang: "pt" | "fr" | "de" | "it") {
+export function breadcrumbPricingSchema(lang: IdiomaNuevo) {
   const meta = META_POR_IDIOMA[lang];
   return {
     "@context": "https://schema.org",
