@@ -33,8 +33,8 @@ const DATA = {
     ],
   },
   prop: {
-    claveEs: "Prop firms: evaluaciones y cuentas fondeadas",
-    claveEn: "Prop firms: evaluations and funded accounts",
+    claveEs: "Diario de trading para prop firms y fondeo",
+    claveEn: "Prop firm trading journal for funded accounts",
     titleEs: "Opera con tus reglas delante.",
     titleEn: "Trade with your rules in view.",
     subtitleEs: "La demo enseña un flujo para traders que operan con límites de pérdida, evaluaciones y una disciplina que no admite improvisación.",

@@ -10,7 +10,11 @@ Cloudflare **no corre ninguna comprobación**: solo compila. Las barreras están
 en `.github/workflows/comprobar.yml`, que compila el sitio igual que Cloudflare
 (en la raíz y con `NEXT_PUBLIC_SITE_URL=https://countpips.com`) en cada PR y en
 cada push a `main`. Por eso todo entra a `main` por PR y con esa comprobación en
-verde.
+verde, y GitHub lo obliga: `main` está protegida (*Settings → Branches*) y exige
+el trabajo «Puertas y humo» firmado por GitHub Actions, también a los
+administradores, sin forzar ni borrar la rama. Un push directo a `main` lo
+rechaza GitHub. Si se renombra ese trabajo en `comprobar.yml`, hay que cambiar
+también el nombre exigido en la protección, o ningún PR podrá entrar.
 
 ## La copia antigua de GitHub Pages
 
@@ -141,7 +145,9 @@ secrets* de producción y volver a publicar.
 y apunta al proyecto: en *Custom domains* están `countpips.com` y
 `www.countpips.com`, cada uno con su registro `CNAME` a `countpips.pages.dev`
 con el proxy de Cloudflare. El certificado HTTPS lo emite Cloudflare solo. El
-canónico es siempre el de sin `www`.
+canónico es siempre el de sin `www`: una regla de la zona (*Rules → Redirect
+Rules*, «www.countpips.com -> countpips.com») responde a cualquier dirección
+de `www` con un 301 a la misma ruta y consulta sin `www`.
 
 ## Buscadores
 

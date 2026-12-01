@@ -8,11 +8,11 @@ import { PROGRAMA, enumerar } from "@/lib/producto";
 const DESCRIPCION = `Plantillas de ${enumerar(PROGRAMA.plantillasProp, "es")}: las reglas de tu firma con cada operación, aviso antes de romperlas e informe de evaluación.`;
 
 export const metadata: Metadata = {
-  title: "Prop firms: evaluaciones y cuentas fondeadas",
+  title: "Diario de trading para prop firms y fondeo",
   description: DESCRIPCION,
   alternates: { canonical: `${SITE_URL}/traders/prop-firms/`, languages: hreflangDe("/traders/prop-firms") },
   openGraph: {
-    title: "Prop firms — CountPips",
+    title: "Diario de trading para prop firms — CountPips",
     description: DESCRIPCION,
     url: `${SITE_URL}/traders/prop-firms/`,
     type: "website",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Prop firms — CountPips",
+    title: "Diario de trading para prop firms — CountPips",
     description: DESCRIPCION,
   },
 };
