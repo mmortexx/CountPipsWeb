@@ -129,8 +129,16 @@ describe.skipIf(!existsSync(OUT) && process.env.COMPROBAR_OUT !== "1")("polític
   it("Paddle solo entra en la política de las páginas de compra y precios", () => {
     const conPaddle = html.filter(([, h]) => /paddle\.com/.test(metaCsp(h)[0] ?? "")).map(([r]) => r);
     expect(conPaddle.filter((r) => !/^(?:(?:en|pt|fr|de|it)\/)?(?:pricing|comprar)\/index\.html$/.test(r))).toEqual([]);
-    const compra = html.filter(([r]) => /(?:^|\/)comprar\/index\.html$/.test(r)).map(([r]) => r);
-    expect(compra.filter((r) => !conPaddle.includes(r))).toEqual([]);
+    // La compra necesita el script y el marco de Paddle: sin uno de los dos no hay pago.
+    const sinPago = html
+      .filter(([r]) => /(?:^|\/)comprar\/index\.html$/.test(r))
+      .filter(([, h]) =>
+        ["script-src", "frame-src"].some(
+          (d) => !(directiva(metaCsp(h)[0] ?? "", d) ?? []).some((v) => /^https:\/\/[a-z-]+\.paddle\.com$/.test(v)),
+        ),
+      )
+      .map(([r]) => r);
+    expect(sinPago).toEqual([]);
   });
 
   it("al salir hacia otro sitio solo viaja el origen, nunca la ruta", () => {

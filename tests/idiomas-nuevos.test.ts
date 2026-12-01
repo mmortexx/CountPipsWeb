@@ -8,6 +8,10 @@ const SALIDA = join(process.cwd(), "out");
 const TERMINOS_PERMITIDOS = new Set([
   // Marca y tecnología
   "countpips",
+  // El revendedor y los medios de pago, en la página de compra
+  "paddle",
+  "paypal",
+  "javascript",
   "windows",
   "directx",
   "winui",

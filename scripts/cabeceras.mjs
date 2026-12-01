@@ -142,6 +142,9 @@ await Promise.all(
       const errores = [];
       pagina.on("pageerror", (e) => errores.push(`error de JavaScript: ${e.message.slice(0, 120)}`));
       pagina.on("console", (m) => {
+        // El marco de Paddle trae su propia política «report-only» con los dominios que su
+        // panel aprueba: fuera de ellos (este servidor local) avisa y no bloquea nada.
+        if (/^Framing 'https:\/\/[a-z-]+\.paddle\.com\/' violates the following report-only/.test(m.text())) return;
         if (/Content.Security.Policy|Refused to|Permissions.Policy/i.test(m.text())) errores.push(`consola: ${m.text().slice(0, 160)}`);
       });
       await pagina.goto(BASE + ruta, { waitUntil: "networkidle" });

@@ -135,9 +135,12 @@ function Compra({ venta }: { venta: Venta }) {
           }
           break;
         case "checkout.error":
-          /* Antes de pintar el marco, el error es nuestro; después lo enseña Paddle en él. */
+          /* Antes de pintar el marco, el error es nuestro y el marco, vacío, se
+             quita (reintentar lo abre de nuevo); después lo enseña Paddle en él. */
           if (estadoRef.current === "cargando") {
             window.clearTimeout(espera.current);
+            abiertoRef.current = null;
+            cierraCheckout();
             ponEstado("error");
           }
           break;
@@ -214,7 +217,7 @@ function Compra({ venta }: { venta: Venta }) {
 
   return (
     <div className="tj-container pb-16 pt-8 md:pt-12">
-      <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:gap-x-16">
+      <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-16">
         <h1 className="t-h2 m-0 text-primary lg:col-start-1 lg:row-start-1">{TITULO_COMPRA[lang]}</h1>
 
         <aside aria-labelledby={`${idResumen}-titulo`} className="lg:col-start-2 lg:row-span-3 lg:row-start-1">

@@ -188,10 +188,15 @@ describe("cuando Paddle no llega", () => {
     expect(texto()).not.toContain("No se pudo cargar el pago");
   });
 
-  it("si Paddle avisa de un error antes de pintar el marco, también", async () => {
+  it("si Paddle avisa de un error antes de pintar el marco, también, sin dejar el marco vacío", async () => {
     await monta("?plan=core");
     emite({ name: "checkout.error", data: { type: "api_error", code: "validation" } });
     expect(texto()).toContain("No se pudo cargar el pago");
+    expect(llamadas.close).toBe(1);
+    act(() => [...cont.querySelectorAll("button")].find((b) => b.textContent === "Reintentar")!.click());
+    await espera();
+    expect(llamadas.open).toHaveLength(2);
+    expect(scripts).toBe(1);
   });
 
   it("si el marco no llega en 20 s, lo dice; si llega después, se pone al día", async () => {

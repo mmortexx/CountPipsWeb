@@ -98,14 +98,18 @@ Variables (`src/lib/venta.ts`), las cinco o ninguna:
 | `NEXT_PUBLIC_TIENDA_URL` | Dirección de la tienda que enseña la clave (https) |
 | `NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR` | Opcional y apagada: id de un descuento de Paddle (`dsc_…`) que el checkout aplica solo |
 
-- Con **ninguna**, la venta está cerrada: la web es la de siempre (botones a
-  `/beta`, precios «previstos»), y `postbuild` borra `/gracias` y `/devoluciones`.
+- Con **ninguna**, la venta está cerrada: la web es la de siempre (botones
+  «Disponible muy pronto», precios «previstos»), y `postbuild` borra `/gracias`,
+  `/devoluciones` y `/comprar` (en los seis idiomas).
 - Con **unas sí y otras no**, o con formatos que no casan (un token `test_` con
   `live`, una tienda en `http`), la compilación falla.
 - Con **todas**: botones «Comprar» en las páginas de precios de los seis idiomas,
-  textos legales de compra, `/devoluciones` en el pie y `/gracias` (las compras
-  de ese navegador). Paddle.js se descarga al pulsar «Comprar», no antes. La CSP
-  abre su script, su hoja y su marco; COOP pasa a `same-origin-allow-popups`
+  que llevan a la página de compra (`/comprar?plan=core|pro`, sin buscador) con
+  el checkout de Paddle dentro de la página (*inline*) y el resumen del pedido al
+  lado; textos legales de compra, `/devoluciones` en el pie y `/gracias` (las
+  compras de ese navegador). Paddle.js se descarga en `/comprar` (o en precios
+  con un enlace de pago `?_ptxn=`), no antes. La CSP de esas dos páginas abre su
+  script, su hoja y su marco (las demás lo bloquean); COOP pasa a `same-origin-allow-popups`
   (la ventana de PayPal) y `Permissions-Policy` da `payment` al marco de Paddle.
   La telemetría de Paddle.js (Sentry) queda bloqueada a propósito.
 
@@ -128,6 +132,32 @@ se crean a mano con las mismas cifras, en dólares y como pago único.
 6. Probar en local con un `.env.local` con las cinco variables y la tarjeta de
    pruebas de Paddle. En Cloudflare Pages, solo en una rama de prueba, no en
    producción.
+
+### Estilo del checkout (lo pone el titular en el panel)
+
+El marco de pago de `/comprar` lo pinta Paddle: su aspecto interior no sale del
+código, sino de *Checkout → Checkout configuration → Styling* (en sandbox y,
+después, en real). Para que case con la web:
+
+| Ajuste | Claro | Oscuro |
+|---|---|---|
+| Fondo del checkout | `#FFFFFF` | `#0A0C0F` |
+| Texto | `#0B0F14` | `#ECEFF2` |
+| Etiquetas y texto secundario | `#3A424B` | `#AAB2BA` |
+| Texto de ejemplo (*placeholder*) | `#58616B` | `#949DA6` |
+| Botón principal: fondo / texto | `#0B0F14` / `#FFFFFF` | `#ECEFF2` / `#0A0C0F` |
+| Botón principal al pasar | `#262D35` | `#FFFFFF` |
+| Campos: fondo / borde | `#FFFFFF` / `#DADBDC` | `#0A0C0F` / `#2E3033` |
+| Enlaces | `#0B0F14` | `#ECEFF2` |
+| Foco | `#0B0F14` | `#ECEFF2` |
+| Errores | `#B42318` | `#F0776A` |
+
+Comunes a los dos: fuente del sistema (la de la web no está en la lista de
+Paddle), radio de 4 px en botones y campos, borde de 1 px, botones a todo el
+ancho, sin sombra en los campos y **relleno del checkout apagado**: el margen lo
+pone la página, y sin relleno el marco cabe en un móvil de 320 px (mínimo de
+Paddle: 286 px sin relleno, 312 con él). El pie de Paddle (vendedor, términos y
+privacidad) es obligatorio y no se toca.
 
 ### Pasar a real
 

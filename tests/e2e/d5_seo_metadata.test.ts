@@ -19,6 +19,7 @@ import { LOCALIZED_PATHS } from "@/lib/rutas-en";
 import sitemap from "@/app/sitemap";
 import { fechaDeFuentes } from "@/lib/fechas";
 import robots from "@/app/robots";
+import { RUTA_COMPRA } from "@/lib/compra";
 
 /**
  * Dimensión D5: SEO técnico y metadatos. Títulos únicos, descripciones de
@@ -194,10 +195,12 @@ describe("Dimension D5: SEO Technical & Metadata", () => {
 
       const sitemapUrls = new Set(sm.map((entry) => entry.url));
 
-      for (const path of LOCALIZED_PATHS) {
+      // La compra va con noindex: fuera del mapa, en cualquier idioma.
+      for (const path of LOCALIZED_PATHS.filter((p) => p !== RUTA_COMPRA)) {
         const expectedUrl = `${SITE_URL}${path === "/" ? "/" : `${path}/`}`;
         expect(sitemapUrls.has(expectedUrl), `Sitemap missing path: ${expectedUrl}`).toBe(true);
       }
+      expect([...sitemapUrls].filter((u) => u.includes(`${RUTA_COMPRA}/`))).toEqual([]);
       for (const entry of sm) {
         expect(entry.priority).toBeGreaterThanOrEqual(0.0);
         expect(entry.priority).toBeLessThanOrEqual(1.0);
