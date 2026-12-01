@@ -6,8 +6,8 @@ export const dynamic = "force-static";
 /**
  * Next no prefija con el basePath lo que devuelve esta función (sí los iconos
  * de archivo como `app/favicon.ico`), así que las rutas se construyen a mano
- * con el basePath de next.config.ts. Si no, `start_url: "/"` apuntaría a la
- * raíz de github.io y la app instalada abriría otro sitio.
+ * con el basePath de next.config.ts. Si no, publicado en un subdirectorio,
+ * `start_url: "/"` apuntaría a la raíz del servidor y abriría otro sitio.
  */
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 

@@ -48,23 +48,12 @@ function anioDePublicacion(): string {
 }
 
 /* ── DÓNDE CUELGA EL SITIO ─────────────────────────────────────────────
-   El mismo código se publica en dos destinos que no sirven las páginas
-   desde el mismo sitio:
-
-     · Cloudflare Pages (countpips.com) — RAÍZ del dominio, sin prefijo.
-     · GitHub Pages (mmortexx.github.io/JournalTradingWeb) — subdirectorio.
-
-   El prefijo NO puede decidirse por "producción sí / desarrollo no", que
-   es como estaba: con esa regla, cualquier compilación de producción
-   metía `/JournalTradingWeb` delante de cada ruta, y en un dominio propio
-   eso convierte todos los enlaces y todos los recursos en un 404.
-
-   Ahora lo decide el ENTORNO. Sin variable, no hay prefijo — que es lo
-   correcto para Cloudflare y también para el desarrollo local, así que el
-   caso por defecto es el bueno y el raro tiene que pedirse a propósito:
-   el flujo de GitHub Actions declara `NEXT_PUBLIC_BASE_PATH` y es el
-   único que lo hace. Si mañana se apaga GitHub Pages, se borra esa línea
-   del flujo y aquí no hay que tocar nada.
+   Se publica en la RAÍZ de countpips.com (Cloudflare Pages), sin prefijo.
+   El prefijo de rutas solo existe si el entorno declara
+   `NEXT_PUBLIC_BASE_PATH`, para servir el sitio desde un subdirectorio
+   (era el caso de la antigua copia de GitHub Pages). Ningún flujo lo
+   declara hoy; el soporte se queda porque `asset()` y las pruebas de
+   `prefijo-despliegue.test.ts` lo cubren y quitarlo no aporta nada.
 
    Ojo con el detalle que ya mordió una vez: `basePath` afecta a las rutas
    que Next genera, pero NO a las cadenas que compone uno a mano; de eso

@@ -499,8 +499,9 @@ describe("los recuentos en letra cuentan lo que hay", () => {
   });
 });
 
-describe("ningún enlace apunta a un dominio que aún no existe", () => {
-  // `countpips.com` aún no existe: la dirección sale de `SITE_URL`.
+describe("la dirección del sitio tiene una sola fuente", () => {
+  // Todo enlace absoluto sale de `SITE_URL`: el dominio escrito en otro fichero
+  // no cambiaría con la variable y dejaría una dirección distinta en la página.
   it("el dominio propio solo aparece en site.ts", () => {
     const fuentes: string[] = [];
     const recorrer = (dir: string) => {
@@ -513,7 +514,7 @@ describe("ningún enlace apunta a un dominio que aún no existe", () => {
     recorrer("src");
     expect(fuentes.length).toBeGreaterThan(100);
     const conDominio = fuentes.filter((rel) => /countpips\.com/i.test(sinComentarios(leer(rel))));
-    expect(conDominio).toEqual([]);
+    expect(conDominio).toEqual(["src/lib/site.ts"]);
   });
 });
 

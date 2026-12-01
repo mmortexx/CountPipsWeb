@@ -60,11 +60,11 @@ describe("flujos de GitHub Actions", () => {
     expect(mal).toEqual([]);
   });
 
-  it("antes de publicar, las dependencias de la web no tienen avisos graves", () => {
-    const despliegue = flujos.find(([n]) => n === "deploy.yml")![1];
-    const auditoria = despliegue.search(/^\s+run:\s*bun audit --prod --audit-level=high\s*$/m);
+  it("antes de compilar, las dependencias de la web no tienen avisos graves", () => {
+    const comprobar = flujos.find(([n]) => n === "comprobar.yml")![1];
+    const auditoria = comprobar.search(/^\s+run:\s*bun audit --prod --audit-level=high\s*$/m);
     expect(auditoria).toBeGreaterThan(0);
-    expect(auditoria).toBeLessThan(despliegue.search(/run:\s*bun run build/));
+    expect(auditoria).toBeLessThan(comprobar.search(/run:\s*bun run build/));
   });
 
   it("el checkout no deja el token guardado en el disco", () => {

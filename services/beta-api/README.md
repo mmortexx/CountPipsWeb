@@ -1,6 +1,6 @@
 # CountPips Beta API
 
-Servicio aislado para recibir solicitudes de beta y operar el portal interno. La web pública sigue siendo estática en GitHub Pages; este Worker no se enlaza desde la navegación pública.
+Servicio aislado para recibir solicitudes de beta y operar el portal interno. La web pública es estática, en Cloudflare Pages (countpips.com); este Worker no se enlaza desde la navegación pública.
 
 ## Preparación
 

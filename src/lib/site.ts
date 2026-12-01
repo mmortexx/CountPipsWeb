@@ -2,19 +2,13 @@
  * Identidad pública del sitio: una sola declaración de `SITE_URL`, para que
  * canónico, sitemap, robots y tarjeta social no se contradigan.
  *
- * Es fija y no depende de dónde se publique: la copia en GitHub Pages declara
- * como canónica la dirección buena en vez de competir con ella. Lo que sí
- * cambia según el destino es el prefijo de rutas (ver `asset()` y
- * `next.config.ts`).
+ * El sitio se publica en countpips.com (Cloudflare Pages, que además la
+ * declara en `NEXT_PUBLIC_SITE_URL`); la variable solo cambia la dirección en
+ * una compilación de prueba.
  */
-/* El valor por defecto es donde está publicado hoy. El dominio propio se
-   activa con NEXT_PUBLIC_SITE_URL=https://countpips.com en Cloudflare Pages,
-   y solo cuando exista y resuelva: un canónico que apunta al vacío es peor
-   que no tenerlo.
-   `||` y no `??`: `next.config.ts` declara la variable como cadena vacía
+/* `||` y no `??`: `next.config.ts` declara la variable como cadena vacía
    cuando nadie la define, y con `??` el canónico saldría sin dominio. */
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://mmortexx.github.io/CountPipsWeb";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://countpips.com";
 
 /** Nombre de la marca, tal cual debe aparecer en metadatos y esquemas. */
 export const SITE_NAME = "CountPips";

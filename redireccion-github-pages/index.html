@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CountPips está en countpips.com</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://countpips.com/">
+<noscript><meta http-equiv="refresh" content="0; url=https://countpips.com/"></noscript>
+<script>
+(function () {
+  var dominio = "https://countpips.com";
+  var prefijo = "/CountPipsWeb";
+  var ruta = location.pathname;
+  if (ruta === prefijo || ruta.indexOf(prefijo + "/") === 0) ruta = ruta.slice(prefijo.length);
+  location.replace(dominio + (ruta || "/") + location.search + location.hash);
+})();
+</script>
+</head>
+<body>
+<p>CountPips está ahora en <a href="https://countpips.com/">countpips.com</a>.</p>
+</body>
+</html>
