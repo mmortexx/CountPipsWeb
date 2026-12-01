@@ -232,7 +232,7 @@ describe("el precio es el mismo en todas partes", () => {
   /**
    * Las cifras van escritas dentro de frases en muchos archivos (interpolarlas
    * deja los textos ilegibles), así que se ata la coherencia: toda cifra de
-   * tres dígitos precedida de `$` en el código fuente debe ser uno de los dos
+   * dos o tres dígitos junto a `$` en el código fuente debe ser uno de los dos
    * precios declarados. Si cambia solo `precios.ts`, falla con ruta y línea.
    */
   it("no hay ninguna cifra en dólares que no sea un precio declarado", async () => {
@@ -250,21 +250,29 @@ describe("el precio es el mismo en todas partes", () => {
     };
     recorrer("src");
 
+    // Importes que no son el precio del producto, por fichero y con su motivo.
+    const ajenos: Record<string, string[]> = {
+      "src/components/marketing/FeaturesBento.tsx": ["20", "60"], // leyenda del calendario de P&L
+      "src/components/marketing/SavingsCalculator.tsx": ["50"], // tope del deslizador de suscripción mensual
+      "src/lib/trading/glossary.ts": ["10"], // ejemplo de apalancamiento 10:1
+    };
+
     const sueltas: string[] = [];
     for (const rel of fuentes) {
       if (rel.endsWith("/precios.ts")) continue;
+      const vale = (cifra: string) => permitidos.has(cifra) || (ajenos[rel] ?? []).includes(cifra);
       // Los ejemplos del glosario calculan con importes de una cuenta, no con el precio del producto.
       if (rel.endsWith("/glosario-ampliado.ts")) continue;
       // Sin comentarios: las notas pueden citar precios antiguos.
       const lineas = sinComentarios(leer(rel)).split("\n");
       lineas.forEach((linea, i) => {
-        // «$154,820» es una cifra con miles, no un precio de tres dígitos.
-        for (const m of linea.matchAll(/\$(\d{3})\b(?![,.]\d)/g)) {
-          if (!permitidos.has(m[1])) sueltas.push(`${rel}:${i + 1} → $${m[1]}`);
+        // «$154,820» es una cifra con miles, no un precio.
+        for (const m of linea.matchAll(/\$(\d{2,3})\b(?![,.]\d)/g)) {
+          if (!vale(m[1])) sueltas.push(`${rel}:${i + 1} → $${m[1]}`);
         }
         // En español el símbolo va detrás: «179 $».
-        for (const m of linea.matchAll(/(?<![\d.,])(\d{3})(?:\s|\\u00a0)\$(?![{/])/g)) {
-          if (!permitidos.has(m[1])) sueltas.push(`${rel}:${i + 1} → ${m[1]} $`);
+        for (const m of linea.matchAll(/(?<![\d.,])(\d{2,3})(?:\s|\\u00a0)\$(?![{/])/g)) {
+          if (!vale(m[1])) sueltas.push(`${rel}:${i + 1} → ${m[1]} $`);
         }
       });
     }
