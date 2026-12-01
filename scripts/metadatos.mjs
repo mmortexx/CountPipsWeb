@@ -175,7 +175,7 @@ for (const p of indexables) {
 const BUSQUEDA_DEL_TITULO = {
   "/": /diario de trading/i,
   "/en/": /trading journal/i,
-  "/pt/": /diário de trad(?:e|ing)\b/i,
+  "/pt/": /diário de trade\b/i,
   "/fr/": /journal de trading/i,
   "/de/": /trading-tagebuch/i,
   "/it/": /diario di trading/i,
@@ -211,9 +211,9 @@ const BUSQUEDA_DEL_TITULO = {
   "/en/traders/manual/": /trading journal/i,
   "/traders/prop-firms/": /diario de trading para prop firms/i,
   "/en/traders/prop-firms/": /prop firm trading journal/i,
-  "/pt/pricing/": /diário de trading/i,
+  "/pt/pricing/": /diário de trade\b/i,
   "/fr/pricing/": /journal de trading/i,
-  "/de/pricing/": /trading-journal/i,
+  "/de/pricing/": /trading-tagebuch/i,
   "/it/pricing/": /diario di trading/i,
 };
 // Las voces con nombre español se titulan con él en `/glosario/` y con el inglés en `/en/glosario/`.

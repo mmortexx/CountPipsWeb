@@ -38,14 +38,14 @@ const dosPuntos = (lang: IdiomaNuevo) => (lang === "fr" ? "\u00a0:" : ":");
 
 export const META_POR_IDIOMA: Record<IdiomaNuevo, MetaIdioma> = {
   pt: {
-    homeTitle: "App de diário de trading para Windows — CountPips",
+    homeTitle: "App de diário de trade para Windows — CountPips",
     lema: "Opere como uma mesa institucional.",
-    queEs: "Diário de trading para Windows",
+    queEs: "Diário de trade para Windows",
     queTrae: `${METRICAS} métricas, um guardião de disciplina e seus dados na sua máquina.`,
-    invitacion: "Experimente a demo do diário de trade, sem cadastro.",
+    invitacion: "Experimente a demo sem cadastro.",
     planes: "Dois planos: Core e Pro.",
     previstos: "Preços previstos de lançamento",
-    pricingTitle: "Preços do diário de trading",
+    pricingTitle: "Preços do diário de trade",
     pricingDescription:
       `Demo interativa sem cadastro. Preços previstos de lançamento: ${cifras("pt")}.`,
     pricingTwitterDesc:
@@ -72,12 +72,12 @@ export const META_POR_IDIOMA: Record<IdiomaNuevo, MetaIdioma> = {
   de: {
     homeTitle: "Trading-Tagebuch-App für Windows — CountPips",
     lema: "Traden wie ein institutioneller Desk.",
-    queEs: "Trading-Journal für Windows",
+    queEs: "Trading-Tagebuch für Windows",
     queTrae: `${METRICAS} Kennzahlen, ein Disziplin-Wächter und Ihre Daten auf Ihrem Rechner.`,
     invitacion: "Testen Sie die Demo ohne Registrierung.",
     planes: "Zwei Stufen: Core und Pro.",
     previstos: "Geplante Einführungspreise",
-    pricingTitle: "Trading-Journal Preise",
+    pricingTitle: "Trading-Tagebuch: Preise",
     pricingDescription:
       `Interaktive Demo ohne Registrierung. Geplante Einführungspreise: ${cifras("de")}.`,
     pricingTwitterDesc:

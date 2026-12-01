@@ -55,7 +55,7 @@ export function Footer() {
               {t("tagline")}
             </p>
             <p className="mt-2 text-[13px] text-tertiary max-w-xs leading-relaxed">
-              {tx(lang, { es: "Diario de trading para Windows 10 y 11.", en: "Trading journal for Windows 10 and 11.", pt: "Diário de trading para Windows 10 e 11.", fr: "Journal de trading pour Windows 10 et 11.", de: "Trading-Journal für Windows 10 und 11.", it: "Diario di trading per Windows 10 e 11." })}
+              {tx(lang, { es: "Diario de trading para Windows 10 y 11.", en: "Trading journal for Windows 10 and 11.", pt: "Diário de trade para Windows 10 e 11.", fr: "Journal de trading pour Windows 10 et 11.", de: "Trading-Tagebuch für Windows 10 und 11.", it: "Diario di trading per Windows 10 e 11." })}
             </p>
           </div>
 

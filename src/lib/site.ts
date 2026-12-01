@@ -81,9 +81,9 @@ export function esquemasGlobales(
   const descripcionesApp: Record<Lang, string> = {
     es: "El diario de trading profesional, nativo de Windows. Explora una demo interactiva con métricas institucionales, disciplina y tus datos en tu equipo.",
     en: "The professional trading journal, native to Windows. Explore an interactive demo with institutional metrics, discipline and your data on your machine.",
-    pt: "O diário de trading profissional, nativo para Windows. Explore uma demonstração interativa com métricas institucionais, disciplina e dados no seu computador.",
+    pt: "O diário de trade profissional, nativo para Windows. Explore uma demonstração interativa com métricas institucionais, disciplina e dados no seu computador.",
     fr: "Le journal de trading professionnel, natif Windows. Explorez une démo interactive avec métriques institutionnelles, discipline et données sur votre machine.",
-    de: "Das professionelle Trading-Journal, nativ für Windows. Entdecken Sie eine interaktive Demo mit institutionellen Kennzahlen, Disziplin und lokalen Daten.",
+    de: "Das professionelle Trading-Tagebuch, nativ für Windows. Entdecken Sie eine interaktive Demo mit institutionellen Kennzahlen, Disziplin und lokalen Daten.",
     it: "Il diario di trading professionale, nativo per Windows. Esplora una demo interattiva con metriche istituzionali, disciplina e dati sul tuo computer.",
   };
 
@@ -159,18 +159,18 @@ export function esquemasGlobales(
   const descripcionesOrg: Record<Lang, string> = {
     es: "El diario de trading profesional, nativo de Windows. Explora el producto antes de instalarlo: métricas institucionales, disciplina y datos locales.",
     en: "The professional trading journal, native to Windows. Explore the product before installing it: institutional metrics, discipline and local data.",
-    pt: "O diário de trading profissional, nativo para Windows. Conheça o produto antes de instalar: métricas institucionais, disciplina e dados locais.",
+    pt: "O diário de trade profissional, nativo para Windows. Conheça o produto antes de instalar: métricas institucionais, disciplina e dados locais.",
     fr: "Le journal de trading professionnel, natif Windows. Découvrez le produit avant de l’installer\u00a0: métriques institutionnelles, discipline et données locales.",
-    de: "Das professionelle Trading-Journal, nativ für Windows. Testen Sie das Produkt vor der Installation: institutionelle Kennzahlen, Disziplin und lokale Daten.",
+    de: "Das professionelle Trading-Tagebuch, nativ für Windows. Testen Sie das Produkt vor der Installation: institutionelle Kennzahlen, Disziplin und lokale Daten.",
     it: "Il diario di trading professionale, nativo per Windows. Esplora il prodotto prima di installarlo: metriche istituzionali, disciplina e dati locali.",
   };
 
   const alternateNames: Record<Lang, string> = {
     es: `${SITE_NAME} — Diario de trading`,
     en: `${SITE_NAME} — Trading journal`,
-    pt: `${SITE_NAME} — Diário de trading`,
+    pt: `${SITE_NAME} — Diário de trade`,
     fr: `${SITE_NAME} — Journal de trading`,
-    de: `${SITE_NAME} — Trading-Journal`,
+    de: `${SITE_NAME} — Trading-Tagebuch`,
     it: `${SITE_NAME} — Diario di trading`,
   };
 

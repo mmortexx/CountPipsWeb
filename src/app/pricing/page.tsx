@@ -35,7 +35,7 @@ const breadcrumbSchema = {
 const faqSchema = jsonLdFaq(pricingFaq("es"));
 
 /** Una sola descripción para el buscador, las redes y X. */
-const DESCRIPCION = `Diario de trading para Windows con pago único previsto, sin suscripción: Core ${fmtMoney(PRECIO_CORE, "es", { decimals: 0 })} y Pro ${fmtMoney(PRECIO_PRO, "es", { decimals: 0 })}, previstos de lanzamiento. Antes, prueba la demo.`;
+const DESCRIPCION = `Diario de trading para Windows sin suscripción. Precios previstos de lanzamiento, en un solo pago: Core ${fmtMoney(PRECIO_CORE, "es", { decimals: 0 })} y Pro ${fmtMoney(PRECIO_PRO, "es", { decimals: 0 })}. Antes, prueba la demo.`;
 
 export const metadata: Metadata = {
   title: "Precios del diario de trading",
@@ -86,9 +86,9 @@ export function PricingBody() {
       <PageHeader
         claveEs="Precios del diario de trading"
         claveEn="Trading journal pricing"
-        clavePt="Preços do diário de trading"
+        clavePt="Preços do diário de trade"
         claveFr="Tarifs du journal de trading"
-        claveDe="Trading-Journal Preise"
+        claveDe="Trading-Tagebuch: Preise"
         claveIt="Prezzi del diario di trading"
         tono="tarifa"
         titleEs="El precio, por escrito."

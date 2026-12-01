@@ -58,7 +58,7 @@ export const HERRAMIENTAS: Herramienta[] = [
     entregaEs: "Lotes y contratos",
     entregaEn: "Lots and contracts",
     descripcionEs:
-      "Calcula el lotaje o el tamaño de posición en forex, futuros, acciones y cripto a partir de tu balance, tu riesgo por operación y el stop. Gratis y sin registro.",
+      "Calcula el lotaje o el tamaño de posición en forex, futuros, acciones y cripto con tu balance, tu riesgo por operación y el stop. Gratis y sin registro.",
     descripcionEn:
       "Work out lot size or position size for forex, futures, stocks and crypto from your balance, your risk per trade and your stop. Free, no sign-up.",
   },
