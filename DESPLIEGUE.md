@@ -96,18 +96,25 @@ Variables (`src/lib/venta.ts`), las cinco o ninguna:
 | `NEXT_PUBLIC_PADDLE_TOKEN` | *Client-side token* de Paddle (`test_…` en sandbox, `live_…` en real). Es público |
 | `NEXT_PUBLIC_PADDLE_PRECIO_CORE` / `_PRO` | Id de cada precio del catálogo de Paddle (`pri_…`) |
 | `NEXT_PUBLIC_TIENDA_URL` | Dirección de la tienda que enseña la clave (https) |
-| `NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR` | Opcional y apagada: id de un descuento de Paddle (`dsc_…`) que el checkout aplica solo |
 
-- Con **ninguna**, la venta está cerrada: la web es la de siempre (botones
-  «Disponible muy pronto», precios «previstos»), y `postbuild` borra `/gracias`,
-  `/devoluciones` y `/comprar` (en los seis idiomas).
+No hay variable de descuento: la tienda rechaza cualquier compra con descuento
+salvo su cupón de verificación, así que cobraría sin dar clave. Si se definiera
+la antigua `NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR`, la compilación falla. Un
+precio de fundador serían otros `pri_…`, dados de alta también en la tienda.
+
+Con la venta abierta o cerrada se publican siempre `/devoluciones` (y su enlace
+en el pie) y, en términos y privacidad, cómo se compra con Paddle: Paddle los
+revisa antes de aprobar la web, y la política no cambia al abrir la venta.
+
+- Con **ninguna**, la venta está cerrada: botones «Disponible muy pronto»,
+  precios «previstos», los legales dicen que la venta se abrirá pronto y
+  `postbuild` borra `/gracias` y `/comprar` (en los seis idiomas).
 - Con **unas sí y otras no**, o con formatos que no casan (un token `test_` con
   `live`, una tienda en `http`), la compilación falla.
 - Con **todas**: botones «Comprar» en las páginas de precios de los seis idiomas,
   que llevan a la página de compra (`/comprar?plan=core|pro`, sin buscador) con
   el checkout de Paddle dentro de la página (*inline*) y el resumen del pedido al
-  lado; textos legales de compra, `/devoluciones` en el pie y `/gracias` (las
-  compras de ese navegador). Paddle.js se descarga en `/comprar` (o en precios
+  lado, y `/gracias` (las compras de ese navegador). Paddle.js se descarga en `/comprar` (o en precios
   con un enlace de pago `?_ptxn=`), no antes. La CSP de esas dos páginas abre su
   script, su hoja y su marco (las demás lo bloquean); COOP pasa a `same-origin-allow-popups`
   (la ventana de PayPal) y `Permissions-Policy` da `payment` al marco de Paddle.
@@ -123,13 +130,12 @@ se crean a mano con las mismas cifras, en dólares y como pago único.
    cada uno con un precio único (*one-time*) en USD con la cifra de `precios.ts`.
    Copiar los dos `pri_…`.
 3. *Developer tools → Authentication*: crear un *client-side token* y copiar el
-   `test_…`. La *API key* y el secreto del webhook **no** van en la web: son
-   de la tienda y se guardan como secretos de su Worker.
+   `test_…`. La *API key* **no** va en la web: es de la tienda y se guarda como
+   secreto de su Worker. No hace falta webhook: la tienda pregunta a Paddle por
+   la compra cuando el comprador abre `/exito?txn=…`.
 4. *Checkout → Checkout settings*: poner `https://countpips.com/pricing/` como
    *default payment link* (sin él, el checkout falla con «Something went wrong»).
-5. *Developer tools → Notifications*: el destino del webhook es la tienda, no
-   esta web (lo configura quien migre la tienda).
-6. Probar en local con un `.env.local` con las cinco variables y la tarjeta de
+5. Probar en local con un `.env.local` con las cinco variables y la tarjeta de
    pruebas de Paddle. En Cloudflare Pages, solo en una rama de prueba, no en
    producción.
 
@@ -161,13 +167,41 @@ privacidad) es obligatorio y no se toca.
 
 ### Pasar a real
 
-Cuenta real de Paddle aprobada (verificación del titular y del dominio en
-*Settings → Website approval*: Paddle revisa que la web tenga términos,
-devoluciones y privacidad en la navegación, el nombre legal del vendedor en los
-términos y precios iguales a los del catálogo), catálogo recreado en real,
-token `live_…`, la tienda en su entorno real y una compra de prueba con un
-descuento del 100 %. Después, las cinco variables en *Settings → Variables and
-secrets* de producción y volver a publicar.
+En este orden: cada paso necesita el anterior.
+
+1. **Datos del titular.** Nombre fiscal, NIF y domicilio en
+   `src/lib/legal/titular.ts`. Sin ellos la compilación con `live` falla; con
+   ellos salen en el aviso legal, y el nombre legal en términos y privacidad.
+2. **Publicar** la web con esos datos (venta todavía cerrada): términos,
+   privacidad y devoluciones ya están en el pie.
+3. **Aprobación de la web en Paddle** (*Settings → Website approval*):
+   verificación del titular y del dominio. Paddle revisa que la web tenga
+   términos, devoluciones y privacidad en la navegación, el nombre legal del
+   vendedor en los términos y precios iguales a los del catálogo.
+4. **En la cuenta real de Paddle**:
+   - catálogo: «CountPips Core» y «CountPips Pro», pago único en USD con las
+     cifras de `precios.ts` (copiar los dos `pri_…`);
+   - impuestos (*Tax*) y conversión de moneda (precios locales) revisados;
+   - PayPal activado como método de pago;
+   - estilo del checkout, como en la tabla de arriba;
+   - *default payment link*: `https://countpips.com/pricing/`;
+   - un *client-side token* `live_…` y una *API key* para la tienda;
+   - un descuento del 100 % con límite de un uso, para el paso 7.
+5. **Tienda en producción** (`03-mvp/tienda` del repositorio de la app): sus
+   variables (`URL_PUBLICA`, `URL_WEB`, `PADDLE_PRICE_CORE`, `PADDLE_PRICE_PRO`
+   con los `pri_…` reales, `PADDLE_DISCOUNT_PRUEBA` con el descuento del paso 4)
+   y sus secretos (*API key* real y clave privada de firma), y desplegarla.
+   Ojo: `URL_WEB` de `wrangler.toml` apunta todavía al dominio viejo de GitHub
+   Pages (`mmortexx.github.io/CountPipsWeb/`); tiene que ser
+   `https://countpips.com/`.
+6. **Variables de la web en Cloudflare** (*Settings → Variables and secrets* de
+   producción): las cinco, con `live`, el token `live_…`, los `pri_…` reales y la
+   dirección de la tienda. Volver a publicar.
+7. **Compra de verificación** con el descuento del 100 %: pagar en
+   `/comprar`, comprobar que la tienda enseña la clave y que el programa la
+   acepta.
+8. **Retirar el cupón**: vaciar `PADDLE_DISCOUNT_PRUEBA` en la tienda, volver a
+   desplegarla y archivar el descuento en Paddle.
 
 ## El dominio
 
