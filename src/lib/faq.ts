@@ -65,7 +65,7 @@ export const faqEs = (venta: Venta | null = VENTA): QAFaq[] => [
     categoria: "access",
     a: venta
       ? "Los métodos de pago son tarjeta o PayPal, en el checkout de Paddle, que cobra la compra como revendedor y merchant of record. Verás el importe final en tu moneda, con los impuestos de tu país, antes de confirmar. Esta web no recibe tus datos de pago."
-      : "Todavía ninguno: la compra no está abierta y nada en esta web cobra. Se abrirá pronto en la página de precios, y entonces se pagará con tarjeta o PayPal en el checkout de Paddle, nuestro revendedor.",
+      : "Todavía ninguno: la compra no está abierta y nada en esta web cobra. Se abrirá pronto en la página de precios, y entonces los métodos de pago serán tarjeta o PayPal, en el checkout de Paddle, nuestro revendedor.",
   },
   {
     q: "¿Se puede probar antes de pagar?",
@@ -141,7 +141,7 @@ export const faqEn = (venta: Venta | null = VENTA): QAFaq[] => [
     categoria: "access",
     a: venta
       ? "Payment methods are card or PayPal, in Paddle’s checkout; Paddle takes the payment as reseller and merchant of record. You will see the final amount in your currency, with your country’s taxes, before you confirm. This site does not receive your payment details."
-      : "None yet: purchases are not open and nothing on this site takes payment. They will open soon on the pricing page, and then you will pay by card or PayPal in the checkout of Paddle, our reseller.",
+      : "None yet: purchases are not open and nothing on this site takes payment. They will open soon on the pricing page; the payment methods will then be card or PayPal, in the checkout of Paddle, our reseller.",
   },
   {
     q: "Can I try it before paying?",

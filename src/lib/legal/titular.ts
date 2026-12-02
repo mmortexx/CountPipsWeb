@@ -53,4 +53,4 @@ export function exigeTitularParaVender(venta: Venta | null, titular: DatosTitula
 }
 
 /** Fecha de la última revisión de los textos legales; va a mano y se actualiza al revisarlos. */
-export const LEGAL_ACTUALIZADO = "2026-10-25";
+export const LEGAL_ACTUALIZADO = "2026-12-02";
