@@ -3,7 +3,6 @@ import { SITE_URL, hreflangDe } from "@/lib/site";
 import { TERMINOS } from "@/lib/glosario";
 import { HERRAMIENTAS } from "@/lib/herramientas";
 import { fechaDeRuta } from "@/lib/fechas";
-import { VENTA } from "@/lib/venta";
 
 export const dynamic = "force-static";
 
@@ -37,7 +36,7 @@ const PAGES: PageMeta[] = [
   // Legales: prioridad baja, pero van en el mapa (las pasarelas de pago las exigen accesibles).
   { path: "/privacidad", priority: 0.3, changeFrequency: "yearly" },
   { path: "/terminos", priority: 0.3, changeFrequency: "yearly" },
-  ...(VENTA ? [{ path: "/devoluciones", priority: 0.3, changeFrequency: "yearly" as const }] : []),
+  { path: "/devoluciones", priority: 0.3, changeFrequency: "yearly" },
   { path: "/cookies", priority: 0.3, changeFrequency: "yearly" },
   { path: "/aviso-legal", priority: 0.3, changeFrequency: "yearly" },
 

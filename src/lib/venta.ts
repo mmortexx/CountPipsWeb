@@ -15,8 +15,6 @@ export type Venta = {
   precios: { core: string; pro: string };
   /** Sin barra final. */
   tienda: string;
-  /** Descuento de Paddle de los precios de fundador; `null` = apagado. */
-  descuentoFundador: string | null;
 };
 
 export const VARIABLES_VENTA = [
@@ -26,11 +24,12 @@ export const VARIABLES_VENTA = [
   "NEXT_PUBLIC_PADDLE_PRECIO_PRO",
   "NEXT_PUBLIC_TIENDA_URL",
 ] as const;
-export const VARIABLE_DESCUENTO = "NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR";
+/* Ya no existe: la tienda rechaza todo descuento salvo su cupón de prueba, así
+   que se cobraría sin dar clave. Un precio de fundador serían otros `pri_…`. */
+const VARIABLE_RETIRADA = "NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR";
 
 const TOKEN = /^(test|live)_[a-zA-Z0-9]{27}$/;
 const PRECIO = /^pri_[a-z\d]{26}$/;
-const DESCUENTO = /^dsc_[a-z\d]{26}$/;
 const TRANSACCION = /^txn_[a-z\d]{26}$/;
 const LOCAL = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
@@ -41,13 +40,11 @@ function falla(mensaje: string): never {
 }
 
 export function configuracionVenta(env: Env): Venta | null {
-  const v = (n: (typeof VARIABLES_VENTA)[number] | typeof VARIABLE_DESCUENTO) => (env[n] ?? "").trim();
-  const definidas = VARIABLES_VENTA.filter((n) => v(n));
-  const descuento = v(VARIABLE_DESCUENTO);
-  if (definidas.length === 0) {
-    if (descuento) falla(`${VARIABLE_DESCUENTO} sin el resto de la venta`);
-    return null;
+  const v = (n: (typeof VARIABLES_VENTA)[number]) => (env[n] ?? "").trim();
+  if ((env[VARIABLE_RETIRADA] ?? "").trim()) {
+    falla(`${VARIABLE_RETIRADA} ya no existe: la tienda no acepta descuentos (un precio de fundador serían otros pri_…)`);
   }
+  if (VARIABLES_VENTA.every((n) => !v(n))) return null;
   const faltan = VARIABLES_VENTA.filter((n) => !v(n));
   if (faltan.length) falla(`faltan ${faltan.join(", ")}: o todas o ninguna`);
 
@@ -64,7 +61,6 @@ export function configuracionVenta(env: Env): Venta | null {
     if (!PRECIO.test(id)) falla(`NEXT_PUBLIC_PADDLE_PRECIO_${n} no es un id de precio (pri_…)`);
   }
   if (core === pro) falla("Core y Pro tienen el mismo id de precio");
-  if (descuento && !DESCUENTO.test(descuento)) falla(`${VARIABLE_DESCUENTO} no es un id de descuento (dsc_…)`);
 
   let url: URL;
   try {
@@ -83,7 +79,6 @@ export function configuracionVenta(env: Env): Venta | null {
     token,
     precios: { core, pro },
     tienda: `${url.origin}${url.pathname.replace(/\/+$/, "")}`,
-    descuentoFundador: descuento || null,
   };
 }
 
@@ -94,10 +89,24 @@ export const VENTA = configuracionVenta({
   NEXT_PUBLIC_PADDLE_PRECIO_CORE: process.env.NEXT_PUBLIC_PADDLE_PRECIO_CORE,
   NEXT_PUBLIC_PADDLE_PRECIO_PRO: process.env.NEXT_PUBLIC_PADDLE_PRECIO_PRO,
   NEXT_PUBLIC_TIENDA_URL: process.env.NEXT_PUBLIC_TIENDA_URL,
-  NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR: process.env.NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR,
 });
 
 export const esTransaccion = (txn: string) => TRANSACCION.test(txn);
+
+/**
+ * El número de compra del ancla de «Tus compras» (`#txn_…`), o `null`. Un ancla
+ * mal codificada (`#%`) no lanza: `decodeURIComponent` daría `URIError` y
+ * tumbaría la página.
+ */
+export function compraDelEnlace(hash: string): string | null {
+  let texto: string;
+  try {
+    texto = decodeURIComponent(hash.replace(/^#/, ""));
+  } catch {
+    return null;
+  }
+  return esTransaccion(texto) ? texto : null;
+}
 
 /** La página de la tienda que enseña la clave. La tienda solo habla español e inglés. */
 export function urlDeClave(venta: Venta, txn: string, lang: Lang): string {
@@ -118,9 +127,12 @@ export function origenesPaddle(venta: Venta) {
 /* Idiomas del checkout de Paddle; el portugués de la web es el de Brasil. */
 export const IDIOMA_CHECKOUT: Record<Lang, string> = { es: "es", en: "en", pt: "pt-BR", fr: "fr", de: "de", it: "it" };
 
-/** Lo que la tienda lee de la compra (contrato con la tienda de la app). */
-export function datosDeCompra(venta: Venta, plan: "core" | "pro") {
-  return { origen: "countpips-web", plan, precio: venta.descuentoFundador ? "fundador" : "general" } as const;
+/**
+ * Lo que la tienda lee de la compra (`custom_data`): el origen y el plan. El
+ * precio no va aquí: lo dice el id del artículo. Contrato en `tests/tienda.test.ts`.
+ */
+export function datosDeCompra(plan: "core" | "pro") {
+  return { origen: "countpips-web", plan } as const;
 }
 
 /* Las compras hechas en este navegador: solo el número, nunca la clave. */

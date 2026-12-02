@@ -14,7 +14,6 @@ vi.mock("next/navigation", () => ({
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const VENTA = configuracionVenta(VENTA_SANDBOX) as Venta;
-const CON_DESCUENTO = configuracionVenta({ ...VENTA_SANDBOX, NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR: `dsc_${"0".repeat(25)}7` }) as Venta;
 const TXN = `txn_${"0".repeat(25)}9`;
 
 type Abierto = { items: { priceId: string; quantity: number }[]; customData: { plan: string }; discountId?: string; settings?: Record<string, unknown> };
@@ -135,11 +134,11 @@ describe("la página de compra abre el checkout inline de Paddle", () => {
     expect(radio("pro").checked).toBe(true);
   });
 
-  it("un plan que no existe es Core, y el descuento de fundador va en el pedido", async () => {
-    await monta("?plan=enterprise", { venta: CON_DESCUENTO });
-    expect(llamadas.open[0].items[0].priceId).toBe(CON_DESCUENTO.precios.core);
-    expect(llamadas.open[0].customData.plan).toBe("core");
-    expect(llamadas.open[0].discountId).toBe(CON_DESCUENTO.descuentoFundador);
+  it("un plan que no existe es Core, y el pedido no lleva descuento (la tienda no daría la clave)", async () => {
+    await monta("?plan=enterprise");
+    expect(llamadas.open[0].items[0].priceId).toBe(VENTA.precios.core);
+    expect(llamadas.open[0].customData).toEqual({ origen: "countpips-web", plan: "core" });
+    expect(llamadas.open[0]).not.toHaveProperty("discountId");
     expect(texto()).toContain("CountPips Core");
   });
 

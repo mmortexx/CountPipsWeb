@@ -28,7 +28,6 @@ describe("configuración de la venta", () => {
       token: VENTA_SANDBOX.NEXT_PUBLIC_PADDLE_TOKEN,
       precios: { core: VENTA_SANDBOX.NEXT_PUBLIC_PADDLE_PRECIO_CORE, pro: VENTA_SANDBOX.NEXT_PUBLIC_PADDLE_PRECIO_PRO },
       tienda: "https://countpips-tienda-prueba.ejemplo.workers.dev",
-      descuentoFundador: null,
     });
   });
 
@@ -45,7 +44,6 @@ describe("configuración de la venta", () => {
     ["tienda en http", { NEXT_PUBLIC_TIENDA_URL: "http://tienda.ejemplo.com" }, /https/],
     ["tienda con consulta", { NEXT_PUBLIC_TIENDA_URL: "https://tienda.ejemplo.com/?a=1" }, /sin consulta/],
     ["tienda que no es dirección", { NEXT_PUBLIC_TIENDA_URL: "tienda" }, /no es una dirección/],
-    ["descuento mal formado", { NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR: "FUNDADOR" }, /dsc_/],
   ])("rechaza %s", (_, cambio, error) => {
     expect(() => configuracionVenta({ ...VENTA_SANDBOX, ...cambio })).toThrow(error);
   });
@@ -62,13 +60,13 @@ describe("configuración de la venta", () => {
     ).toThrow(/https/);
   });
 
-  it("el descuento de fundador solo existe con la venta, y marca la compra", () => {
+  /* La tienda rechaza cualquier descuento salvo su cupón de prueba: con uno, se
+     cobraría sin dar clave. Una variable que quedó en el entorno no se ignora. */
+  it("el descuento de fundador ya no existe: su variable rompe la compilación, con venta o sin ella", () => {
     const dsc = `dsc_${"0".repeat(25)}9`;
-    expect(() => configuracionVenta({ NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR: dsc })).toThrow(/sin el resto/);
-    const venta = configuracionVenta({ ...VENTA_SANDBOX, NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR: dsc })!;
-    expect(venta.descuentoFundador).toBe(dsc);
-    expect(datosDeCompra(venta, "pro")).toEqual({ origen: "countpips-web", plan: "pro", precio: "fundador" });
-    expect(datosDeCompra(configuracionVenta(VENTA_SANDBOX)!, "core")).toEqual({ origen: "countpips-web", plan: "core", precio: "general" });
+    expect(() => configuracionVenta({ NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR: dsc })).toThrow(/ya no existe/);
+    expect(() => configuracionVenta({ ...VENTA_SANDBOX, NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR: dsc })).toThrow(/ya no existe/);
+    expect(datosDeCompra("pro")).toEqual({ origen: "countpips-web", plan: "pro" });
   });
 });
 

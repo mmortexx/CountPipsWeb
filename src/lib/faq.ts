@@ -28,7 +28,7 @@ export const faqEs = (venta: Venta | null = VENTA): QAFaq[] => [
     categoria: "access",
     ...(venta
       ? {
-          a: `Sí. Es un pago único, sin suscripción: Core ${core("es")} y Pro ${pro("es")}. Pagas con tarjeta o PayPal en el checkout de Paddle, que te muestra el importe final en tu moneda, con los impuestos de tu país, antes de que confirmes. Al terminar, tu clave aparece en pantalla. Vendemos a la Unión Europea y al Reino Unido, y tienes ${DIAS_DEVOLUCION} días para pedir la devolución completa, sin preguntas.`,
+          a: `Sí. Es un pago único, sin suscripción: Core ${core("es")} y Pro ${pro("es")}. Pagas con tarjeta o PayPal en el checkout de Paddle, que te muestra el importe final en tu moneda, con los impuestos de tu país, antes de que confirmes. Al terminar, tu clave aparece en pantalla. Vendemos en todo el mundo, en los países donde Paddle puede vender, y tienes ${DIAS_DEVOLUCION} días para pedir la devolución completa, sin preguntas.`,
           enlace: { href: "/devoluciones", texto: "Política de devoluciones" },
         }
       : {
@@ -65,14 +65,14 @@ export const faqEs = (venta: Venta | null = VENTA): QAFaq[] => [
     categoria: "access",
     a: venta
       ? "Los métodos de pago son tarjeta o PayPal, en el checkout de Paddle, que cobra la compra como revendedor y merchant of record. Verás el importe final en tu moneda, con los impuestos de tu país, antes de confirmar. Esta web no recibe tus datos de pago."
-      : "Todavía ninguno: la compra no está abierta y nada en esta web cobra. Los métodos de pago se publicarán aquí cuando se abra la venta, junto con la licencia y el soporte. La compra se abrirá pronto en la página de precios.",
+      : "Todavía ninguno: la compra no está abierta y nada en esta web cobra. Se abrirá pronto en la página de precios, y entonces se pagará con tarjeta o PayPal en el checkout de Paddle, nuestro revendedor.",
   },
   {
     q: "¿Se puede probar antes de pagar?",
     categoria: "access",
     a: venta
       ? `Sí. La demo de esta web no pide registro y el programa funciona ${PROGRAMA.pruebaDias} días con todo sin clave; después, sin una clave válida, pasa a solo lectura y tus datos siguen siendo tuyos. Y si compras, tienes ${DIAS_DEVOLUCION} días para pedir la devolución completa, sin preguntas.`
-      : `Sí. La demo de esta web no pide registro y, cuando se abra la venta, el programa funcionará ${PROGRAMA.pruebaDias} días con todo sin clave; después, sin una clave válida, pasa a solo lectura y tus datos siguen siendo tuyos. Las condiciones de licencia, reembolso y soporte se publicarán cuando se abra la venta.`,
+      : `Sí. La demo de esta web no pide registro y, cuando se abra la venta, el programa funcionará ${PROGRAMA.pruebaDias} días con todo sin clave; después, sin una clave válida, pasa a solo lectura y tus datos siguen siendo tuyos. Las condiciones de compra, licencia y devolución ya están en los términos y en la política de devoluciones.`,
   },
   {
     q: "¿Cuál es la diferencia entre Core y Pro?",
@@ -87,7 +87,7 @@ export const faqEs = (venta: Venta | null = VENTA): QAFaq[] => [
   {
     q: "¿Podré usarlo en varios ordenadores?",
     categoria: "product",
-    a: "La política de dispositivos se concretará antes de la venta.",
+    a: "Sí. La licencia es para tu uso personal y vale en todos tus ordenadores, sin límite de equipos: pegas la misma clave en cada uno. La clave es tuya: no la compartas con otras personas.",
   },
   {
     q: "¿Qué ocurre si cambio de ordenador?",
@@ -104,7 +104,7 @@ export const faqEn = (venta: Venta | null = VENTA): QAFaq[] => [
     categoria: "access",
     ...(venta
       ? {
-          a: `Yes. It is a one-off payment with no subscription: Core ${core("en")} and Pro ${pro("en")}. You pay by card or PayPal in Paddle’s checkout, which shows you the final amount in your currency, with your country’s taxes, before you confirm. When it finishes, your key appears on screen. We sell to the European Union and the United Kingdom, and you have ${DIAS_DEVOLUCION} days to ask for a full refund, no questions asked.`,
+          a: `Yes. It is a one-off payment with no subscription: Core ${core("en")} and Pro ${pro("en")}. You pay by card or PayPal in Paddle’s checkout, which shows you the final amount in your currency, with your country’s taxes, before you confirm. When it finishes, your key appears on screen. We sell worldwide, in every country where Paddle can sell, and you have ${DIAS_DEVOLUCION} days to ask for a full refund, no questions asked.`,
           enlace: { href: "/devoluciones", texto: "Refund policy" },
         }
       : {
@@ -141,14 +141,14 @@ export const faqEn = (venta: Venta | null = VENTA): QAFaq[] => [
     categoria: "access",
     a: venta
       ? "Payment methods are card or PayPal, in Paddle’s checkout; Paddle takes the payment as reseller and merchant of record. You will see the final amount in your currency, with your country’s taxes, before you confirm. This site does not receive your payment details."
-      : "None yet: purchases are not open and nothing on this site takes payment. Payment methods will be listed here when sales open, together with licensing and support. Purchases will open soon on the pricing page.",
+      : "None yet: purchases are not open and nothing on this site takes payment. They will open soon on the pricing page, and then you will pay by card or PayPal in the checkout of Paddle, our reseller.",
   },
   {
     q: "Can I try it before paying?",
     categoria: "access",
     a: venta
       ? `Yes. The demo on this site needs no sign-up and the app runs for ${PROGRAMA.pruebaDias} days with everything and no key; after that, without a valid key, it switches to read-only and your data stays yours. And if you buy, you have ${DIAS_DEVOLUCION} days to ask for a full refund, no questions asked.`
-      : `Yes. The demo on this site needs no sign-up and, once sales open, the app will run for ${PROGRAMA.pruebaDias} days with everything and no key; after that, without a valid key, it switches to read-only and your data stays yours. Licence, refund and support terms will be published when sales open.`,
+      : `Yes. The demo on this site needs no sign-up and, once sales open, the app will run for ${PROGRAMA.pruebaDias} days with everything and no key; after that, without a valid key, it switches to read-only and your data stays yours. The purchase, licence and refund conditions are already in the terms and the refund policy.`,
   },
   {
     q: "What’s the difference between Core and Pro?",
@@ -163,7 +163,7 @@ export const faqEn = (venta: Venta | null = VENTA): QAFaq[] => [
   {
     q: "Will I be able to use it on multiple computers?",
     categoria: "product",
-    a: "The device policy will be defined before sales open.",
+    a: "Yes. The licence is for your personal use and works on all your computers, with no limit on devices: you paste the same key on each one. The key is yours: do not share it with other people.",
   },
   {
     q: "What if I change computers?",
@@ -191,7 +191,7 @@ const pricingEs = (venta: Venta | null): QA[] => [
       },
   {
     q: "¿Qué datos no se solicitan?",
-    a: "Nunca pedimos credenciales, capital, extractos ni datos financieros.",
+    a: "Nunca pedimos credenciales, capital ni extractos. Si compras, los datos de pago los recoge Paddle en su checkout, no esta web.",
   },
 ];
 
@@ -213,7 +213,7 @@ const pricingEn = (venta: Venta | null): QA[] => [
       },
   {
     q: "What data will you never ask me for?",
-    a: "We never ask for credentials, capital, statements or financial data.",
+    a: "We never ask for credentials, capital or statements. If you buy, Paddle collects your payment details in its checkout, not this site.",
   },
 ];
 
@@ -237,7 +237,7 @@ const pricingPt = (venta: Venta | null): QA[] => [
       },
   {
     q: "Quais dados não são solicitados?",
-    a: "Nunca pedimos credenciais, capital, extratos nem dados financeiros.",
+    a: "Nunca pedimos credenciais, capital nem extratos. Se você comprar, os dados de pagamento são coletados pela Paddle no checkout dela, não por este site.",
   },
 ];
 
@@ -257,7 +257,7 @@ const pricingFr = (venta: Venta | null): QA[] => [
       },
   {
     q: "Quelles données ne sont pas demandées ?",
-    a: "Nous ne demandons jamais d’identifiants, de capital, de relevés ni de données financières.",
+    a: "Nous ne demandons jamais d’identifiants, de capital ni de relevés. Si vous achetez, vos données de paiement sont recueillies par Paddle sur sa page de paiement, pas par ce site.",
   },
 ];
 
@@ -277,7 +277,7 @@ const pricingDe = (venta: Venta | null): QA[] => [
       },
   {
     q: "Welche Daten werden nicht abgefragt?",
-    a: "Wir fragen nie nach Zugangsdaten, Kapital, Kontoauszügen oder Finanzdaten.",
+    a: "Wir fragen nie nach Zugangsdaten, Kapital oder Kontoauszügen. Wenn Sie kaufen, erfasst Paddle Ihre Zahlungsdaten in seinem Checkout, nicht diese Website.",
   },
 ];
 
@@ -297,7 +297,7 @@ const pricingIt = (venta: Venta | null): QA[] => [
       },
   {
     q: "Quali dati non vengono richiesti?",
-    a: "Non chiediamo mai credenziali, capitale, estratti conto né dati finanziari.",
+    a: "Non chiediamo mai credenziali, capitale né estratti conto. Se acquisti, i dati di pagamento li raccoglie Paddle nel suo checkout, non questo sito.",
   },
 ];
 

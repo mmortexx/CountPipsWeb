@@ -157,6 +157,43 @@ describe("con la venta abierta, nada dice «previsto»", () => {
   });
 });
 
+/* Lo que no depende de los botones tiene que ser verdad con la venta abierta y cerrada. */
+describe("textos que son verdad con y sin venta", () => {
+  it("el estado del programa en Acerca de no dice que falta la tienda si ya se vende", async () => {
+    const cerrada = await conVenta(null);
+    expect(await cerrada.vista("@/components/marketing/Changelog", "Changelog", "/about/")).toContain("Antes de abrir la venta faltan la tienda");
+    expect(await cerrada.vista("@/components/marketing/Changelog", "Changelog", "/en/about/")).toContain("Before sales open it still needs the store");
+    const abierta = await conVenta(ABIERTA);
+    for (const pathname of ["/about/", "/en/about/"]) {
+      const t = await abierta.vista("@/components/marketing/Changelog", "Changelog", pathname);
+      expect(t, pathname).not.toMatch(/Antes de abrir la venta|Before sales open/);
+      expect(t, pathname).toMatch(/Ya está a la venta en la página de precios\.|It is now on sale on the pricing page\./);
+    }
+  });
+
+  it("el subtítulo de /cookies dice lo mismo que su cuerpo: sin cookies propias cuando Paddle entra", async () => {
+    const cerrada = await (await conVenta(null)).vista("@/app/cookies/page", "CookiesBody", "/cookies/");
+    expect(cerrada).toContain("Sin cookies y sin analítica. Las preferencias");
+    expect(cerrada).not.toMatch(/Paddle/);
+    const abierta = await conVenta(ABIERTA);
+    const es = await abierta.vista("@/app/cookies/page", "CookiesBody", "/cookies/");
+    const en = await abierta.vista("@/app/cookies/page", "CookiesBody", "/en/cookies/");
+    expect(es).toContain("Sin cookies propias y sin analítica.");
+    expect(es).not.toMatch(/Sin cookies y sin analítica/);
+    expect(en).toContain("No first-party cookies and no analytics.");
+    expect(en).not.toMatch(/No cookies and no analytics/);
+  });
+
+  it.each(IDIOMAS)("en precios (%s), «qué datos no se piden» no promete «ni datos financieros»: los de pago los recoge Paddle", async (_p, lang) => {
+    const { pricingFaq } = await import("@/lib/faq");
+    for (const v of [null, ABIERTA]) {
+      const respuesta = pricingFaq(lang, v)[2].a;
+      expect(respuesta, lang).not.toMatch(/financier|financial|financeir|Finanzdaten|finanziari/i);
+      expect(respuesta, lang).toContain("Paddle");
+    }
+  });
+});
+
 describe("el valor exportado es la función con la venta de la compilación", () => {
   it("sin variables de venta, VENTA es null y los datos salen con la venta cerrada", async () => {
     const { herramientas, rutas } = await conVenta(null);

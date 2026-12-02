@@ -5,8 +5,8 @@ import { documentoDevoluciones } from "@/lib/legal/documentos";
 import { SITE_URL, hreflangDe } from "@/lib/site";
 
 /**
- * /devoluciones: la política de reembolso de la venta con Paddle. Se compila
- * siempre; con la venta cerrada, `postbuild` quita la carpeta de `out/`.
+ * /devoluciones: la política de reembolso de la venta con Paddle. Se publica
+ * siempre, como los términos: Paddle la revisa antes de aprobar la venta.
  */
 
 const doc = documentoDevoluciones();
