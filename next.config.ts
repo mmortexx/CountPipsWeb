@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import type { NextConfig } from "next";
 import { diaDelCommit } from "./src/lib/dia-del-commit";
-import { configuracionVenta, VARIABLE_DESCUENTO, VARIABLES_VENTA } from "./src/lib/venta";
+import { exigeTitularParaVender } from "./src/lib/legal/titular";
+import { configuracionVenta, VARIABLES_VENTA } from "./src/lib/venta";
 
 /* ── EL AÑO DEL AVISO DE COPYRIGHT ─────────────────────────────────────
    Lo escribían el pie y el cajón de navegación con `new Date()
@@ -64,10 +65,11 @@ const IS_DEV = process.env.NODE_ENV === "development";
 
 /* La venta con Paddle (src/lib/venta.ts): o todas sus variables o ninguna.
    Se comprueba aquí para que una configuración a medias rompa la compilación
-   y no llegue a publicarse un botón que cobra sin entregar. */
-configuracionVenta(process.env);
+   y no llegue a publicarse un botón que cobra sin entregar. Y la venta real,
+   sin los datos del titular que exige la ley, tampoco compila. */
+exigeTitularParaVender(configuracionVenta(process.env));
 const VARIABLES_DE_VENTA = Object.fromEntries(
-  [...VARIABLES_VENTA, VARIABLE_DESCUENTO].map((n) => [n, process.env[n] ?? ""]),
+  VARIABLES_VENTA.map((n) => [n, process.env[n] ?? ""]),
 );
 const BASE_PATH = IS_DEV ? "" : (process.env.NEXT_PUBLIC_BASE_PATH ?? "");
 

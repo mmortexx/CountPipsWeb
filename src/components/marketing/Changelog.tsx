@@ -4,6 +4,7 @@ import { useLang } from "@/lib/i18n";
 import { SectionHeader } from "@/components/layout/SectionHeader";
 import { SelloPrevisto } from "@/components/tj/SelloPrevisto";
 import { PROGRAMA, enumerar } from "@/lib/producto";
+import { VENTA } from "@/lib/venta";
 
 /**
  * Estado del producto: lista de hitos entregados y previstos.
@@ -35,8 +36,11 @@ export function Changelog() {
         {
           version: "02",
           title: "Programa de escritorio",
-          description:
-            "Terminado el producto mínimo: diario, métricas, riesgo, psicología, modo prop firm, módulo fiscal y terminal de Mercados. Antes de abrir la venta faltan la tienda, la firma del instalador, el alojamiento de las actualizaciones y la licencia de uso.",
+          description: `Terminado el producto mínimo: diario, métricas, riesgo, psicología, modo prop firm, módulo fiscal y terminal de Mercados. ${
+            VENTA
+              ? "Ya está a la venta en la página de precios."
+              : "Antes de abrir la venta faltan la tienda, la firma del instalador, el alojamiento de las actualizaciones y la licencia de uso."
+          }`,
           date: "Construido",
           stage: "delivered",
         },
@@ -66,8 +70,11 @@ export function Changelog() {
         {
           version: "02",
           title: "Desktop app",
-          description:
-            "The minimum product is finished: journal, metrics, risk, psychology, prop firm mode, tax module and Markets terminal. Before sales open it still needs the store, installer signing, update hosting and the end-user licence.",
+          description: `The minimum product is finished: journal, metrics, risk, psychology, prop firm mode, tax module and Markets terminal. ${
+            VENTA
+              ? "It is now on sale on the pricing page."
+              : "Before sales open it still needs the store, installer signing, update hosting and the end-user licence."
+          }`,
           date: "Built",
           stage: "delivered",
         },

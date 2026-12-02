@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { LegalDoc } from "@/components/legal/LegalDoc";
-import { documentoPorSlug } from "@/lib/legal/documentos";
+import { SUBTITULO_COOKIES, documentoPorSlug } from "@/lib/legal/documentos";
 import { SITE_URL, hreflangDe } from "@/lib/site";
 
 /**
@@ -52,8 +52,8 @@ export function CookiesBody() {
         tono="documento"
         titleEs="Política de cookies."
         titleEn="Cookie policy."
-        subtitleEs="Sin cookies y sin analítica. Las preferencias técnicas se quedan en tu navegador y nunca se envían."
-        subtitleEn="No cookies and no analytics. Technical preferences stay in your browser and are never sent."
+        subtitleEs={SUBTITULO_COOKIES.es}
+        subtitleEn={SUBTITULO_COOKIES.en}
         breadcrumbEs="Cookies"
         breadcrumbEn="Cookies"
       />

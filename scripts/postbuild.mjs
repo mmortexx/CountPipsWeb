@@ -14,8 +14,8 @@ import { ajustaPaginasDeVenta } from "./paginas-de-venta.mjs";
 
 const OUT = "out";
 
-/* 0 · Las páginas de venta (gracias, devoluciones) solo quedan con la venta
-   abierta. Con los mismos `.env*` que leyó `next build` (ver el paso 4). */
+/* 0 · Las páginas de venta (compra y gracias) solo quedan con la venta
+   abierta; devoluciones se publica siempre. Con los mismos `.env*` que leyó `next build` (ver el paso 4). */
 nextEnv.loadEnvConfig(process.cwd());
 const entorno = entornoDeCompilacion(process.env);
 const quitadas = await ajustaPaginasDeVenta(OUT, entorno.venta);

@@ -60,6 +60,21 @@ describe("comprobar.yml comprueba lo que publica Cloudflare", () => {
     expect(leenOut).toContain("tests/dominio-propio.test.ts");
     expect(leenOut.filter((t) => !sobreOut.includes(t))).toEqual([]);
   });
+
+  // Con la venta abierta cambian páginas, textos y la política de contenido. Las
+  // variables salen del mismo fichero que usan las pruebas, no de una copia, y
+  // van a `$GITHUB_ENV`: valen para cada paso posterior, compilar y probar.
+  it("después, todo otra vez con la venta de prueba: compila, toda la batería sobre out/ y las auditorías", () => {
+    const corre = comandos(pr);
+    const abre = corre.indexOf('bun tests/utils/venta-sandbox.ts >> "$GITHUB_ENV"');
+    const despues = corre.slice(abre + 1);
+    expect(abre).toBeGreaterThan(corre.lastIndexOf("node scripts/humo.mjs --serve out"));
+    expect(despues[0]).toBe("bun run build");
+    expect(despues).toContain("COMPROBAR_OUT=1 bun run test");
+    const todo = despues.join(" && ");
+    for (const c of ["metadatos", "enlaces", "cifras", "rotulos", "equipaje"]) expect(todo).toContain(`node scripts/${c}.mjs out`);
+    for (const c of ["toque", "teclado", "cabeceras"]) expect(todo).toContain(`node scripts/${c}.mjs --serve out`);
+  });
 });
 
 /** Bloque de un trabajo de `jobs:` (desde su nombre hasta el siguiente trabajo). */

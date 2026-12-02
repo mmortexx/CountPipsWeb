@@ -40,7 +40,20 @@ export function CabeceraCompra() {
   );
 }
 
-/** Solo lo legal (devoluciones, términos, privacidad…), de la misma lista que el pie del sitio. */
+const PESTANA_NUEVA = {
+  es: "(se abre en otra pestaña)",
+  en: "(opens in a new tab)",
+  pt: "(abre em outra aba)",
+  fr: "(s’ouvre dans un nouvel onglet)",
+  de: "(öffnet in einem neuen Tab)",
+  it: "(si apre in un’altra scheda)",
+};
+
+/**
+ * Solo lo legal (devoluciones, términos, privacidad…), de la misma lista que el
+ * pie del sitio. Cada enlace abre otra pestaña: leer los términos no tira un
+ * pago a medias. Quien usa un lector de pantalla lo oye en el nombre del enlace.
+ */
 export function PieCompra() {
   const { t, lang } = useLang();
   const legal = columnasPie(lang).find((c) => c.links.some((l) => l.href === "/terminos"))!;
@@ -53,9 +66,12 @@ export function PieCompra() {
               <li key={l.href}>
                 <Link
                   href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="link-underline-host inline-flex min-h-[44px] items-center text-sm text-secondary transition-colors hover:text-primary [@media(pointer:fine)]:min-h-[34px]"
                 >
                   <span className="link-underline link-underline--al-pasar">{l.label}</span>
+                  <span className="sr-only"> {tx(lang, PESTANA_NUEVA)}</span>
                 </Link>
               </li>
             ))}

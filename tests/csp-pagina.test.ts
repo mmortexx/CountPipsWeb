@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { configuracionVenta } from "@/lib/venta";
 
 /**
  * GitHub Pages no deja poner cabeceras: la política de contenido de cada página
@@ -42,6 +43,12 @@ describe.skipIf(!existsSync(OUT) && process.env.COMPROBAR_OUT !== "1")("polític
 
   it("hay páginas que mirar", () => {
     expect(html.length).toBeGreaterThan(50);
+  });
+
+  // En los flujos, las mismas variables compilan y prueban: si la venta de prueba
+  // no llegara a la compilación, todo lo de abajo pasaría por la rama sin venta.
+  it.runIf(process.env.COMPROBAR_OUT === "1")("la compilación es la que dicen las variables de venta", () => {
+    expect(CON_VENTA).toBe(configuracionVenta(process.env) !== null);
   });
 
   // Si `postbuild` no la escribe, queda el marcador de `public/_headers`: el navegador

@@ -106,6 +106,10 @@ script explica en su cabecera qué mide. El CI corre en cada PR y antes de publi
 cinco que no abren navegador (`metadatos`, `enlaces`, `cifras`, `rotulos`, `equipaje`),
 las pruebas que leen `out/` (con `COMPROBAR_OUT=1`, que convierte su ausencia en fallo) y
 `humo`, `toque`, `alto-contraste`, `teclado` y `cabeceras`; las demás se pasan en local.
+Después vuelve a compilar con la venta de prueba (`tests/utils/venta-sandbox.ts`, valores
+ficticios) y repite toda la batería con `COMPROBAR_OUT=1`, las cinco sin navegador,
+`toque`, `teclado` y `cabeceras`. En local, la segunda pasada se abre con esas mismas
+variables (`bun tests/utils/venta-sandbox.ts` las imprime).
 `/comprar` solo existe con la venta abierta: compilando con el sandbox ficticio, `legible`,
 `toque` y `teclado` la suman a sus rutas, y `humo` (a 320 px) y `cabeceras` ya recorren todo `out/`:
 

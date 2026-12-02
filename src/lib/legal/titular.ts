@@ -1,12 +1,15 @@
+import type { Venta } from "@/lib/venta";
+
 /**
- * Datos del responsable del sitio, en un solo lugar: las cuatro páginas
- * legales los leen de aquí para no contradecirse.
+ * Datos del responsable del sitio, en un solo lugar: las páginas legales los
+ * leen de aquí para no contradecirse.
  *
  * `nombreFiscal`, `nif` y `domicilio` están vacíos a propósito: un dato fiscal
- * falso es peor que su ausencia. Mientras la web solo informa, las páginas lo
- * dicen en pantalla (detectan solas el campo vacío). Rellenarlos es requisito
- * de la ley de servicios de la sociedad de la información para abrir la
- * venta, no para publicar el sitio.
+ * falso es peor que su ausencia. Vacíos, las páginas legales avisan de que
+ * faltan; rellenos, el aviso legal publica la identificación completa y los
+ * términos y la privacidad nombran al titular (`documentos.ts`). Rellenarlos
+ * es requisito de la ley de servicios de la sociedad de la información para
+ * vender: sin ellos, una compilación con la venta real falla.
  */
 
 export type DatosTitular = {
@@ -33,9 +36,21 @@ export const TITULAR: DatosTitular = {
   jurisdiccionEn: "Spain",
 };
 
+/** ¿Faltan los datos que la ley exige para vender? */
+export const faltanDatos = (t: DatosTitular) => !t.nombreFiscal.trim() || !t.nif.trim() || !t.domicilio.trim();
+
 /** `true` cuando faltan datos obligatorios para poder vender. */
-export const titularIncompleto =
-  !TITULAR.nombreFiscal.trim() || !TITULAR.nif.trim() || !TITULAR.domicilio.trim();
+export const titularIncompleto = faltanDatos(TITULAR);
+
+/**
+ * Lo llama `next.config.ts`: con la venta real y sin los datos del titular,
+ * la compilación falla. El sandbox no cobra a nadie y puede ir sin ellos.
+ */
+export function exigeTitularParaVender(venta: Venta | null, titular: DatosTitular = TITULAR): void {
+  if (venta?.entorno === "live" && faltanDatos(titular)) {
+    throw new Error("[venta] la venta real exige nombre fiscal, NIF y domicilio del titular en src/lib/legal/titular.ts");
+  }
+}
 
 /** Fecha de la última revisión de los textos legales; va a mano y se actualiza al revisarlos. */
-export const LEGAL_ACTUALIZADO = "2026-10-25";
+export const LEGAL_ACTUALIZADO = "2026-12-02";

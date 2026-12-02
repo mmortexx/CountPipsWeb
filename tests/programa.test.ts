@@ -91,4 +91,19 @@ describe.skipIf(!REPO)("lo que la web dice del programa es lo que hace", () => {
     const deLaWeb = CONEXIONES.flatMap((c) => c.hosts);
     expect([...deLaWeb].sort()).toEqual([...delPrograma].sort());
   });
+
+  // Los términos y la FAQ dicen que la licencia vale en todos los ordenadores del comprador.
+  it("la clave no lleva nada del equipo: solo versión, plan, compra y fechas", () => {
+    const clave = fuente("src/CountPips.Core/Licensing/SignedLicenseKey.cs");
+    expect(numero(unico(clave, /const int PayloadLength = (\d+);/, "SignedLicenseKey.cs"))).toBe(22);
+    const cuerpo = unico(clave, /var bytes = new byte\[PayloadLength\];([\s\S]*?)return bytes;/, "SignedLicenseKey.cs");
+    const escrituras = cuerpo.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    expect(escrituras).toEqual([
+      "bytes[0] = PayloadVersion;",
+      "bytes[1] = tier;",
+      "Convert.FromHexString(id).CopyTo(bytes, 2);",
+      "WriteDay(bytes, 18, payload.PurchaseDate, nameof(payload.PurchaseDate));",
+      "WriteDay(bytes, 20, payload.UpdatesUntil, nameof(payload.UpdatesUntil));",
+    ]);
+  });
 });

@@ -26,7 +26,8 @@ jobs:
   comprobar:
     name: Puertas y humo
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Unos 15 minutos con la segunda pasada, la de la venta de prueba.
+    timeout-minutes: 30
     env:
       NEXT_PUBLIC_SITE_URL: https://countpips.com
     steps:
@@ -114,3 +115,26 @@ jobs:
       # que el sitio usa, bloqueado.
       - name: Política de contenido y cabeceras
         run: node scripts/cabeceras.mjs --serve out
+
+      # Lo mismo con la venta abierta (la de prueba de `tests/utils/venta-sandbox.ts`:
+      # valores ficticios, ningún checkout real). Desde aquí todos los pasos la
+      # ven: la compra y «Tus compras» en cada idioma, Paddle en la política de
+      # contenido y los textos que cambian al abrirse. El humo y el alto
+      # contraste no la tocan y no se repiten.
+      - name: Abrir la venta de prueba
+        run: bun tests/utils/venta-sandbox.ts >> "$GITHUB_ENV"
+
+      - name: Build con la venta de prueba
+        run: bun run build
+        env:
+          NEXT_PUBLIC_WEB3FORMS_KEY: clave-ficticia-de-comprobacion
+
+      # Toda la batería con la venta abierta, también cada prueba que lee `out/`.
+      - name: Pruebas con la venta de prueba
+        run: COMPROBAR_OUT=1 bun run test
+
+      - name: Auditorías del HTML compilado con la venta de prueba
+        run: node scripts/metadatos.mjs out && node scripts/enlaces.mjs out && node scripts/cifras.mjs out && node scripts/rotulos.mjs out && node scripts/equipaje.mjs out
+
+      - name: Zona táctil, teclado y política de contenido con la venta de prueba
+        run: node scripts/toque.mjs --serve out && node scripts/teclado.mjs --serve out && node scripts/cabeceras.mjs --serve out

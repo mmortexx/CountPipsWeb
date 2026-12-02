@@ -122,8 +122,7 @@ export function escuchaCheckout(fn: (e: EventoPaddle) => void): () => void {
 function pedido(venta: Venta, plan: PlanCompra) {
   return {
     items: [{ priceId: venta.precios[plan], quantity: 1 }],
-    customData: datosDeCompra(venta, plan),
-    ...(venta.descuentoFundador ? { discountId: venta.descuentoFundador } : {}),
+    customData: datosDeCompra(plan),
   };
 }
 

@@ -14,7 +14,6 @@ vi.mock("next/navigation", () => ({
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const VENTA = configuracionVenta(VENTA_SANDBOX) as Venta;
-const CON_DESCUENTO = configuracionVenta({ ...VENTA_SANDBOX, NEXT_PUBLIC_PADDLE_DESCUENTO_FUNDADOR: `dsc_${"0".repeat(25)}7` }) as Venta;
 const TXN = `txn_${"0".repeat(25)}9`;
 
 type Abierto = { items: { priceId: string; quantity: number }[]; customData: { plan: string }; discountId?: string; settings?: Record<string, unknown> };
@@ -74,10 +73,17 @@ async function monta(search: string, { venta = VENTA, pathname = "/comprar/", re
 }
 
 const texto = () => cont.textContent!.replace(/\s/g, " ");
+/** Solo el resumen del pedido (la lista de planes enseña siempre el precio de la web en dólares). */
+const resumen = () => {
+  const dl = cont.querySelectorAll("dl");
+  expect(dl).toHaveLength(1);
+  return dl[0].textContent!.replace(/\s/g, " ");
+};
 const radio = (plan: string) => cont.querySelector<HTMLInputElement>(`input[type=radio][value=${plan}]`)!;
 const boton = (nombre: string) => [...cont.querySelectorAll("button")].find((b) => b.textContent === nombre)!;
-const cargado = (priceId: string, totals: Record<string, number>, name = "checkout.loaded") =>
-  emite({ name, data: { currency_code: "USD", items: [{ price_id: priceId, quantity: 1 }], totals } });
+const cargadoEn = (moneda: string, priceId: string, totals: Record<string, number>, name = "checkout.loaded") =>
+  emite({ name, data: { currency_code: moneda, items: [{ price_id: priceId, quantity: 1 }], totals } });
+const cargado = (priceId: string, totals: Record<string, number>, name = "checkout.loaded") => cargadoEn("USD", priceId, totals, name);
 
 beforeEach(() => {
   modo = "ok";
@@ -135,11 +141,11 @@ describe("la página de compra abre el checkout inline de Paddle", () => {
     expect(radio("pro").checked).toBe(true);
   });
 
-  it("un plan que no existe es Core, y el descuento de fundador va en el pedido", async () => {
-    await monta("?plan=enterprise", { venta: CON_DESCUENTO });
-    expect(llamadas.open[0].items[0].priceId).toBe(CON_DESCUENTO.precios.core);
-    expect(llamadas.open[0].customData.plan).toBe("core");
-    expect(llamadas.open[0].discountId).toBe(CON_DESCUENTO.descuentoFundador);
+  it("un plan que no existe es Core, y el pedido no lleva descuento (la tienda no daría la clave)", async () => {
+    await monta("?plan=enterprise");
+    expect(llamadas.open[0].items[0].priceId).toBe(VENTA.precios.core);
+    expect(llamadas.open[0].customData).toEqual({ origen: "countpips-web", plan: "core" });
+    expect(llamadas.open[0]).not.toHaveProperty("discountId");
     expect(texto()).toContain("CountPips Core");
   });
 
@@ -172,6 +178,35 @@ describe("el resumen del pedido", () => {
     const html = renderToString(createElement(LanguageProvider, null, createElement(PaginaCompra)));
     expect(html.match(/data-plan-pendiente/g)?.length).toBe(3);
     expect(html).not.toMatch(/class="[^"]*\binvisible\b/);
+  });
+
+  it("en euros: los importes de Paddle con la convención del idioma y su código, sin dólares", async () => {
+    await monta("?plan=pro");
+    cargadoEn("EUR", VENTA.precios.pro, { subtotal: 165.2, discount: 0, tax: 34.69, total: 199.89 });
+    expect(texto()).toContain("165,20 €");
+    expect(texto()).toContain("34,69 €");
+    expect(texto()).toContain("199,89 €");
+    expect(resumen()).toContain("EUR");
+    expect(resumen()).not.toMatch(/\$|USD/);
+    act(() => raiz.unmount());
+    raiz = createRoot(cont);
+    await monta("?plan=pro", { pathname: "/en/comprar/" });
+    cargadoEn("EUR", VENTA.precios.pro, { subtotal: 165.2, discount: 0, tax: 34.69, total: 199.89 });
+    expect(texto()).toContain("€199.89");
+  });
+
+  it("en yenes, sin decimales porque Paddle no los manda, y con separador de miles", async () => {
+    await monta("?plan=core");
+    cargadoEn("JPY", VENTA.precios.core, { subtotal: 15000, discount: 0, tax: 1500, total: 16500 });
+    expect(texto()).toContain("16.500 JPY");
+    expect(texto()).toContain("1.500 JPY");
+    expect(resumen()).not.toMatch(/,00|\$/);
+    act(() => raiz.unmount());
+    raiz = createRoot(cont);
+    await monta("?plan=core", { pathname: "/en/comprar/" });
+    cargadoEn("JPY", VENTA.precios.core, { subtotal: 15000, discount: 0, tax: 1500, total: 16500 });
+    expect(texto()).toContain("¥16,500");
+    expect(texto()).not.toContain("¥16,500.00");
   });
 
   it("unos totales de otro plan no se pintan", async () => {
@@ -401,6 +436,54 @@ describe("el botón Comprar de la página de precios", () => {
   });
 });
 
+/* Paddle manda enlaces de pago (`?_ptxn=txn_…`) a su «default payment link», la
+   página de precios: solo se abren si Paddle.js está en ella. */
+describe("los enlaces de pago de Paddle en la página de precios", () => {
+  async function abre(direccion: string, lang: "es" | "en" = "es") {
+    vi.resetModules();
+    window.history.replaceState(null, "", direccion);
+    const { abrePagoDelEnlace } = await import("@/lib/paddle-checkout");
+    await act(async () => {
+      await abrePagoDelEnlace(VENTA, lang);
+    });
+  }
+
+  it("sin ?_ptxn= no carga Paddle.js", async () => {
+    await abre("/pricing/");
+    expect(scripts).toBe(0);
+    expect(llamadas.init).toBe(0);
+  });
+
+  it("con ?_ptxn= carga Paddle.js una vez y, al pagar, guarda la compra y va a la clave", async () => {
+    await abre(`/pricing/?_ptxn=${TXN}`);
+    expect(scripts).toBe(1);
+    expect(llamadas.init).toBe(1);
+    expect(asignada).toBeNull();
+    emite({ name: "checkout.completed", data: { transaction_id: TXN } });
+    expect(JSON.parse(localStorage.getItem("countpips-compras") ?? "[]")).toEqual([TXN]);
+    expect(llamadas.close).toBe(1);
+    expect(asignada).toBe(`${VENTA.tienda}/exito?txn=${TXN}&lang=es`);
+  });
+
+  it("en inglés va a la clave en inglés; sin número válido, a «Your purchases»", async () => {
+    await abre(`/en/pricing/?_ptxn=${TXN}`, "en");
+    emite({ name: "checkout.completed", data: { transaction_id: TXN } });
+    expect(asignada).toBe(`${VENTA.tienda}/exito?txn=${TXN}&lang=en`);
+    asignada = null;
+    emite({ name: "checkout.completed", data: { transaction_id: "txn_roto" } });
+    expect(asignada).toBe("/en/gracias/");
+  });
+
+  it("si Paddle.js no carga, lo dice al que llama y no redirige", async () => {
+    modo = "falla";
+    vi.resetModules();
+    window.history.replaceState(null, "", `/pricing/?_ptxn=${TXN}`);
+    const { abrePagoDelEnlace } = await import("@/lib/paddle-checkout");
+    await expect(abrePagoDelEnlace(VENTA, "es")).rejects.toThrow(/Paddle/);
+    expect(asignada).toBeNull();
+  });
+});
+
 describe("los atajos de teclado del sitio", () => {
   async function conAtajos(pathname: string) {
     vi.resetModules();
@@ -447,6 +530,15 @@ describe("la cabecera y el pie de la página de compra", () => {
     expect(cont.querySelector("[data-menu-movil]")).toBeNull();
     expect(enlaces()).toEqual(["/", "/pricing", "/privacidad", "/terminos", "/devoluciones", "/cookies", "/aviso-legal"]);
     expect(texto()).toContain("Volver a precios");
+    /* Lo legal se abre aparte: no saca al comprador de un pago a medias. Volver a precios, sí. */
+    const pie = [...cont.querySelectorAll("footer a")];
+    expect(pie).toHaveLength(5);
+    for (const a of pie) {
+      expect(a.getAttribute("target"), a.getAttribute("href")!).toBe("_blank");
+      expect(a.getAttribute("rel"), a.getAttribute("href")!).toBe("noopener noreferrer");
+      expect(a.textContent, a.getAttribute("href")!).toMatch(/\(se abre en otra pestaña\)$/);
+    }
+    for (const a of cont.querySelectorAll("header a")) expect(a.hasAttribute("target")).toBe(false);
   });
 
   it("en otro idioma, cada enlace a su versión (o a la inglesa, que lo declara)", async () => {
@@ -454,6 +546,7 @@ describe("la cabecera y el pie de la página de compra", () => {
     expect(enlaces().slice(0, 4)).toEqual(["/de", "/de/pricing", "/en/privacidad", "/en/terminos"]);
     expect(cont.querySelector('a[href="/en/terminos"]')?.getAttribute("hreflang")).toBe("en");
     expect(texto()).toContain("Zurück zu den Preisen");
+    expect(cont.querySelector('footer a[href="/en/terminos"]')?.textContent).toMatch(/\(öffnet in einem neuen Tab\)$/);
   });
 
   it("en el resto del sitio, la barra y el pie de siempre", async () => {

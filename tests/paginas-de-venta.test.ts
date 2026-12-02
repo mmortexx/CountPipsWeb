@@ -38,12 +38,19 @@ describe("las páginas de venta en el sitio compilado", () => {
 
   it("si una falta (ruta renombrada), falla en los dos casos", async () => {
     for (const venta of [null, configuracionVenta(VENTA_SANDBOX)]) {
-      const out = sitio(PAGINAS_DE_VENTA.filter((p) => p !== "en/devoluciones"));
-      await expect(ajustaPaginasDeVenta(out, venta)).rejects.toThrow(/en\/devoluciones/);
+      const out = sitio(PAGINAS_DE_VENTA.filter((p) => p !== "en/gracias"));
+      await expect(ajustaPaginasDeVenta(out, venta)).rejects.toThrow(/en\/gracias/);
     }
   });
 
-  it("las cuatro existen en el código de la web", () => {
+  /* Paddle revisa la política de devoluciones antes de aprobar la venta: se publica siempre. */
+  it("son la compra y «Tus compras», no las devoluciones", () => {
+    expect(PAGINAS_DE_VENTA).toContain("gracias");
+    expect(PAGINAS_DE_VENTA).toContain("fr/comprar");
+    expect(PAGINAS_DE_VENTA.filter((p) => p.includes("devoluciones"))).toEqual([]);
+  });
+
+  it("todas existen en el código de la web", () => {
     for (const p of PAGINAS_DE_VENTA) expect(existsSync(join(process.cwd(), "src", "app", p, "page.tsx")), p).toBe(true);
   });
 });
